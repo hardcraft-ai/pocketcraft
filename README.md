@@ -13,6 +13,7 @@ The working notes are in [POCKETCRAFT.md](POCKETCRAFT.md).
 
 - **Original work only**, facts in our own words: [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Say what was tested.** What is not measured is marked as not measured.
+- **Secure by default.** What that requires, and what exists of it: [docs/compliance.md](docs/compliance.md).
 
 ## Licences
 

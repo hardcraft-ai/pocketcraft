@@ -8,6 +8,9 @@
 - Nothing is sold: no phones, no kits, no assembled boards. The design files are published.
 - Anyone who wants a product based on this is welcome as a funder or as the customer for a custom device. They pay for the
   EMC and radio laboratory tests of their own product.
+- Security is on by default and readiness for the EU's Cyber Resilience Act is built in from the start: signed firmware, a
+  key of its own in every device, encrypted data and traffic, known vulnerabilities (CVE) followed. The requirements and
+  what exists of them: [docs/compliance.md](docs/compliance.md).
 
 ## What the survey of earlier phones says (30 December 2026)
 
@@ -24,7 +27,7 @@ of 70 × 150 mm for the antenna and the thickness; then the desk model; then the
 ## Open questions
 
 1. What must it do: calls, messages, data, apps?
-2. Which system: a microcontroller, or Linux?
+2. Which system: a microcontroller, or Linux? Either way the processor must be able to refuse unsigned firmware.
 3. Which modem, and does it work in the networks where the phone is used?
 4. Display, battery and thickness.
 
