@@ -25,6 +25,10 @@ the STM32U5G9 has, and [compliance.md](compliance.md) leans on protected keys.
 - The chain's cable carries 5 V as well. That line is not joined to the phone's supply; whether the phone could be fed from the
   chain is open. When the phone hangs on another supply at the same time, the isolated port `hardcraft-can-port-iso` is the safe choice.
 - CAN FD needs a crystal, which USB asks for already. The end resistor has a switch.
+- Boards for the desk model: ST's [STM32U5G9J-DK1](https://www.st.com/resource/en/user_manual/um2967-discovery-kits-with-stm32u5x9nj-mcus-stmicroelectronics.pdf)
+  has the proposed chip, and its CAN pins PD0 and PD1 are on the expansion connector CN10 (pins 35 and 37). On the
+  [STM32U5G9J-DK2](https://www.st.com/resource/en/user_manual/um3223-discovery-kit-with-stm32u5g9zj-mcu-stmicroelectronics.pdf) the receive pin PB8
+  is free, but the transmit pin PB9 carries the lowest blue bit of the display.
 - An AI needs rights of their own to read the bus and to write to it: a frame can start a machine.
 
 ## Light and its spectrum
