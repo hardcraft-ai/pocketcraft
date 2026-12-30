@@ -16,6 +16,9 @@
 - The modem is a block of its own that can be changed, so that the next network does not mean a new phone.
 - A thin and simple terminal. The main processor is an STM32 microcontroller and there is no Linux in the device. Heavy
   thinking is done elsewhere: an AI in the cloud can use the device, and is allowed to, through an interface made for it.
+- The owner grants the AI its rights, function by function, and can take them back. The device enforces them, not the cloud.
+  Microphone, location, calls and messages are off until granted. The device shows when the microphone is on and keeps a log
+  of what the AI did.
 - The needs of today's closed, phone-like terminals are taken as requirements: [docs/needs.md](docs/needs.md).
 
 ## What the survey of earlier phones says (30 December 2026)
@@ -38,8 +41,6 @@ of 70 × 150 mm for the antenna and the thickness; then the desk model; then the
   read a sensor, send a message, call. An AI that has never seen it can start from that description.
 - **New behaviour without new firmware.** Screens and dialogues come as data, so the AI can change them at once. Firmware
   changes only as a signed update.
-- **The owner grants the rights,** function by function, and can take them back. The device enforces them, not the cloud.
-  Microphone, location, calls and messages are off until granted. The device shows when the microphone is on and keeps a log.
 - **It works without the cloud.** Calls, the alarm key and the alarm clock stay on the device.
 
 ## Open questions
