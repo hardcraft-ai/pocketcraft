@@ -150,6 +150,44 @@ class Person(Base):
         self.assertFalse(self.d.state()["mic"])
 
 
+class Confirm(Base):
+    def setUp(self):
+        super().setUp()
+        self.grant("calls")
+        self.d.owner("set_confirm", right="calls", on=True)
+
+    def last(self):
+        return self.do("events")["result"]["events"][-1]
+
+    def test_off_unless_set(self):
+        self.assertEqual(Device().confirm, {"calls": False, "messages": False})
+        self.assertEqual(Device(confirm=["calls"]).confirm, {"calls": True, "messages": False})
+
+    def test_yes_and_no(self):
+        n = self.do("call", to="0401234567")["result"]["confirm"]
+        self.assertIsNone(self.d.state()["call"])
+        self.d.owner("decide", id=n, period="always")          # not an answer to this kind
+        self.d.owner("confirm_use", id=n, yes=False)
+        self.assertEqual((self.last()["confirm"], self.last()["done"]), (n, False))
+        n = self.do("call", to="0401234567")["result"]["confirm"]
+        self.d.owner("confirm_use", id=n, yes=True)
+        self.assertTrue(self.last()["done"])
+        self.assertEqual(self.d.state()["call"]["to"], "0401234567")
+
+    def test_the_right_can_end_while_waiting(self):
+        n = self.do("call", to="0401234567")["result"]["confirm"]
+        self.d.owner("revoke", client="ai", right="calls")
+        kinds = {e["event"]: e for e in self.do("events")["result"]["events"]}
+        self.assertEqual(kinds["confirmed"]["code"], "not_granted")
+        self.d.owner("confirm_use", id=n, yes=True)
+        self.assertIsNone(self.d.state()["call"])
+
+    def test_no_emergency_prompt_and_no_way_for_the_ai(self):
+        self.assertEqual(self.code(self.do("call", to="112")), "not_allowed")
+        self.assertIsNone(self.d.state()["prompt"])
+        self.assertEqual(self.code(self.do("set_confirm", right="calls", on=False)), "unknown_function")
+
+
 class Limits(Base):
     def test_bad_input_never_breaks_it(self):
         for right in RIGHTS:

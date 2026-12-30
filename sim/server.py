@@ -14,11 +14,11 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from device import Device, Refused  # noqa: E402
+from device import CONFIRMABLE, Device, Refused  # noqa: E402
 
 PAGE = (pathlib.Path(__file__).parent / "phone.html").read_text(encoding="utf-8")
 OWNER = {"unpair", "decide", "revoke", "answer", "alarm", "dial", "hang_up", "alarm_clock", "online", "home",
-         "clear_dose", "world"}
+         "clear_dose", "world", "confirm_use", "set_confirm"}
 
 
 def make_server(device, port, owner_key):
@@ -109,8 +109,10 @@ def make_server(device, port, owner_key):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8470)
+    ap.add_argument("--confirm", nargs="*", choices=CONFIRMABLE, default=[], metavar="RIGHT",
+                    help="ask the person before every use of these rights: calls, messages (default: none, for development)")
     args = ap.parse_args()
-    device, owner_key = Device(), secrets.token_urlsafe(24)
+    device, owner_key = Device(confirm=args.confirm), secrets.token_urlsafe(24)
     server = make_server(device, args.port, owner_key)
     base = f"http://127.0.0.1:{server.server_address[1]}"
     print(f"The phone:   {base}/#{owner_key}\nThe AI:      POST {base}/ai\nIts key:     {device.pair('assistant')}\n"

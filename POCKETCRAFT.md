@@ -28,6 +28,8 @@
   of what the AI did.
 - It measures light, with a coarse spectrum, and ultraviolet light, to tell when the skin needs protection from the sun.
 - Two USB-C connectors, for one use: a peripheral in one and a power supply in the other.
+- Zigbee, Thread, Matter and Bluetooth Low Energy: an EFR32MG24. Wi-Fi: a radio of its own, required.
+- Asking the person before every call and message of an AI is a setting. In development it is off.
 - The needs of today's closed, phone-like terminals are taken as requirements: [docs/needs.md](docs/needs.md).
 
 ## What the survey of earlier phones says (30 December 2026)
@@ -45,10 +47,10 @@ of 70 × 150 mm for the antenna and the thickness; then the desk model; then the
 ## Open questions
 
 1. What must it do: calls, messages, data, apps?
-2. Which STM32U5, in which package, and which Wi-Fi and Bluetooth module beside it? It must be able to refuse unsigned firmware.
+2. Which STM32U5, in which package, and which Wi-Fi module beside it (proposal: ESP32-C5)? It must be able to refuse unsigned firmware.
 3. Which 4G modem makes calls in the networks where the phone is used?
 4. Display, battery and thickness.
-5. The sensors, the power path of the two USB-C connectors and the radio for Zigbee, Thread, Matter and Bluetooth: facts and
+5. The sensors and the power path of the two USB-C connectors: facts and
    proposals in [docs/hardware.md](docs/hardware.md).
 6. The AI interface: the first draft is in [docs/ai-interface.md](docs/ai-interface.md), with a [simulator](sim).
 

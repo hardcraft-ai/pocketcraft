@@ -42,6 +42,9 @@ Every AI has a key of its own and sees only the events of its own requests.
   a request, a key or the status bar.
 - **The person comes first.** The alarm key clears the AI's view and question and shuts the AI out until the alarm is cleared.
 - **An AI cannot call emergency numbers.** Only the person can.
+- **Asking before every call or message** is a setting of the owner. The simulator starts without it, as suits development:
+  `--confirm calls messages`, or the boxes on the page, turn it on. The AI then gets `{"confirm": 5}` and hears the outcome as a
+  `confirmed` event. An AI sees the setting and cannot change it.
 - **The microphone sign** is on whenever the microphone is, and the AI cannot turn it off.
 - **The log** tells who did what, not the texts or the numbers.
 - **Without a connection** calls, the alarm key and the alarm clock work; the AI does not.
@@ -61,5 +64,5 @@ assistant that speaks it can use the terminal without code written for it.
    ([compliance.md](compliance.md)).
 3. Text form: JSON, or CBOR to save data on 4G.
 4. What several AIs may do at once. Now the latest view wins and one question waits at a time.
-5. Whether a call or a message by an AI needs a yes from the person every time.
+5. Whether a finished device starts with asking before every call and message. Proposal: yes.
 6. Pictures, lists to scroll, languages, and speech: where it is made and understood.

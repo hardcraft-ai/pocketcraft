@@ -1,6 +1,7 @@
 # Hardware notes: light, UV, USB-C, radio
 
-Read from sellers' and makers' pages on 30 December 2026. Nothing here has been built or measured, and no part is chosen.
+Read from sellers' and makers' pages on 30 December 2026. Nothing here has been built or measured for
+PocketCraft. Of the parts, the EFR32MG24 and a Wi-Fi radio of its own are decided; the rest are proposals.
 
 ## Light and its spectrum
 
@@ -58,14 +59,34 @@ its own high-speed PHY, and one Type-C controller. That is enough when the conne
 | Chip | Protocols by its maker | Memory | Verdict |
 |---|---|---|---|
 | EFR32MG22 | [Zigbee, Bluetooth Low Energy, proprietary](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/448/EFR32MG22C224F512_DS.pdf); no Thread or Matter in its datasheet | up to 512 kB flash, 32 kB RAM | Not enough for all of them |
-| EFR32MG24 | [Matter, Thread, Zigbee, Bluetooth](https://www.silabs.com/mg24) | 1536 kB, 256 kB | Proposed |
+| EFR32MG24 | [Matter, Thread, Zigbee, Bluetooth](https://www.silabs.com/mg24) | 1536 kB, 256 kB | Chosen |
 | EFR32MG26 | [The same](https://silabs.com/wireless/zigbee/efr32mg26-series-2-socs) | up to 3200 kB, 512 kB | If the MG24 fills up |
 
 Modules with an antenna in stock: MGM240PA22VNA3 (MG24; DigiKey 48, Mouser 46), MGM260PB22VNA5 (MG26; DigiKey 169).
 
 - **None of them has Wi-Fi,** nor the classic Bluetooth that ordinary headsets use for calls: only Bluetooth Low Energy.
-  Wi-Fi needs a module of its own beside it.
+  Wi-Fi has a radio of its own, see below.
 - The protocols share one 2.4 GHz radio and take turns.
-- To be a Matter device is one thing. To control other Matter devices takes a controller, which is far more work; whether it runs
-  here or in a hub at home is open.
+- Controlling Matter devices takes a controller and a Thread border router. Proposal: they stay in a hub at home, where an
+  MG24 already works as the Thread radio in another project of the author, and the phone talks to the hub.
 - The antenna needs its own clear place at the board's edge, away from the 4G antenna.
+
+## Wi-Fi
+
+A Wi-Fi radio of its own is required. Wi-Fi 6 is worth having, for the battery and for crowded networks rather than for speed:
+with it the device and the access point can agree when the device wakes (target wake time), if the access point supports that.
+
+| Part | Bands | Stock at DigiKey | Notes |
+|---|---|---|---|
+| ESP32-C5-WROOM-1 | [Wi-Fi 6 on 2.4 and 5 GHz](https://documentation.espressif.com/esp32-c5_datasheet_en.pdf) | N8R8 954, N4 712 (Mouser 787) | Module with an antenna. Runs the network radio for another processor with [ESP-Hosted](https://components.espressif.com/components/espressif/esp_hosted/), which has an example for an STM32 |
+| ESP32-C6-MINI-1 | 2.4 GHz only | N4 1522 | Smaller choice |
+| nRF7002 | 2.4 and 5 GHz | 2992 | A bare chip. Its driver runs in the host, [experimental on hosts other than Nordic's](https://devzone.nordicsemi.com/f/nordic-q-a/115609/nrf7002---stm-stm32u5-stm32h5-host-support) |
+| SiWG917Y | 2.4 GHz | 1317 | Module; the maker gives [22 uA](https://www.silabs.com/blog/siwx917-wi-fi-6-soc-novus-labs-independent-test-results) asleep while connected, waking once a minute |
+
+Proposal: ESP32-C5-WROOM-1. On 5 GHz it also keeps out of the way of the MG24, which lives on 2.4 GHz.
+
+- Transmitting on 5 GHz takes up to 388 mA in Wi-Fi 6 by its datasheet, so the supply is sized for it and for the 4G modem at
+  the same time.
+- Its datasheet gives 0.25 mA in light sleep with the radio off. The current while connected and waiting is not given, and is the first thing to
+  measure. If it is too high, the radio is off while 4G carries the messages.
+- The Wi-Fi processor runs firmware of its own and is not trusted: encryption ends in the STM32.

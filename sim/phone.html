@@ -21,6 +21,7 @@
   button.go { background: var(--go); border-color: var(--go); color: #fff; }
   button.red { background: var(--red); border-color: var(--red); color: #fff; }
   input { font: inherit; color: inherit; background: #fffaf0; border: 1px solid var(--dim); border-radius: .4rem; padding: .3rem .5rem; min-width: 0; width: 100%; }
+  input[type=checkbox] { width: auto; }
   input[type=range] { padding: 0; accent-color: var(--go); }
   .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .5rem; } .row input { flex: 1; width: auto; }
   #phone { aspect-ratio: 70 / 150; width: min(100%, max(17rem, (100vh - 5.5rem) * 70 / 150)); justify-self: center; display: flex; flex-direction: column; border-radius: 2rem; padding: 1.1rem .9rem; border: 3px solid var(--ink); }
@@ -60,6 +61,7 @@
   </div>
   <div class="col">
     <section><h2>AIs and their rights</h2><div id="clients"></div>
+      <p><label><input type="checkbox" id="c-calls"> Ask me before every call</label><br><label><input type="checkbox" id="c-messages"> Ask me before every message</label></p>
       <div class="row"><input id="name" aria-label="Name of a new AI" maxlength="24" placeholder="Name of a new AI"><button id="pair">Pair</button></div>
       <p id="newkey" hidden>Its key, shown once: <code></code></p></section>
     <section><h2>Log</h2><p class="dim">What was done, without the contents.</p><div id="log"><table></table></div></section>
@@ -86,8 +88,13 @@ function screen(s) {
   else if (s.call) out.push(el('h2', 'Call'), el('p', s.call.to), el('p', s.call.by === 'owner' ? 'Started by you' : 'Started by ' + s.call.by, 'dim'), btn('Hang up', 'hang_up', {}, 'red'));
   else if (s.prompt) {
     const p = s.prompt, d = el('div', null, 'prompt'), b = el('div', null, 'big');
+    if (p.kind === 'use') {
+      d.append(el('h2', p.name === 'call' ? 'Call this number?' : 'Send this message?'), el('p', p.args.to), ...(p.args.text ? [el('p', `“${p.args.text}”`)] : []), el('p', 'Asked by ' + p.client, 'dim'));
+      b.append(btn('No', 'confirm_use', { id: p.id, yes: false }), btn(p.name === 'call' ? 'Call' : 'Send', 'confirm_use', { id: p.id, yes: true }, 'go'));
+    } else {
     d.append(el('h2', 'The phone asks'), el('p', `“${p.client}” wants the right: ${p.about.toLowerCase()}.`), el('p', `Its reason: “${p.reason}”`, 'dim'));
     for (const [t, period, c] of [['No', 'no'], ['Once', 'once'], ['For an hour', 'hour'], ['Until I take it back', 'always']]) b.append(btn(t, 'decide', { id: p.id, period }, c));
+    }
     d.append(b); out.push(d);
   } else if (s.question) {
     const q = s.question, b = el('div', null, 'big');
@@ -109,6 +116,7 @@ function draw(s) {
   $('net').textContent = s.online ? '4G' : 'No connection'; $('mic').hidden = !s.mic;
   $('time').textContent = s.clock ? (s.clock.ringing ? '⏰' : '⏰ ' + s.clock.in_s + ' s') : '';
   $('phone').classList.toggle('buzz', s.vibrating || s.alarm); $('online').textContent = s.online ? 'Cut the connection' : 'Connect again';
+  for (const r in s.confirm) $('c-' + r).checked = s.confirm[r];
   $('dose').textContent = s.dose.toFixed(3); $('luxv').textContent = s.world.lux + ' lx'; $('uviv').textContent = s.world.uvi;
   const now = JSON.stringify([s.alarm, s.clock?.ringing, s.call, s.prompt, s.question, s.view, s.spoken, s.clients, s.log]);
   if (now === drawn) return; drawn = now; screen(s);
@@ -120,6 +128,7 @@ function draw(s) {
   $('log').firstChild.replaceChildren(...s.log.map(l => { const r = el('tr'); for (const k of ['at', 'who', 'what', 'how']) r.append(el('td', l[k])); return r; }));
 }
 const lux = p => p ? Math.round(10 ** (p / 20)) : 0;
+for (const r of ['calls', 'messages']) $('c-' + r).onchange = e => act('set_confirm', { right: r, on: e.target.checked });
 $('home').onclick = () => act('home'); $('alarm').onclick = () => act('alarm', { on: true });
 $('online').onclick = () => act('online', { on: !last.online }); $('dial').onclick = () => act('dial', { to: $('number').value });
 $('wake').onclick = () => act('alarm_clock', { seconds: Number($('secs').value) }); $('clear').onclick = () => act('clear_dose');

@@ -22,6 +22,7 @@ RIGHTS = {
 }
 PERIODS = {"once": None, "hour": 3600, "always": None}
 EMERGENCY = {"112", "911", "999", "000", "110", "119", "118"}
+CONFIRMABLE = ("calls", "messages")
 WAVELENGTHS = [415, 445, 480, 515, 555, 590, 630, 680]
 
 
@@ -140,8 +141,10 @@ class Client:
 
 
 class Device:
-    def __init__(self, clock=time.monotonic):
+    def __init__(self, clock=time.monotonic, confirm=()):
+        """confirm: the rights whose every use needs a yes from the person, of CONFIRMABLE."""
         self.clock = clock
+        self.confirm = {right: right in confirm for right in CONFIRMABLE}
         self.changed = threading.Condition(threading.RLock())
         self.clients, self.log = {}, deque(maxlen=200)
         self.view = self.question = None
@@ -183,17 +186,33 @@ class Device:
                     raise Refused("not_granted", f"The owner has not granted '{right}'. Use request to ask for it.")
                 if right and self.alarm:
                     raise Refused("busy", "The alarm is on. The device is the person's until it is cleared.")
-                result = getattr(self, "do_" + name)(client, **args)
-                if right:
-                    if client.grants[right]["period"] == "once":
-                        del client.grants[right]
-                    self.note(client.name, name, "done", args)
+                if name == "call" and args["to"].lstrip("+") in EMERGENCY:
+                    raise Refused("not_allowed", "Only the person can call an emergency number.")
+                if self.confirm.get(right):
+                    result = {"confirm": self.prompt(client, right, "use", name=name, args=args)}
+                else:
+                    result = self.use(client, name, right, args)
                 self.changed.notify_all()
                 return {"id": rid, "ok": True, "result": result}
             except Refused as e:
                 if client and e.code != "too_fast":
                     self.note(client.name, name or "?", "refused: " + e.code)
                 return {"id": rid, "ok": False, "error": {"code": e.code, "message": str(e)}}
+
+    def use(self, client, name, right, args):
+        result = getattr(self, "do_" + name)(client, **args)
+        if right:
+            if client.grants[right]["period"] == "once":
+                del client.grants[right]
+            self.note(client.name, name, "done")
+        return result
+
+    def prompt(self, client, right, kind, **more):
+        if sum(p["client"] == client.name for p in self.prompts) >= 3:
+            raise Refused("busy", "Three requests already wait for the owner.")
+        self.prompts.append({"id": self.new_id(), "kind": kind, "client": client.name, "right": right,
+                             "about": RIGHTS[right], **more})
+        return self.prompts[-1]["id"]
 
     def granted(self, client, right):
         g = client.grants.get(right)
@@ -212,25 +231,24 @@ class Device:
             "device": "PocketCraft simulator", "interface": VERSION, "simulated": True,
             "screen": {"items_max": 8, "colours": False}, "alarm": self.alarm,
             "functions": [{"name": n, "about": about, "needs": right,
-                           "granted": right is None or self.granted(client, right), "with": json_schema(schema)}
+                           "granted": right is None or self.granted(client, right),
+                           "confirmed_each_time": self.confirm.get(right, False), "with": json_schema(schema)}
                           for n, (right, about, schema) in FUNCTIONS.items()],
             "rights": [{"name": r, "about": a, "granted": self.granted(client, r)} for r, a in RIGHTS.items()],
             "notes": ["Everything is off until the owner grants it, and a grant can end at any time.",
-                      "You cannot call emergency numbers.", "Sensor values are simulated."],
+                      "You cannot call emergency numbers.",
+                      "A function confirmed each time returns {confirm: id}; the outcome comes as an event.", "Sensor values are simulated."],
         }
 
     def do_request(self, client, right, reason):
         if self.granted(client, right):
             return {"granted": True}
         for p in self.prompts:
-            if p["client"] == client.name and p["right"] == right:
+            if p["client"] == client.name and p["right"] == right and p["kind"] == "right":
                 return {"granted": False, "request": p["id"]}
-        if sum(p["client"] == client.name for p in self.prompts) >= 3:
-            raise Refused("busy", "Three requests already wait for the owner.")
-        p = {"id": self.new_id(), "client": client.name, "right": right, "about": RIGHTS[right], "reason": reason}
-        self.prompts.append(p)
+        number = self.prompt(client, right, "right", reason=reason)
         self.note(client.name, "request", right)
-        return {"granted": False, "request": p["id"]}
+        return {"granted": False, "request": number}
 
     def do_events(self, client, after=0, wait_s=0):
         end = time.monotonic() + wait_s
@@ -288,8 +306,6 @@ class Device:
         return {"sent": True, "simulated": True}
 
     def do_call(self, client, to):
-        if to.lstrip("+") in EMERGENCY:
-            raise Refused("not_allowed", "Only the person can call an emergency number.")
         if self.in_call:
             raise Refused("busy", "A call is on.")
         self.in_call = {"to": to, "by": client.name}
@@ -322,7 +338,7 @@ class Device:
         self.note("owner", "unpair", client)
 
     def own_decide(self, id, period):
-        p = next((p for p in self.prompts if p["id"] == id), None)
+        p = next((p for p in self.prompts if p["id"] == id and p["kind"] == "right"), None)
         if not p or period not in (*PERIODS, "no"):
             return
         self.prompts.remove(p)
@@ -333,9 +349,35 @@ class Device:
         self.note("owner", "refuse" if period == "no" else "grant", f"{p['right']} to {client.name} ({period})")
         self.event(client, "right", right=p["right"], granted=period != "no", period=period)
 
+    def own_confirm_use(self, id, yes):
+        """The person's answer to one call or message."""
+        p = next((p for p in self.prompts if p["id"] == id and p["kind"] == "use"), None)
+        if not p:
+            return
+        self.prompts.remove(p)
+        client, outcome = self.clients[p["client"]], {"done": False, "code": "refused_by_person"}
+        if yes is True:
+            try:
+                if not self.granted(client, p["right"]):
+                    raise Refused("not_granted", "The right has ended.")
+                outcome = {"done": True, "result": self.use(client, p["name"], p["right"], p["args"])}
+            except Refused as e:
+                outcome = {"done": False, "code": e.code}
+        if not outcome["done"]:
+            self.note(client.name, p["name"], "refused: " + outcome["code"])
+        self.event(client, "confirmed", confirm=id, **outcome)
+
+    def own_set_confirm(self, right, on):
+        if right in CONFIRMABLE:
+            self.confirm[right] = on is True
+            self.note("owner", "ask each time", f"{right} {'on' if on is True else 'off'}")
+
     def own_revoke(self, client, right):
         c = self.clients.get(client)
         if c and c.grants.pop(right, None):
+            for p in [p for p in self.prompts if p["client"] == client and p["right"] == right and p["kind"] == "use"]:
+                self.prompts.remove(p)
+                self.event(c, "confirmed", confirm=p["id"], done=False, code="not_granted")
             if right == "screen":
                 if self.view and self.view["client"] == client:
                     self.view = None
@@ -396,7 +438,7 @@ class Device:
         self.next_id += 1
         return self.next_id - 1
 
-    def note(self, who, what, how, args=None):
+    def note(self, who, what, how):
         """The log tells what was done, not what was said: texts and numbers stay out of it."""
         self.log.append({"at": time.strftime("%H:%M:%S"), "who": who, "what": what, "how": how})
 
@@ -421,7 +463,7 @@ class Device:
                 "question": self.question, "prompt": self.prompts[0] if self.prompts else None,
                 "clock": None if not self.alarm_clock else {"ringing": self.alarm_clock["ringing"],
                                                              "in_s": max(0, round(self.alarm_clock["at"] - now))},
-                "world": self.world, "dose": round(self.dose, 3), "log": list(self.log)[-40:][::-1],
+                "confirm": self.confirm, "world": self.world, "dose": round(self.dose, 3), "log": list(self.log)[-40:][::-1],
                 "clients": [{"name": c.name, "rights": [{"name": r, "period": c.grants[r]["period"]}
                                                        for r in list(c.grants) if self.granted(c, r)]}
                             for c in self.clients.values()],
