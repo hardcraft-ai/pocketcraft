@@ -5,10 +5,21 @@
 - A do-it-yourself phone, as an open project under Hardcraft.
 - Size 70 × 150 mm. The method is to try what fits.
 - If a working package of this size does not come easily, a desk model is made first as a proof of concept.
+- Nothing is sold: no phones, no kits, no assembled boards. The design files are published.
+- Anyone who wants a product based on this is welcome as a funder or as the customer for a custom device. They pay for the
+  EMC and radio laboratory tests of their own product.
 
-## Under way
+## What the survey of earlier phones says (30 December 2026)
 
-- A survey of earlier do-it-yourself and open phones, and of the problems they ran into.
+- No finished, fully open, single-board 4G phone of this size was found.
+- Earlier projects mostly ended because of network shutdowns, manufacture, parts, money or a tired maker, not because the
+  phone could not make a call.
+- Faults that come back: a modem that hangs until its power is cut, a ring that does not wake the phone, high standby
+  current, echo and audio routing.
+- Calls over 4G (VoLTE) are the greatest unknown. Emergency calls must not be assumed to work.
+
+Proposed order, not yet decided: a ready-made modem card on a computer's USB port and test calls; next to it a dummy board
+of 70 × 150 mm for the antenna and the thickness; then the desk model; then the pocket-size board.
 
 ## Open questions
 
