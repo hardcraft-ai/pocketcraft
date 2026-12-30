@@ -26,6 +26,8 @@
 - The owner grants the AI its rights, function by function, and can take them back. The device enforces them, not the cloud.
   Microphone, location, calls and messages are off until granted. The device shows when the microphone is on and keeps a log
   of what the AI did.
+- It measures light, with a coarse spectrum, and ultraviolet light, to tell when the skin needs protection from the sun.
+- Two USB-C connectors, for one use: a peripheral in one and a power supply in the other.
 - The needs of today's closed, phone-like terminals are taken as requirements: [docs/needs.md](docs/needs.md).
 
 ## What the survey of earlier phones says (30 December 2026)
@@ -46,5 +48,8 @@ of 70 × 150 mm for the antenna and the thickness; then the desk model; then the
 2. Which STM32U5, in which package, and which Wi-Fi and Bluetooth module beside it? It must be able to refuse unsigned firmware.
 3. Which 4G modem makes calls in the networks where the phone is used?
 4. Display, battery and thickness.
+5. The sensors, the power path of the two USB-C connectors and the radio for Zigbee, Thread, Matter and Bluetooth: facts and
+   proposals in [docs/hardware.md](docs/hardware.md).
+6. The AI interface: the first draft is in [docs/ai-interface.md](docs/ai-interface.md), with a [simulator](sim).
 
 The first version of these notes described a pocket-sized electronics bench. That was a misunderstanding.

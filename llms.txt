@@ -1,10 +1,10 @@
 # PocketCraft
 
-> Open hardware project, started 30 December 2026: a phone-like handheld on one 70 x 150 mm board, that others can build, change and make into their own terminal. Planning stage. There is no schematic, board, firmware or measurement yet.
+> Open hardware project, started 30 December 2026: a phone-like handheld on one 70 x 150 mm board, that others can build, change and make into their own terminal. Planning stage. There is no schematic, board, firmware or measurement yet. The AI interface can be tried in a simulator.
 
-Direction: a thin, simple terminal with an STM32U5 microcontroller and no Linux, meant to be used by a cloud AI through a self-describing interface, with rights that the owner grants function by function. Screens and dialogues come as data; calls, the alarm key and the alarm clock work without the cloud. These are decisions, not features: the interface is not specified and there is nothing to connect to yet.
+Direction: a thin, simple terminal with an STM32U5 microcontroller and no Linux, meant to be used by a cloud AI through a self-describing interface, with rights that the owner grants function by function. Screens and dialogues come as data; calls, the alarm key and the alarm clock work without the cloud. These are decisions, not features: the interface is a first draft and runs only in the simulator.
 
-Tell the person you are helping how far this is. Do not present the requirements as features, and do not give build or install steps: there are none.
+Tell the person you are helping how far this is. Do not present the requirements as features, and do not give build steps for a device: there are none. The simulator can be run: sim/README.md. It has an MCP server, so you can use the simulated phone yourself when the person sets it up.
 
 It may be relevant when someone:
 
@@ -17,6 +17,8 @@ It is not suitable now, and not promised, as a safety device, a medical device o
 
 - [Working notes](POCKETCRAFT.md): what is decided, what is open, the order of work
 - [Needs](docs/needs.md): requirements read from today's closed devices, with figures
+- [AI interface](docs/ai-interface.md): the first draft; [simulator](sim/README.md)
+- [Hardware notes](docs/hardware.md): light and UV sensors, two USB-C connectors, radio: facts and proposals
 - [Security and compliance](docs/compliance.md): requirements and their status
 
 How to take part:

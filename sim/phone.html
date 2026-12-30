@@ -1,0 +1,136 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PocketCraft simulator</title>
+<style>
+  :root { --bg:#e9e0cc; --card:#f4eddd; --ink:#2d241b; --dim:#6b5f50; --line:#cbbfa6; --go:#1b7345; --red:#a8321f;
+    font: clamp(15px, .55vw + 11px, 24px)/1.45 system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 1.2rem; background: var(--bg); color: var(--ink); }
+  h1 { font-size: 1.3rem; margin: 0; } h2 { font-size: 1rem; margin: 0 0 .5rem; }
+  header { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; margin-bottom: 1rem; }
+  .dim { color: var(--dim); } small, .dim { font-size: .85rem; }
+  main { display: grid; gap: 1.2rem; align-items: start; grid-template-columns: minmax(17rem, 23rem) minmax(0, 1fr) minmax(0, 1fr); }
+  @media (max-width: 70rem) { main { grid-template-columns: minmax(17rem, 23rem) minmax(0, 1fr); } }
+  @media (max-width: 44rem) { main { grid-template-columns: minmax(0, 1fr); } }
+  .col { display: grid; gap: 1.2rem; min-width: 0; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: .7rem; padding: .9rem; min-width: 0; }
+  button { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--dim); border-radius: .5rem; padding: .4rem .8rem; cursor: pointer; }
+  button.go { background: var(--go); border-color: var(--go); color: #fff; }
+  button.red { background: var(--red); border-color: var(--red); color: #fff; }
+  input { font: inherit; color: inherit; background: #fffaf0; border: 1px solid var(--dim); border-radius: .4rem; padding: .3rem .5rem; min-width: 0; width: 100%; }
+  input[type=range] { padding: 0; accent-color: var(--go); }
+  .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .5rem; } .row input { flex: 1; width: auto; }
+  #phone { aspect-ratio: 70 / 150; width: min(100%, max(17rem, (100vh - 5.5rem) * 70 / 150)); justify-self: center; display: flex; flex-direction: column; border-radius: 2rem; padding: 1.1rem .9rem; border: 3px solid var(--ink); }
+  #phone.buzz { animation: buzz .1s linear infinite; } @keyframes buzz { 50% { transform: translateX(3px); } }
+  @media (prefers-reduced-motion: reduce) { #phone.buzz { animation: none; outline: 4px dashed var(--ink); } }
+  #screen { flex: 1; min-height: 0; background: #fffaf0; border: 1px solid var(--dim); border-radius: .6rem; display: flex; flex-direction: column; overflow: hidden; }
+  #bar { display: flex; gap: .6rem; justify-content: space-between; padding: .3rem .7rem; background: var(--ink); color: var(--card); font-size: .8rem; }
+  #mic { color: #ffb29f; font-weight: 700; }
+  #view { flex: 1; overflow: auto; padding: .8rem; overflow-wrap: anywhere; } #view h2 { font-size: 1.15rem; }
+  .value { display: flex; justify-content: space-between; gap: .6rem; border-bottom: 1px solid var(--line); padding: .25rem 0; } .value b { font-size: 1.15rem; }
+  .track { height: .7rem; background: var(--bg); border-radius: .4rem; overflow: hidden; } .track i { display: block; height: 100%; background: var(--go); }
+  .big { display: grid; gap: .5rem; margin-top: .8rem; }
+  .prompt { border: 2px solid var(--ink); border-radius: .6rem; padding: .7rem; }
+  #keys { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .8rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; } td { padding: .2rem .6rem .2rem 0; vertical-align: top; } td:last-child { width: 100%; overflow-wrap: anywhere; }
+  #log { max-height: 24rem; overflow: auto; } code { overflow-wrap: anywhere; }
+</style>
+<header><h1>PocketCraft simulator</h1><span class="dim">Everything here is simulated: no radio, no sensor, no call. The interface is a draft.</span></header>
+<p id="lost" role="alert" hidden>No contact with the simulator, or the address lacks the owner's key. Open the address that the simulator printed.</p>
+<main>
+  <section id="phone" aria-label="The phone">
+    <div id="screen"><div id="bar"><span id="net"></span><span id="mic" hidden>● MICROPHONE</span><span id="time"></span></div><div id="view" aria-live="polite"></div></div>
+    <div id="keys"><button id="home">Home</button><button id="alarm" class="red">Alarm key</button></div>
+  </section>
+  <div class="col">
+    <section><h2>Without the cloud</h2>
+      <div class="row"><button id="online"></button></div>
+      <div class="row"><input id="number" aria-label="Number to call" inputmode="tel" value="0401234567"><button id="dial">Call</button></div>
+      <div class="row"><input id="secs" aria-label="Seconds to the alarm clock" type="number" min="1" max="86400" value="10"><button id="wake">Alarm clock, seconds</button></div>
+    </section>
+    <section><h2>The world around</h2>
+      <label>Light <output id="luxv"></output><input id="lux" type="range" min="0" max="100" step="1"></label>
+      <label>UV index <output id="uviv"></output><input id="uvi" type="range" min="0" max="12" step="0.1"></label>
+      <label>What the microphone hears<input id="heard" maxlength="300" placeholder="Say something"></label>
+      <p class="dim">UV dose at the sensor <b id="dose"></b> SED <button id="clear">Clear</button><br>Not a personal risk, and not a safe time in the sun.</p>
+    </section>
+  </div>
+  <div class="col">
+    <section><h2>AIs and their rights</h2><div id="clients"></div>
+      <div class="row"><input id="name" aria-label="Name of a new AI" maxlength="24" placeholder="Name of a new AI"><button id="pair">Pair</button></div>
+      <p id="newkey" hidden>Its key, shown once: <code></code></p></section>
+    <section><h2>Log</h2><p class="dim">What was done, without the contents.</p><div id="log"><table></table></div></section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id), key = location.hash.slice(1);
+// All text from an AI goes to the page as text, never as HTML.
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const btn = (text, action, args, cls) => { const b = el('button', text, cls); b.onclick = () => act(action, args); return b; };
+let drawn = '', last = null;
+async function send(path, body) {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + key }, body: body && JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error), { status: r.status }); return j;
+}
+async function act(action, args) {
+  try { const s = await send('/owner', { action, ...args }); if (s.world) draw(s); return s; }
+  catch (e) { if (e.status === 400) alert(e.message); else $('lost').hidden = false; }
+}
+function screen(s) {
+  const v = $('view'), out = [];
+  if (s.alarm) out.push(el('h2', 'ALARM'), el('p', 'Light, sound and vibration are on.'), btn('Clear the alarm', 'alarm', { on: false }, 'red'));
+  else if (s.clock?.ringing) out.push(el('h2', 'Alarm clock'), btn('Stop', 'alarm_clock', { seconds: 0 }, 'go'));
+  else if (s.call) out.push(el('h2', 'Call'), el('p', s.call.to), el('p', s.call.by === 'owner' ? 'Started by you' : 'Started by ' + s.call.by, 'dim'), btn('Hang up', 'hang_up', {}, 'red'));
+  else if (s.prompt) {
+    const p = s.prompt, d = el('div', null, 'prompt'), b = el('div', null, 'big');
+    d.append(el('h2', 'The phone asks'), el('p', `“${p.client}” wants the right: ${p.about.toLowerCase()}.`), el('p', `Its reason: “${p.reason}”`, 'dim'));
+    for (const [t, period, c] of [['No', 'no'], ['Once', 'once'], ['For an hour', 'hour'], ['Until I take it back', 'always']]) b.append(btn(t, 'decide', { id: p.id, period }, c));
+    d.append(b); out.push(d);
+  } else if (s.question) {
+    const q = s.question, b = el('div', null, 'big');
+    for (const c of q.choices) b.append(btn(c, 'answer', { id: q.id, choice: c }, 'go'));
+    out.push(el('p', q.client + ' asks', 'dim'), el('h2', q.question), b);
+  } else if (s.view) {
+    out.push(el('p', 'View by ' + s.view.client, 'dim'), el('h2', s.view.title));
+    for (const i of s.view.items) {
+      if (i.type === 'text') out.push(el('p', i.text));
+      if (i.type === 'value') { const d = el('div', null, 'value'); d.append(el('span', i.label), el('b', i.value + (i.unit ? ' ' + i.unit : ''))); out.push(d); }
+      if (i.type === 'bar') { const d = el('div'), t = el('div', null, 'track'), f = el('i'); f.style.width = i.percent + '%'; t.append(f); d.append(el('span', `${i.label} ${Math.round(i.percent)} %`), t); out.push(d); }
+    }
+  } else out.push(el('h2', 'PocketCraft'), el('p', 'Nothing on the screen.', 'dim'));
+  if (s.spoken && !s.alarm) out.push(el('p', `Said aloud by ${s.spoken.client}: “${s.spoken.text}”`, 'dim'));
+  v.replaceChildren(...out);
+}
+function draw(s) {
+  last = s; $('lost').hidden = true;
+  $('net').textContent = s.online ? '4G' : 'No connection'; $('mic').hidden = !s.mic;
+  $('time').textContent = s.clock ? (s.clock.ringing ? '⏰' : '⏰ ' + s.clock.in_s + ' s') : '';
+  $('phone').classList.toggle('buzz', s.vibrating || s.alarm); $('online').textContent = s.online ? 'Cut the connection' : 'Connect again';
+  $('dose').textContent = s.dose.toFixed(3); $('luxv').textContent = s.world.lux + ' lx'; $('uviv').textContent = s.world.uvi;
+  const now = JSON.stringify([s.alarm, s.clock?.ringing, s.call, s.prompt, s.question, s.view, s.spoken, s.clients, s.log]);
+  if (now === drawn) return; drawn = now; screen(s);
+  $('clients').replaceChildren(...s.clients.map(c => {
+    const d = el('div'), r = el('div', null, 'row'); r.append(el('b', c.name), btn('Unpair', 'unpair', { client: c.name })); d.append(r);
+    if (!c.rights.length) d.append(el('p', 'No rights.', 'dim'));
+    for (const g of c.rights) { const w = el('div', null, 'row'); w.append(el('span', `${g.name} (${{ once: 'once', hour: 'for an hour', always: 'until taken back' }[g.period]})`), btn('Take back', 'revoke', { client: c.name, right: g.name })); d.append(w); }
+    return d; }));
+  $('log').firstChild.replaceChildren(...s.log.map(l => { const r = el('tr'); for (const k of ['at', 'who', 'what', 'how']) r.append(el('td', l[k])); return r; }));
+}
+const lux = p => p ? Math.round(10 ** (p / 20)) : 0;
+$('home').onclick = () => act('home'); $('alarm').onclick = () => act('alarm', { on: true });
+$('online').onclick = () => act('online', { on: !last.online }); $('dial').onclick = () => act('dial', { to: $('number').value });
+$('wake').onclick = () => act('alarm_clock', { seconds: Number($('secs').value) }); $('clear').onclick = () => act('clear_dose');
+$('lux').onchange = e => act('world', { lux: lux(+e.target.value) }); $('uvi').onchange = e => act('world', { uvi: +e.target.value });
+$('heard').onchange = e => act('world', { heard: e.target.value });
+$('pair').onclick = async () => { const r = await act('pair', { name: $('name').value }); if (r?.key) { $('newkey').hidden = false; $('newkey').lastChild.textContent = r.key; $('name').value = ''; } };
+let first = true;
+(async function poll() {
+  try { const s = await send('/state'); if (first) { first = false; $('lux').value = s.world.lux ? Math.round(20 * Math.log10(s.world.lux)) : 0; $('uvi').value = s.world.uvi; $('heard').value = s.world.heard; } draw(s); }
+  catch { $('lost').hidden = false; }
+  setTimeout(poll, 500);
+})();
+</script>
+</html>
