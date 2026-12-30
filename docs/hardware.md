@@ -1,7 +1,7 @@
 # Hardware notes: processor, CAN, boards, power metering, light, UV, USB-C, radio
 
 Read from sellers' and makers' pages on 30 and 31 December 2026. Nothing here has been built or measured for
-PocketCraft. Of the parts, the EFR32MG24 and the ESP32-C5 are decided; the rest are proposals.
+PocketCraft. The EFR32MG24, the ESP32-C5 and the division into boards are decided; the rest are proposals.
 
 ## Processor and CAN FD
 
@@ -70,7 +70,8 @@ while the processor sleeps, so the fourth channel goes to the battery. It takes 
 
 ## Boards on connectors
 
-A proposal: a main board, and what changes on boards of its own that press onto it.
+Decided on 31 December 2026: a main board, and what changes on boards of its own that press onto it: modem, radio, ports and theme.
+The connector, the thickness and the way a board is recognised are proposals.
 
 | Board | On it | Why apart |
 |---|---|---|

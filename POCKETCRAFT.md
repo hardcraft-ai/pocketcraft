@@ -32,6 +32,8 @@
 - Zigbee, Thread, Matter and Bluetooth Low Energy: an EFR32MG24. Wi-Fi 6: an ESP32-C5.
 - A CAN FD port, from the STM32's own controller, on the connector of Hardcraft's instrument chain and with a fuse that guards the phone.
 - Current and energy are measured at both USB-C connectors and at the CAN port.
+- A main board with smaller boards on connectors: modem, radio, ports and theme. What changes, or what somebody else
+  wants to add, is a board of its own ([docs/hardware.md](docs/hardware.md#boards-on-connectors)).
 - Asking the person before every call and message of an AI is a setting. In development it is off.
 - The needs of today's closed, phone-like terminals are taken as requirements: [docs/needs.md](docs/needs.md).
 
@@ -52,8 +54,7 @@ of 70 × 150 mm for the antenna and the thickness; then the desk model; then the
 1. What must it do: calls, messages, data, apps?
 2. The exact STM32U5 (proposal: STM32U5G9NJH6Q). It must be able to refuse unsigned firmware.
 3. Which 4G modem makes calls in the networks where the phone is used?
-4. Display, battery and thickness; and whether the device is one board or a main board with smaller ones on connectors
-   ([proposal](docs/hardware.md#boards-on-connectors)).
+4. Display, battery and thickness.
 5. The sensors and the power path of the two USB-C connectors: facts and
    proposals in [docs/hardware.md](docs/hardware.md).
 6. The AI interface: the first draft is in [docs/ai-interface.md](docs/ai-interface.md), with a [simulator](sim).
