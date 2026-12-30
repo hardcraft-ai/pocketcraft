@@ -18,7 +18,7 @@ It is not suitable now, and not promised, as a safety device, a medical device o
 - [Working notes](POCKETCRAFT.md): what is decided, what is open, the order of work
 - [Needs](docs/needs.md): requirements read from today's closed devices, with figures
 - [AI interface](docs/ai-interface.md): the first draft; [simulator](sim/README.md)
-- [Hardware notes](docs/hardware.md): light and UV sensors, two USB-C connectors, radio: facts and proposals
+- [Hardware notes](docs/hardware.md): CAN port and its guard, power metering, boards on connectors, light and UV sensors, two USB-C connectors, radio: facts and proposals
 - [Security and compliance](docs/compliance.md): requirements and their status
 
 How to take part:

@@ -20,7 +20,7 @@ is meant to be a base that can be renewed instead: open files, a modem that can 
 - [Needs](docs/needs.md): what today's closed devices do, with figures, and what of it is the target here.
 - [Security and compliance](docs/compliance.md): the requirements and how far they are.
 - [AI interface](docs/ai-interface.md), first draft, and the [simulator](sim) that runs it.
-- [Hardware notes](docs/hardware.md): light and UV sensors, two USB-C connectors, the radio.
+- [Hardware notes](docs/hardware.md): CAN port and its guard, power metering, boards on connectors, light and UV sensors, two USB-C connectors, the radio.
 - [llms.txt](llms.txt): the same in short, for AI assistants.
 
 ## Take part

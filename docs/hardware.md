@@ -1,6 +1,6 @@
-# Hardware notes: processor, CAN, light, UV, USB-C, radio
+# Hardware notes: processor, CAN, boards, power metering, light, UV, USB-C, radio
 
-Read from sellers' and makers' pages on 30 December 2026. Nothing here has been built or measured for
+Read from sellers' and makers' pages on 30 and 31 December 2026. Nothing here has been built or measured for
 PocketCraft. Of the parts, the EFR32MG24 and the ESP32-C5 are decided; the rest are proposals.
 
 ## Processor and CAN FD
@@ -21,15 +21,77 @@ the STM32U5G9 has, and [compliance.md](compliance.md) leans on protected keys.
 
 - The transceiver is the TCAN1042HGV of ModuleCraft's block `hardcraft-can-port`, the one of Hardcraft's instrument chain,
   so the phone can command and read the instruments. It needs 5 V, which the phone makes only while the port is in use.
-- The chain's two connectors are too large for a pocket device: one small connector here, with an adapter cable. Its type is open.
-- The chain's cable carries 5 V as well. That line is not joined to the phone's supply; whether the phone could be fed from the
-  chain is open. When the phone hangs on another supply at the same time, the isolated port `hardcraft-can-port-iso` is the safe choice.
+- **The connector is the chain's own**: Molex Micro-Lock Plus 2.0, 5055780471, 5.9 mm high. The whole chain was moved to it from a larger
+  one, so the ready-made cable goes straight from the phone to a card and no adapter is needed. The phone has one connector,
+  numbered as an OUT (1 CAN+, 2 CAN−, 3 5V, 4 GND), and stands at an end of the chain.
+- When the phone hangs on another supply at the same time, the two grounds meet through the cable; the isolated port
+  `hardcraft-can-port-iso` is the safe choice then.
 - CAN FD needs a crystal, which USB asks for already. The end resistor has a switch.
 - Boards for the desk model: ST's [STM32U5G9J-DK1](https://www.st.com/resource/en/user_manual/um2967-discovery-kits-with-stm32u5x9nj-mcus-stmicroelectronics.pdf)
   has the proposed chip, and its CAN pins PD0 and PD1 are on the expansion connector CN10 (pins 35 and 37). On the
   [STM32U5G9J-DK2](https://www.st.com/resource/en/user_manual/um3223-discovery-kit-with-stm32u5g9zj-mcu-stmicroelectronics.pdf) the receive pin PB8
   is free, but the transmit pin PB9 carries the lowest blue bit of the display.
 - An AI needs rights of their own to read the bus and to write to it: a frame can start a machine.
+
+### What guards the phone at the CAN connector
+
+Decided: the phone is guarded, with a resettable fuse or the like. The way below is a proposal.
+
+The chain carries up to 1.5 A, and its source may give 2 A. None of that enters the phone: **the phone never takes power from the
+chain**, and gives it only a little, when its owner says so.
+
+| Between the phone's 5 V and the connector | What it does | Stock at DigiKey |
+|---|---|---|
+| Electronic fuse TPS259474LRPWR, 6.65 kΩ at ILM | Off at start. On, it gives 0.5 A (0.43 to 0.58), cuts off in overload and stays off, and [stops current backwards at all times](https://www.ti.com/lit/ds/symlink/tps25947.pdf) | 40765, 1.79 EUR |
+| Resettable fuse 1206L075/13.2WR, 0.75 A, 13.2 V | The second guard, if the first fails shut | 55721, 0.63 EUR |
+| Clamp diode SMF5.0A at the connector | Spikes on the cable | not looked up |
+
+- The bus lines have the transceiver's own ±70 V, and the guard diode ESD2CANFD24, which the block leaves unfitted, is fitted here.
+- 0.5 A is enough for a card or three, not for a set of instruments: that has a supply of its own.
+
+## Metering the power: USB, CAN and the battery
+
+Decided: current and energy are measured at both USB-C connectors and at the CAN connector. Proposal: one PAC1934 (DigiKey 26355, 1.78 EUR).
+It has [four channels, both directions, and adds up the energy by itself](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/PAC1931-Family-Data-Sheet-DS20005850E.pdf)
+while the processor sleeps, so the fourth channel goes to the battery. It takes about 16 uA at 8 samples a second.
+
+| Channel | Shunt | Full scale | Smallest step |
+|---|---|---|---|
+| USB-C, power | 20 mΩ | 5 A | 0.15 mA |
+| USB-C, peripheral | 20 mΩ | ±5 A | 0.15 mA |
+| CAN's 5 V | 100 mΩ | ±1 A | 0.03 mA |
+| Battery | 20 mΩ | ±5 A | 0.15 mA |
+
+- The full scales and steps are reckoned from the chip's ±100 mV and 16 bits. At 3 A a 20 mΩ shunt takes 60 mV and 0.18 W.
+- The maker gives 1 % for power over a wide range. The phone's own standby current, well under a milliampere if all goes well, is
+  too small for these shunts: that is measured on the bench.
+- What it is good for: what a peripheral takes, how fast the battery really charges, which cable or supply is poor, and how much
+  energy a call, a message or an AI's visit costs. The readings are shown to the owner and, as a right of its own, to an AI.
+
+## Boards on connectors
+
+A proposal: a main board, and what changes on boards of its own that press onto it.
+
+| Board | On it | Why apart |
+|---|---|---|
+| **Main** | STM32, memory, power path and charging, metering, sound, display connector | Stays the same |
+| **Modem** | 4G modem, SIM, its antenna connector | Networks and countries differ, and a network is shut down one day |
+| **Radio** | EFR32MG24, ESP32-C5, their antennas at the board's edge | Standards move on; the radios change without a new main board |
+| **Ports** | Two USB-C, CAN, their fuses | Wears out and takes the knocks |
+| **Theme** | Light and UV sensors first; then what somebody needs: a barcode reader, a temperature probe, an instrument | The place for other people's ideas |
+
+- **The connector**: Hirose DF40 with 60 contacts, plug DF40C-60DP-0.4V(51) on the small board (DigiKey 6163) and socket
+  DF40HC(3.0)-60DS-0.4V(51) on the main one (14027), 3 mm between the boards. The current of one contact and the number of matings are still to be read
+  from its datasheet: the modem's supply takes several contacts, and this is for building and repair, not for daily changing.
+- **A board says what it is.** Each has a small memory with its kind and revision. The main board feeds only that at first, reads it,
+  and gives the rest of the power when the board is one it knows and in its right place. So the device can tell an AI
+  what it is made of, and a board in the wrong place harms nothing.
+- **Antenna signals do not go through it**: they have thin coaxial cables of their own.
+- **Thickness**, estimated: display 3, main board 0.8, gap 3, small board 0.8, its parts 3.2, walls 2: about 13 mm. The battery lies beside the stack,
+  not under it. One board alone would be about 4 mm thinner.
+- **The desk model comes first on the same connectors**: an adapter board carries them on the discovery kit, and the modem, radio and theme boards made for the desk
+  go on into the pocket device.
+- Not every chip gets a board: each connector costs height, money and a possible fault. Five boards are the most.
 
 ## Light and its spectrum
 
@@ -78,7 +140,7 @@ its own high-speed PHY, and one Type-C controller. That is enough when the conne
 | **Power** | None | Takes 5 V, up to 3 A, with two resistors; no negotiation |
 
 - With power connected, the peripheral's 5 V comes from the supply; without it, from the battery through a boost converter,
-  or not at all. A current limit on the connector either way.
+  or not at all. A current limit on the connector either way, and both lines are metered (above).
 - The two 5 V lines must never meet: a switch that stops current backwards on both.
 - Connectors that both do everything would need a data switch and a power controller per connector. Not proposed.
 
