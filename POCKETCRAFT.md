@@ -11,6 +11,9 @@
 - Security is on by default and readiness for the EU's Cyber Resilience Act is built in from the start: signed firmware, a
   key of its own in every device, encrypted data and traffic, known vulnerabilities (CVE) followed. The requirements and
   what exists of them: [docs/compliance.md](docs/compliance.md).
+- 4G only, from the start. 2G and 3G are not used, not even as a fallback, also when the modem module has them. Calls have to
+  work over 4G (VoLTE); a modem that cannot do that in the operator's network is not chosen.
+- The modem is a block of its own that can be changed, so that the next network does not mean a new phone.
 - The needs of today's closed, phone-like terminals are taken as requirements: [docs/needs.md](docs/needs.md).
 
 ## What the survey of earlier phones says (30 December 2026)
@@ -29,7 +32,7 @@ of 70 × 150 mm for the antenna and the thickness; then the desk model; then the
 
 1. What must it do: calls, messages, data, apps?
 2. Which system: a microcontroller, or Linux? Either way the processor must be able to refuse unsigned firmware.
-3. Which modem, and does it work in the networks where the phone is used?
+3. Which 4G modem makes calls in the networks where the phone is used?
 4. Display, battery and thickness.
 
 The first version of these notes described a pocket-sized electronics bench. That was a misunderstanding.

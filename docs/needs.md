@@ -14,7 +14,7 @@ is a target.
 
 | Need | Seen in today's devices | Target |
 |---|---|---|
-| Voice over 4G without 2G or 3G | Some devices sold as 4G still make the alarm call over 2G | Proven in the operator's network, with the older networks switched off |
+| Voice over 4G without 2G or 3G | Some devices sold as 4G still make the alarm call over 2G | 4G only by decision. Proven in the operator's network, with the older networks locked out |
 | A way out when the network is lost | Second network, two SIMs, calls over Wi-Fi | Second path, and a server that notices when the device goes silent |
 | Alarm key of its own | Always there; alarm within 2 s in one guideline | A key that can be found by touch and works without the main system |
 | Man-down and no-motion alarm | Within 90 s, with a pre-alarm of at most 15 s, in the same guideline | Sensor always on, times adjustable |
