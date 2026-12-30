@@ -11,6 +11,7 @@
 - Security is on by default and readiness for the EU's Cyber Resilience Act is built in from the start: signed firmware, a
   key of its own in every device, encrypted data and traffic, known vulnerabilities (CVE) followed. The requirements and
   what exists of them: [docs/compliance.md](docs/compliance.md).
+- The needs of today's closed, phone-like terminals are taken as requirements: [docs/needs.md](docs/needs.md).
 
 ## What the survey of earlier phones says (30 December 2026)
 

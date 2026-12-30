@@ -7,7 +7,25 @@ An experiment: a phone you can build yourself, and how much of one fits in 70 ×
 > **Status:** started 30 December 2026. There is a size and a list of open questions.
 > **No schematic, no board and no firmware exist yet.**
 
-The working notes are in [POCKETCRAFT.md](POCKETCRAFT.md).
+## Why
+
+Many jobs are done with closed, phone-like terminals: alarm devices for people who work alone, handsets of hospital staff,
+field handhelds. When a network closes, a part runs out or the software support ends, the whole device goes. PocketCraft
+is meant to be a base that can be renewed instead: open files, a modem that can be changed, security by default.
+
+- [Working notes](POCKETCRAFT.md): what is decided and what is open.
+- [Needs](docs/needs.md): what today's closed devices do, with figures, and what of it is the target here.
+- [Security and compliance](docs/compliance.md): the requirements and how far they are.
+- [llms.txt](llms.txt): the same in short, for AI assistants.
+
+## Take part
+
+Do you know a device that should be replaced by an open one, or see a fault in the plan? Open an
+[issue](https://github.com/hardcraft-ai/pocketcraft/issues). Nothing is sold here. If you want a product based on this, you
+are welcome to fund the work or to order a [custom device](https://hardcraft.ai/#custom); the tests and approvals of the
+product are yours.
+
+**Not a safety device:** do not rely on anything here for alarms, emergency calls or patient care.
 
 ## Principles
 
