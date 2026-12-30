@@ -81,8 +81,9 @@ A proposal: a main board, and what changes on boards of its own that press onto 
 | **Theme** | Light and UV sensors first; then what somebody needs: a barcode reader, a temperature probe, an instrument | The place for other people's ideas |
 
 - **The connector**: Hirose DF40 with 60 contacts, plug DF40C-60DP-0.4V(51) on the small board (DigiKey 6163) and socket
-  DF40HC(3.0)-60DS-0.4V(51) on the main one (14027), 3 mm between the boards. The current of one contact and the number of matings are still to be read
-  from its datasheet: the modem's supply takes several contacts, and this is for building and repair, not for daily changing.
+  DF40HC(3.0)-60DS-0.4V(51) on the main one (14027), 3 mm between the boards. [Its maker gives](https://www.farnell.com/datasheets/1824826.pdf) 0.3 A a
+  contact and 30 matings. So a supply takes several contacts: a modem that draws 2 A in its peaks takes ten for the supply and as
+  many for ground. And it is for building and repair, not for daily changing.
 - **A board says what it is.** Each has a small memory with its kind and revision. The main board feeds only that at first, reads it,
   and gives the rest of the power when the board is one it knows and in its right place. So the device can tell an AI
   what it is made of, and a board in the wrong place harms nothing.
