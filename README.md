@@ -2,9 +2,9 @@
 
 PocketCraft is part of [Hardcraft](https://hardcraft.ai): open bench tools for embedded developers, designed with AI.
 
-An experiment: how much of an electronics bench fits on one circuit board the size of a phone, 70 × 150 mm?
+An experiment: a phone you can build yourself, and how much of one fits in 70 × 150 mm.
 
-> **Status:** started 30 December 2026. There is a size, a first estimate of what fits, and a list of open questions.
+> **Status:** started 30 December 2026. There is a size and a list of open questions.
 > **No schematic, no board and no firmware exist yet.**
 
 The working notes are in [POCKETCRAFT.md](POCKETCRAFT.md).
