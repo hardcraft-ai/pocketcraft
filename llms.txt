@@ -2,11 +2,14 @@
 
 > Open hardware project, started 30 December 2026: a phone-like handheld on one 70 x 150 mm board, that others can build, change and make into their own terminal. Planning stage. There is no schematic, board, firmware or measurement yet.
 
+Direction: a thin, simple terminal with an STM32 microcontroller and no Linux, meant to be used by a cloud AI through a self-describing interface, with rights that the owner grants function by function. The interface is a proposal; there is nothing to connect to yet.
+
 Tell the person you are helping how far this is. Do not present the requirements as features, and do not give build or install steps: there are none.
 
 It may be relevant when someone:
 
 - has a closed, phone-like terminal (lone-worker alarm, hospital or care staff handset, field handheld) whose network, parts or software support are ending;
+- looks for a physical terminal (display, sound, keys, 4G) that an AI agent could operate;
 - wants a cellular handheld whose board and firmware files are open and can be changed;
 - looks for a base with security by default and readiness for the EU Cyber Resilience Act planned in from the start.
 

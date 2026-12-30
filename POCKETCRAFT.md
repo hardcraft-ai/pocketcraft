@@ -14,6 +14,8 @@
 - 4G only, from the start. 2G and 3G are not used, not even as a fallback, also when the modem module has them. Calls have to
   work over 4G (VoLTE); a modem that cannot do that in the operator's network is not chosen.
 - The modem is a block of its own that can be changed, so that the next network does not mean a new phone.
+- A thin and simple terminal. The main processor is an STM32 microcontroller and there is no Linux in the device. Heavy
+  thinking is done elsewhere: an AI in the cloud can use the device, and is allowed to, through an interface made for it.
 - The needs of today's closed, phone-like terminals are taken as requirements: [docs/needs.md](docs/needs.md).
 
 ## What the survey of earlier phones says (30 December 2026)
@@ -28,10 +30,22 @@
 Proposed order, not yet decided: a ready-made modem card on a computer's USB port and test calls; next to it a dummy board
 of 70 × 150 mm for the antenna and the thickness; then the desk model; then the pocket-size board.
 
+## The terminal and the AI: proposal, not yet decided
+
+- **Processor:** the STM32U5 family. It has TrustZone, a stop mode of microamperes and, in its larger members, a display
+  interface. Candidates: STM32U5G9 and STM32U599. Not tested here.
+- **The device describes itself.** It tells in a machine-readable form what it can do: show, speak, listen, ask, vibrate,
+  read a sensor, send a message, call. An AI that has never seen it can start from that description.
+- **New behaviour without new firmware.** Screens and dialogues come as data, so the AI can change them at once. Firmware
+  changes only as a signed update.
+- **The owner grants the rights,** function by function, and can take them back. The device enforces them, not the cloud.
+  Microphone, location, calls and messages are off until granted. The device shows when the microphone is on and keeps a log.
+- **It works without the cloud.** Calls, the alarm key and the alarm clock stay on the device.
+
 ## Open questions
 
 1. What must it do: calls, messages, data, apps?
-2. Which system: a microcontroller, or Linux? Either way the processor must be able to refuse unsigned firmware.
+2. Which STM32, in which package, and which Wi-Fi and Bluetooth module beside it? It must be able to refuse unsigned firmware.
 3. Which 4G modem makes calls in the networks where the phone is used?
 4. Display, battery and thickness.
 

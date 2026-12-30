@@ -7,6 +7,9 @@ An experiment: a phone you can build yourself, and how much of one fits in 70 ×
 > **Status:** started 30 December 2026. There is a size and a list of open questions.
 > **No schematic, no board and no firmware exist yet.**
 
+The plan is a thin, simple terminal: an STM32 microcontroller, no Linux, and an interface through which an AI in the cloud can
+use the device with the rights its owner has granted.
+
 ## Why
 
 Many jobs are done with closed, phone-like terminals: alarm devices for people who work alone, handsets of hospital staff,

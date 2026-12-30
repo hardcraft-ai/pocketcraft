@@ -25,6 +25,7 @@ device.
 | The modem is not trusted | It runs closed firmware. It sits behind a serial port or USB without access to the processor's memory, and its power can be cut | Required |
 | Debug port closed in a finished device | Open on development boards; closing it is a documented step | Required |
 | Nothing listens that is not needed | No open network ports by default, no telemetry, no account, no cloud service needed | Required |
+| An AI or other remote user gets only the rights the owner has granted | Rights per function, enforced on the device, off by default, revocable; a key of its own for each remote user; a log of what was done; a visible sign when the microphone is on | Required |
 | The owner stays in control | Whoever builds the phone can install their own signing key, so that secure start does not lock the owner out | Required |
 
 Ordinary phone calls and text messages are protected only as far as the mobile network does it. PocketCraft cannot change
