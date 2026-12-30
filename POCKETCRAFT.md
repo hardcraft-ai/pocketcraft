@@ -17,7 +17,8 @@
 - A thin and simple terminal. The main processor is an STM32 microcontroller and there is no Linux in the device. Heavy
   thinking is done elsewhere: an AI in the cloud can use the device, and is allowed to, through an interface made for it.
 - The processor comes from the STM32U5 family. It has TrustZone, a stop mode of microamperes and, in its larger members, a
-  display interface. Candidates: STM32U5G9 and STM32U599. Not tested here.
+  display interface. Candidate: STM32U5G9NJH6Q, as the
+  smaller package of the same chip has no CAN. Not tested here.
 - The device describes itself. It tells in a machine-readable form what it can do: show, speak, listen, ask, vibrate, read a
   sensor, send a message, call. An AI that has never seen it can start from that description.
 - New behaviour without new firmware. Screens and dialogues come as data, so the AI can change them at once. Firmware
@@ -28,7 +29,8 @@
   of what the AI did.
 - It measures light, with a coarse spectrum, and ultraviolet light, to tell when the skin needs protection from the sun.
 - Two USB-C connectors, for one use: a peripheral in one and a power supply in the other.
-- Zigbee, Thread, Matter and Bluetooth Low Energy: an EFR32MG24. Wi-Fi: a radio of its own, required.
+- Zigbee, Thread, Matter and Bluetooth Low Energy: an EFR32MG24. Wi-Fi 6: an ESP32-C5.
+- A CAN FD port, from the STM32's own controller.
 - Asking the person before every call and message of an AI is a setting. In development it is off.
 - The needs of today's closed, phone-like terminals are taken as requirements: [docs/needs.md](docs/needs.md).
 
@@ -47,7 +49,7 @@ of 70 × 150 mm for the antenna and the thickness; then the desk model; then the
 ## Open questions
 
 1. What must it do: calls, messages, data, apps?
-2. Which STM32U5, in which package, and which Wi-Fi module beside it (proposal: ESP32-C5)? It must be able to refuse unsigned firmware.
+2. The exact STM32U5 (proposal: STM32U5G9NJH6Q). It must be able to refuse unsigned firmware.
 3. Which 4G modem makes calls in the networks where the phone is used?
 4. Display, battery and thickness.
 5. The sensors and the power path of the two USB-C connectors: facts and

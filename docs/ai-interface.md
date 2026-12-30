@@ -65,4 +65,5 @@ assistant that speaks it can use the terminal without code written for it.
 3. Text form: JSON, or CBOR to save data on 4G.
 4. What several AIs may do at once. Now the latest view wins and one question waits at a time.
 5. Whether a finished device starts with asking before every call and message. Proposal: yes.
-6. Pictures, lists to scroll, languages, and speech: where it is made and understood.
+6. CAN FD: rights `can.read` and `can.write` apart, and which identifiers an AI may write to. Not in the simulator yet.
+7. Pictures, lists to scroll, languages, and speech: where it is made and understood.

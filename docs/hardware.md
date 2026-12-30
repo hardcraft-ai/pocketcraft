@@ -1,7 +1,31 @@
-# Hardware notes: light, UV, USB-C, radio
+# Hardware notes: processor, CAN, light, UV, USB-C, radio
 
 Read from sellers' and makers' pages on 30 December 2026. Nothing here has been built or measured for
-PocketCraft. Of the parts, the EFR32MG24 and a Wi-Fi radio of its own are decided; the rest are proposals.
+PocketCraft. Of the parts, the EFR32MG24 and the ESP32-C5 are decided; the rest are proposals.
+
+## Processor and CAN FD
+
+The device has a CAN FD port. The STM32U5G9 has one FDCAN controller, **but not in every package**
+([datasheet](https://www.st.com/resource/en/datasheet/stm32u5g9bj.pdf), table 2):
+
+| Part | Package | CAN FD | Display (DSI) | Stock |
+|---|---|---|---|---|
+| **STM32U5G9NJH6Q** | TFBGA216, 13 × 13 mm | yes | yes | Mouser 3550 |
+| STM32U5G9BJY6QTR | WLCSP208 | **no** | yes | DigiKey 5304, Mouser 1193 |
+| STM32U5G9ZJJ6Q | UFBGA144, 10 × 10 mm | yes | yes | none |
+| STM32U5A9NJH6Q | TFBGA216 | yes | yes | Mouser 605 |
+| STM32U599NJH6Q | TFBGA216 | yes | yes | DigiKey 616, Mouser 224 |
+
+Proposal: STM32U5G9NJH6Q. The STM32U599's datasheet lists TrustZone and SHA-256 but not the hardware for AES and public keys that
+the STM32U5G9 has, and [compliance.md](compliance.md) leans on protected keys.
+
+- The transceiver is the TCAN1042HGV of ModuleCraft's block `hardcraft-can-port`, the one of Hardcraft's instrument chain,
+  so the phone can command and read the instruments. It needs 5 V, which the phone makes only while the port is in use.
+- The chain's two connectors are too large for a pocket device: one small connector here, with an adapter cable. Its type is open.
+- The chain's cable carries 5 V as well. That line is not joined to the phone's supply; whether the phone could be fed from the
+  chain is open. When the phone hangs on another supply at the same time, the isolated port `hardcraft-can-port-iso` is the safe choice.
+- CAN FD needs a crystal, which USB asks for already. The end resistor has a switch.
+- An AI needs rights of their own to read the bus and to write to it: a frame can start a machine.
 
 ## Light and its spectrum
 
@@ -83,7 +107,7 @@ with it the device and the access point can agree when the device wakes (target 
 | nRF7002 | 2.4 and 5 GHz | 2992 | A bare chip. Its driver runs in the host, [experimental on hosts other than Nordic's](https://devzone.nordicsemi.com/f/nordic-q-a/115609/nrf7002---stm-stm32u5-stm32h5-host-support) |
 | SiWG917Y | 2.4 GHz | 1317 | Module; the maker gives [22 uA](https://www.silabs.com/blog/siwx917-wi-fi-6-soc-novus-labs-independent-test-results) asleep while connected, waking once a minute |
 
-Proposal: ESP32-C5-WROOM-1. On 5 GHz it also keeps out of the way of the MG24, which lives on 2.4 GHz.
+Chosen: ESP32-C5-WROOM-1. On 5 GHz it also keeps out of the way of the MG24, which lives on 2.4 GHz.
 
 - Transmitting on 5 GHz takes up to 388 mA in Wi-Fi 6 by its datasheet, so the supply is sized for it and for the 4G modem at
   the same time.
