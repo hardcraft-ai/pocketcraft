@@ -36,12 +36,23 @@ Always the same way: first the bare main board, then with each thing added. What
 
 A printed block is no display to an antenna. Use a real display and battery, or cover the blocks with copper tape joined to the ground.
 
-## Before it is ordered
+## What it costs
 
-- The part numbers for the assembler are not in yet, and the ESP32-C5 module was out of stock at JLCPCB on 31 December 2026. It is soldered by hand
-  in any case, as it is alone on its side.
-- The panel is one board to the fab only if its rules on panels of unlike boards say so; ask, it changes the price.
-- The 50 Ω of the feed is reckoned (0.9 mm track, 0.2 mm gap), and the feed is 5 mm long.
+JLCPCB's quote of 31 December 2026, five panels of which two assembled, 0.8 mm, OSP, without shipping (about €24). Nothing has been ordered.
+
+| | |
+|---|---|
+| Five panels, bare | €25.67 |
+| The same with two assembled | €205.34 |
+| M2 spacers, which JLCPCB has none of: ten through its Global Sourcing, 8 to 16 working days first | €11.30 |
+
+The assembler asks €97 for the panel being of five unlike boards. The part numbers are in `dummy.py` and go with the board. In JLCPCB's preview all
+connectors lie on their lands and the right way round.
+
+The assembler solders one side: connectors, spacers, Z2. By hand: the ESP32-C5 (out of stock at JLCPCB that day), its C1, C2, C3 and R1,
+and the wires.
+
+The 50 Ω of the feed is reckoned (0.9 mm track, 0.2 mm gap), and the feed is 5 mm long.
 
 ## Radiation of the board itself
 

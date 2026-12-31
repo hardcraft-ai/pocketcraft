@@ -90,6 +90,12 @@ def distance(a, b):
     return max(gap(a, b, "x", "w"), gap(a, b, "y", "h"), dz)
 
 
+def from_point(p, x, y):
+    """From a point to a part, on the plane of the board."""
+    dx, dy = max(p["x"] - x, x - p["x"] - p["w"], 0), max(p["y"] - y, y - p["y"] - p["h"], 0)
+    return (dx * dx + dy * dy) ** .5
+
+
 def belongs(a, b):
     """Things that touch because they are joined: a board and what stands on it, a connector and the main board."""
     if "board" not in (a["what"], b["what"]):
@@ -153,6 +159,10 @@ def check(d):
             if got < need - EPS:
                 faults.append(f"{a['name']} and {b['name']}: {got:.2f} mm, {need:.2f} wanted")
     for name, b in d["boards"].items():
+        for x, y in b["screws"]:  # a hole goes through: no part on either side of its board
+            for p in d["part"]:
+                if p["board"] == name and from_point(p, x, y) < SCREW / 2 - EPS:
+                    faults.append(f"{p['name']}: over the screw at {x}, {y} of its board")
         if name != "main":
             for s in b["screws"]:
                 if s not in d["boards"]["main"]["screws"]:

@@ -30,6 +30,11 @@ class Stack(unittest.TestCase):
         del d["boards"]["ports"]["round"]
         self.assertTrue(any("rounded corner" in f for f in stack.check(d)[0]))
 
+    def test_part_over_a_screw(self):
+        d = stack.load()
+        next(p for p in d["part"] if p["name"] == "Display connector")["x"] = 25.0
+        self.assertTrue(any("over the screw" in f for f in stack.check(d)[0]))
+
     def test_unknown_figure(self):
         with self.assertRaises(SystemExit):
             stack.load(["heights.nothing=1"])

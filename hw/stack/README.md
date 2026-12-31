@@ -76,5 +76,7 @@ where they meet, and the room of the large parts. There is no schematic and no c
 
 ## Next to it
 
+- [paper.pdf](paper.pdf): the stack at its true size on two sheets of A4, to cut out and lay on the table. Print it without scaling and measure the
+  100 mm line. [paper.py](paper.py) draws it. It found at once a connector drawn over a screw hole; the check now looks for that too.
 - [../case](../case/README.md): the case and a block for every part, to be printed.
 - [../dummy](../dummy/README.md): the boards as ground planes with real connectors, for thickness and antennas.

@@ -25,10 +25,18 @@ LINE, SPACE = 0.9, 0.2   # the 4G feed: 50 ohm over ground, 0.8 mm board (reckon
 PITCH = 4.0              # of the vias that stitch the planes
 GAP = 2.0                # between boards in the panel: the fab's router
 TAB = 5.0
+# What the assembler puts on: value -> maker's number, LCSC's number. The rest is soldered by hand or left open.
+BUY = {"DF40HC(3.0)-60DS-0.4V(51)": ("DF40HC(3.0)-60DS-0.4V(51)", "C597943"), "DF40C-60DP-0.4V(51)": ("DF40C-60DP-0.4V(51)", "C424647"),
+       "9774030243": ("9774030243", "C5366761"), "U.FL-R-SMT-1": ("U.FL-R-SMT-1(10)", "C88373"), "USB4105-GF-A": ("USB4105-GF-A", "C3020560"),
+       "5055780471": ("5055780471", "C588017"), "10k": ("0402WGF1002TCE", "C25744"), "0R": ("0402WGF0000TCE", "C17168"),
+       "100n": ("CL05B104KO5NNNC", "C1525"), "1u": ("CL05A105KA5NQNC", "C52923"), "10u": ("CL10A106KP8NNNC", "C19702")}
 
 
 def v(x, y):
     return V(MM(x), MM(y))
+
+
+BY_HAND = ("C1", "C2", "C3", "R1")  # on the module's side: the assembler then has one side only
 
 
 class Card:
@@ -73,6 +81,12 @@ class Card:
         f.SetFPID(pcbnew.LIB_ID("pocketcraft" if folder == LIB else Path(folder).stem, name))
         f.SetReference(ref)
         f.SetValue(value or name)
+        if value in BUY:
+            for field, text in zip(("MPN", "LCSC"), BUY[value]):
+                f.SetField(field, text)
+                f.GetField(field).SetVisible(False)
+        if value not in BUY and not ref.startswith("H") or ref in BY_HAND:
+            f.SetDNP(True)
         self.add(f)
         f.SetPosition(v(x, y))
         if back:
