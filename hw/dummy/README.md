@@ -46,6 +46,8 @@ JLCPCB's quote of 31 December 2026, five panels of which two assembled, 0.8 mm, 
 | The same with two assembled | €205.34 |
 | M2 spacers, which JLCPCB has none of: ten through its Global Sourcing, 8 to 16 working days first | €11.30 |
 
+Decided on 31 December 2026: the assembler puts on the parts, and two assembled sets are the first trial (rev A).
+
 The assembler asks €97 for the panel being of five unlike boards. The part numbers are in `dummy.py` and go with the board. In JLCPCB's preview all
 connectors lie on their lands and the right way round.
 
