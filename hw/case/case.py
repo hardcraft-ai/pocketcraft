@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""A printable mock-up of the device: case, front plate and blocks in the size of everything inside.
+
+  python case.py            writes parts/*.stl and parts/*.step, checks every part against every other
+  python case.py --view     also view.png, the parts pulled apart
+
+Needs build123d (and matplotlib for the picture). All places come from ../stack/stack.toml.
+Coordinates: x as in stack.toml, y = 150 - y of stack.toml, z the depth from the front. Each part is written where it stands in
+the closed case.
+"""
+import sys
+from itertools import combinations
+from pathlib import Path
+
+from build123d import (Align, Axis, Box, Compound, Cylinder, Plane, Pos, RectangleRounded, chamfer, export_step, export_stl,
+                       extrude)
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "stack"))
+import stack  # noqa: E402
+
+# ---- decided here -------------------------------------------------------------------------------------------------
+PLAY = 0.15          # each side, between the front plate and the walls (0.25 to 0.3 in all: first guess for FDM)
+WINDOW = 0.2         # each side, round the display
+BACK_CHAMFER = 1.0   # the back's outer edge lies on the bed: a chamfer, not a rounding
+PILOT = 1.6          # M2 screw cutting its own thread
+FREE = 2.4           # M2 screw going through
+HEAD = 4.4           # the head's room
+BOSS = 5.6
+SINK = 2.6           # how deep the head goes from the back; the screw is M2 x 10
+TAB = (10.0, 1.0)    # two tongues at the top of the plate: width and thickness; no metal near the 4G antenna
+TAB_X = (18.0, 52.0)
+TAB_Z = 2.2
+USB_OPEN = (12.8, 7.0)   # the largest grip of a USB-C plug is 12.35 x 6.5
+CAN_PLAY = 0.4
+SLIM = 0.1           # mock parts are this much smaller where they would touch
+# --------------------------------------------------------------------------------------------------------------------
+
+D = stack.load()
+faults, BOXES, Z = stack.check(D)
+if faults:
+    raise SystemExit("the stack does not fit:\n" + "\n".join(faults))
+DEV, H = D["device"], D["heights"]
+W, L, WALL = DEV["width"], DEV["height"], DEV["wall"]
+BACK, INSIDE = Z["back"], Z["inside"]
+MIN = (Align.MIN,) * 3
+UP = (Align.CENTER, Align.CENTER, Align.MIN)
+
+
+def block(x, y, w, h, z0, z1, slim=0.0):
+    """A box given as in stack.toml."""
+    return Pos(x + slim, L - y - h + slim, z0) * Box(w - 2 * slim, h - 2 * slim, z1 - z0, align=MIN)
+
+
+def of(b, slim=0.0):
+    return block(b["x"], b["y"], b["w"], b["h"], b["z0"], b["z1"], slim)
+
+
+def find(name):
+    return next(b for b in BOXES if b["name"].startswith(name))
+
+
+def rod(at, d, z0, z1):
+    return Pos(at[0], L - at[1], z0) * Cylinder(d / 2, z1 - z0, align=UP)
+
+
+def slab(w, h, r, z0, z1):
+    return Pos(W / 2, L / 2, z0) * extrude(RectangleRounded(w, h, r), z1 - z0)
+
+
+CASE_SCREWS = D["boards"]["ports"]["screws"]
+
+
+def shell():
+    outer = slab(W, L, DEV["corner"], 0, BACK)
+    outer = chamfer(outer.faces().sort_by(Axis.Z)[-1].edges(), BACK_CHAMFER)
+    s = outer - slab(W - 2 * WALL, L - 2 * WALL, DEV["corner"] - WALL, 0, INSIDE)
+    for at in CASE_SCREWS:
+        s += rod(at, BOSS, Z["small1"], INSIDE + 0.5) & slab(W - 1, L - 1, 5, 0, BACK)
+    for at in CASE_SCREWS:
+        s -= rod(at, FREE, 0, BACK)
+        s -= rod(at, HEAD, BACK - SINK, BACK)
+    for name in ("USB-C, power", "USB-C, peripheral"):
+        b = find(name)
+        mid = Pos(b["x"] + b["w"] / 2, 0, (b["z0"] + b["z1"]) / 2)
+        s -= mid * extrude(Plane.XZ * RectangleRounded(*USB_OPEN, USB_OPEN[1] / 2 - 0.01), 2 * WALL, both=True)
+    c, body = find("CAN"), 12.1  # the housing; the box of stack.toml is its courtyard
+    s -= Pos(c["x"] + c["w"] / 2 - body / 2 - CAN_PLAY, -1, c["z0"] - 0.3) * Box(
+        body + 2 * CAN_PLAY, WALL + 1.01, c["z1"] - c["z0"] + 0.6, align=MIN)
+    for x in TAB_X:
+        s -= Pos(x - TAB[0] / 2 - 0.3, L - WALL - 0.01, TAB_Z - 0.2) * Box(TAB[0] + 0.6, WALL + 1, TAB[1] + 0.4, align=MIN)
+    return s
+
+
+def plate():
+    """The front: a cover round the display, stiffened to the depth of the display, held by two tongues and two screws."""
+    g = WALL + PLAY
+    front = DEV["front_wall"]
+    p = slab(W - 2 * g, L - 2 * g, DEV["corner"] - g, 0, front)
+    s = D["display"]
+    deep = s["t"] - 0.05
+    rim = slab(W - 2 * g, L - 2 * g, DEV["corner"] - g, 0, deep) & block(0, s["y"] - 2.0, W, s["h"] + 4.0, 0, deep)
+    p += rim
+    p -= block(s["x"] - WINDOW, s["y"] - WINDOW, s["w"] + 2 * WINDOW, s["h"] + 2 * WINDOW, -1, 5)
+    for at in CASE_SCREWS:
+        p += rod(at, BOSS, 0, Z["main0"] - 0.05) & slab(W - 2 * g, L - 2 * g, DEV["corner"] - g, 0, 9)
+        p -= rod(at, PILOT, 0.8, 9)
+    for x in TAB_X:
+        p += Pos(x - TAB[0] / 2, L - g - 2.0, 0) * Box(TAB[0], 2.0, TAB_Z + TAB[1], align=MIN)
+        p += Pos(x - TAB[0] / 2, L - g - 0.01, TAB_Z) * Box(TAB[0], WALL + PLAY - 0.3, TAB[1], align=MIN)
+    return p
+
+
+def board(name):
+    """A board with the blocks of its parts, printed as one."""
+    v = D["boards"][name]
+    lo, hi = ("main0", "main1") if name == "main" else ("small0", "small1")
+    solid = None
+    for r in stack.rects(v["points"]):
+        b = block(*r, Z[lo], Z[hi])
+        solid = b if solid is None else solid + b
+    if v.get("round"):
+        solid &= slab(W - 2 * WALL, L - 2 * WALL, DEV["corner"] - WALL, 0, BACK)
+    parts = [b for b in BOXES if b["what"] == "part" and b["board"] == name]
+    want_front = name == "ports"
+    for b in parts:
+        if (b["z0"] < Z[lo]) != want_front:
+            continue  # the other side would have to be printed in the air
+        solid += of(b)
+        if b["overhang"]:  # the antenna end of the module: a mock needs something under it
+            solid += block(b["x"], b["y"], b["w"], b["h"], Z[lo], Z[hi])
+    if name == "main":
+        for b in BOXES:
+            if b["what"] == "connector":
+                solid += block(b["x"], b["y"], b["w"], b["h"], Z[hi] - 0.1, Z["small0"] - SLIM)
+        for at in v["screws"]:
+            if at not in CASE_SCREWS:
+                solid += rod(at, 4.4, Z[lo], Z["small0"] - SLIM)
+        for at in v["screws"]:
+            solid -= rod(at, FREE if at in CASE_SCREWS else PILOT, Z[lo] - (1 if at in CASE_SCREWS else -0.4), 9)
+    else:
+        for at in v["screws"]:
+            solid -= rod(at, FREE, 0, BACK)
+    return solid
+
+
+def parts():
+    out = {"shell": shell(), "plate": plate(), "display": of(find("Display 4")), "battery": of(find("Battery"))}
+    out |= {n: board(n) for n in D["boards"]}
+    out["spacers"] = Compound(children=[rod(at, 4.4, Z["main1"], Z["small0"]) - rod(at, FREE, 0, BACK) for at in CASE_SCREWS])
+    return out
+
+
+def check(made):
+    bad = []
+    for n, p in made.items():
+        want = 2 if n == "spacers" else 1
+        if len(p.solids()) != want or not p.is_valid:
+            bad.append(f"{n}: {len(p.solids())} solids, {want} wanted, valid {p.is_valid}")
+    whole = {n: p for n, p in made.items()}
+    for (a, p), (b, q) in combinations(whole.items(), 2):
+        got = p & q
+        solids = [] if got is None else (got.solids() if hasattr(got, "solids") else [s for g in got for s in g.solids()])
+        v = sum(s.volume for s in solids)
+        if v > 0.01:
+            bad.append(f"{a} and {b}: {v:.2f} mm3 in the same place")
+    # What the mock-up leaves out must still have its room.
+    for b in BOXES:
+        if b["what"] == "part":
+            for n in ("shell", "plate"):
+                got = of(b) & made[n]
+                v = 0 if got is None else sum(s.volume for s in got.solids())
+                if v > 0.01:
+                    bad.append(f"{n} and {b['name']}: {v:.2f} mm3 in the same place")
+    box = Compound([made["shell"].solid(), made["plate"].solid()]).bounding_box()  # not as children: a part with a parent cannot be exported
+    size = tuple(round(v, 2) for v in (box.size.X, box.size.Y, box.size.Z))
+    if size != (W, L, round(BACK, 2)):
+        bad.append(f"outside size {size}")
+    return bad, size
+
+
+def view(made):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from build123d import GeomType
+    lift = {"plate": -40, "display": -75, "main": 0, "spacers": 0, "battery": 28, "modem": 52, "radio": 52, "theme": 52, "ports": 52,
+            "shell": 100}
+    scene = Compound(children=[Pos(0, 0, lift[n]) * p for n, p in made.items()])
+    seen, _ = scene.project_to_viewport((W / 2 + 420, L / 2 - 520, 430), look_at=(W / 2, L / 2, 15))
+    fig, ax = plt.subplots(figsize=(9, 11), dpi=130)
+    for e in seen:
+        ps = e.positions([0, 1] if e.geom_type == GeomType.LINE else [i / 16 for i in range(17)])
+        ax.plot([p.X for p in ps], [p.Y for p in ps], color="#2f2a24", linewidth=0.6)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    fig.savefig(HERE / "view.png", bbox_inches="tight", facecolor="#f7f1e5")
+
+
+def main():
+    made = parts()
+    bad, size = check(made)
+    print(f"outside {size[0]} x {size[1]} x {size[2]} mm")
+    for n, p in made.items():
+        print(f"{n:9} {p.volume / 1000:6.1f} cm3")
+    for b in bad:
+        print("FAULT  " + b)
+    if bad:
+        return 1
+    (HERE / "parts").mkdir(exist_ok=True)
+    for n, p in made.items():
+        if n in ("shell", "plate"):
+            export_step(p, str(HERE / "parts" / f"{n}.step"), timestamp="2026-12-31T00:00:00")
+        export_stl(p, str(HERE / "parts" / f"{n}.stl"), tolerance=0.02)
+    if "--view" in sys.argv:
+        view(made)
+    print("fits")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

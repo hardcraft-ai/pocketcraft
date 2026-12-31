@@ -20,8 +20,8 @@ python3 hw/stack/stack.py --svg                    # the drawings below
 |---|---|---|
 | Main | 67 × 120.5 mm, a notch at the radio antennas | STM32, supplies, display connector, four sockets |
 | Modem | 31 × 49 mm | EG25-G, nano SIM |
-| Radio | 24 × 32.4 mm | ESP32-C5, EFR32MG24 module; their antennas point to the side of the case |
-| Theme | 31 × 26 mm | Sensors, or what somebody needs |
+| Radio | 24 × 33.4 mm | ESP32-C5, EFR32MG24 module; their antennas point to the side of the case |
+| Theme | 31 × 25 mm | Sensors, or what somebody needs |
 | Ports | 67 × 22.1 mm | Two USB-C, CAN, speaker |
 
 ## Where the thickness goes
@@ -73,3 +73,8 @@ where they meet, and the room of the large parts. There is no schematic and no c
 | MGM240P | 12.9 × 15 × 2.2 mm | [Silicon Labs](https://www.silabs.com/wireless/zigbee/efr32mg24-series-2-modules/device.mgm240pa22vna) |
 | USB-C, nano SIM, STM32 (outline) | | KiCad's footprints |
 | CAN connector | 5.9 mm high | Molex 5055780471 |
+
+## Next to it
+
+- [../case](../case/README.md): the case and a block for every part, to be printed.
+- [../dummy](../dummy/README.md): the boards as ground planes with real connectors, for thickness and antennas.

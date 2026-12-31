@@ -49,7 +49,28 @@ def df40(name, text, w, centre, length, body, mirror, metal=None):
     (LIB / f"{name}.kicad_mod").write_text("\n".join(lines) + "\n)\n")
 
 
+def esp32_c5():
+    """ESP32-C5-WROOM-1, lands as in figure 11-1 of its datasheet (v1.3). Origin at the module's middle, antenna up."""
+    name = "ESP32-C5-WROOM-1"
+    L = [f'(footprint "{name}"', '\t(version 20260206)', '\t(generator "pocketcraft")', '\t(layer "F.Cu")',
+         '\t(descr "ESP32-C5-WROOM-1, 18 x 27.5 x 3.3 mm, lands from figure 11-1 of the datasheet v1.3. The antenna end, 6.5 mm, belongs over the board\'s edge")',
+         '\t(attr smd)',
+         '\t(property "Reference" "REF**" (at 0 -7 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))',
+         f'\t(property "Value" "{name}" (at 0 9 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))']
+    for x0, y0, x1, y1, layer, w in ((-9, -13.75, 9, 13.75, "F.Fab", .1), (-9, -13.75, 9, -7.25, "F.Fab", .1), (-9.75, -14, 9.75, 14, "F.CrtYd", .05)):
+        L.append(f'\t(fp_rect (start {x0} {y0}) (end {x1} {y1}) (stroke (width {w}) (type solid)) (fill no) (layer "{layer}"))')
+    L.append('\t(fp_circle (center -10.1 -5.76) (end -10 -5.76) (stroke (width 0.2) (type solid)) (fill no) (layer "F.SilkS"))')
+    for i in range(14):
+        for n, x in ((i + 1, -8.75), (28 - i, 8.75)):
+            L.append(f'\t(pad "{n}" smd rect (at {x} {-5.76 + 1.27 * i:.2f}) (size 1.5 0.9) (layers "F.Cu" "F.Mask" "F.Paste"))')
+    for i in (-1, 0, 1):
+        for j in (-1, 0, 1):
+            L.append(f'\t(pad "29" smd rect (at {0.83 + 1.7 * i:.2f} {2.828 + 1.7 * j:.3f}) (size 1.3 1.3) (layers "F.Cu" "F.Mask" "F.Paste"))')
+    (LIB / f"{name}.kicad_mod").write_text("\n".join(L) + "\n)\n")
+
+
 def footprints():
+    esp32_c5()
     src = "lands from Hirose's DF40 catalogue (2014)"
     df40(SOCKET, f"DF40HC(3.0)-60DS-0.4V(51), socket, 3.0 mm between boards; {src}. No tracks between the rows' inner ends (0.92 to 2.38 mm)",
          0.2, 1.54, 0.70, (14.6, 2.94), False)
@@ -121,13 +142,14 @@ def room(board, part, back):
     board.Add(t)
 
 
-# Parts that have a footprint: folder, name, where its origin lies from the part's corner in stack.toml.
+# Parts that have a footprint: folder, name, where its origin lies from the part's corner in stack.toml, its turn.
 REAL = {
     "STM32U5G9 (TFBGA216)": (KICAD / "Package_BGA.pretty", "TFBGA-216_13x13mm_Layout15x15_P0.8mm", 6.5, 6.5),
     "Nano SIM (SIM8060)": (KICAD / "Connector_Card.pretty", "nanoSIM_GCT_SIM8060-6-0-14-00", 7.35, 7.95),
     "USB-C, power": (KICAD / "Connector_USB.pretty", "USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", 5.34, 4.795),
     "USB-C, peripheral": (KICAD / "Connector_USB.pretty", "USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", 5.34, 4.795),
     "CAN (Micro-Lock Plus)": (LIB, CAN, 6.83, 4.17),
+    "ESP32-C5-WROOM-1": (LIB, "ESP32-C5-WROOM-1", 13.75, 9.0, 90),
 }
 
 
@@ -157,9 +179,9 @@ def make(d, name, force):
             continue
         front = p["side"] == "front"
         if p["name"] in REAL:
-            lib, fp, dx, dy = REAL[p["name"]]
+            lib, fp, dx, dy, *turn = REAL[p["name"]]
             n += 1
-            put(board, lib, fp, f"X{n}", p["x"] + dx, p["y"] + dy, back=front).SetValue(p["name"])
+            put(board, lib, fp, f"X{n}", p["x"] + dx, p["y"] + dy, back=front, turn=turn[0] if turn else 0).SetValue(p["name"])
         else:
             room(board, p, front)
     pcbnew.SaveBoard(str(file), board)

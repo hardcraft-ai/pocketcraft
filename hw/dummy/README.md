@@ -1,0 +1,49 @@
+# Dummy boards
+
+The five boards of the [stack](../stack/README.md) as plain ground planes with the real connectors, spacers and holes, in one panel of
+100 × 144.6 mm, two layers, 0.8 mm. **Drawn and checked, not ordered and not built.** They answer what a model on a screen cannot: do the boards
+press together, how thick is it, and do the antennas work in there?
+
+| Side with the connectors | Other side |
+|---|---|
+| ![Connector side](top.png) | ![Other side](bottom.png) |
+
+- **Main**: four DF40 sockets, three soldered M2 spacers (Würth 9774030243, 3 mm), and the 4G antenna's feed: a land at the top edge, room for three
+  matching parts, a U.FL connector. As delivered Z2 is 0 Ω and Z1 and Z3 are open. At the other corner are two lands for a second cable.
+- **Radio**: a live ESP32-C5-WROOM-1 on the real place of its antenna, with six wires: ground, 3.3 V, TX, RX, enable, boot (to ground
+  while enabling: it takes new firmware). Nothing else is live.
+- **Ports**: two USB-C and the CAN connector, for the plugs. Only shells and grounds are connected; nothing is powered through them.
+- **Modem, theme**: ground planes. All contacts of the DF40 are ground, so the boards share their ground as the real ones will, only better.
+
+```sh
+KiCad's python hw/dummy/dummy.py
+kicad-cli pcb drc --refill-zones --save-board hw/dummy/dummy.kicad_pcb
+```
+
+KiCad's check finds no errors; three warnings are about print at the edge. The small boards are turned over in the panel, and each contact of
+a plug was checked to land on its own contact of the socket.
+
+## What to measure
+
+Always the same way: first the bare main board, then with each thing added. What one adds is the finding.
+
+1. **4G antenna** (network analyser on J5): reflection at 700 to 960, 1710 to 2170 and 2500 to 2690 MHz. A bought antenna with a cable laid in
+   the top 15 mm, and a strip of copper tape from the land P1. Then with display, battery, back cover, hand, and a USB cable in the port.
+2. **Wi-Fi** (the ESP32-C5 with test firmware): received strength at 2.4 and 5 GHz from one access point, in one place, eight
+   directions. The bare radio board first; then on the stack; then with the display's edge in front of the antenna; then closed and in the hand.
+3. **Between them**: how much of the Wi-Fi's signal arrives at the 4G connector.
+4. **Thickness** of the closed stack with a calliper, and each board after 30 matings.
+
+A printed block is no display to an antenna. Use a real display and battery, or cover the blocks with copper tape joined to the ground.
+
+## Before it is ordered
+
+- The part numbers for the assembler are not in yet, and the ESP32-C5 module was out of stock at JLCPCB on 31 December 2026. It is soldered by hand
+  in any case, as it is alone on its side.
+- The panel is one board to the fab only if its rules on panels of unlike boards say so; ask, it changes the price.
+- The 50 Ω of the feed is reckoned (0.9 mm track, 0.2 mm gap), and the feed is 5 mm long.
+
+## Radiation of the board itself
+
+This is a test piece, not a product. It has no clock, no converter and no cable of its own; ground is whole on both sides and stitched every 4 mm. The one source is the
+Wi-Fi module, whose certificate does not cover a trial with an antenna this close to a display. Use the measured supply of a bench.
