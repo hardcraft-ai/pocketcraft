@@ -1,0 +1,75 @@
+# The stack of boards
+
+Does a display, a main board, four small boards and a battery fit into 70 × 150 mm? On paper, yes: **13.7 mm thick**. Nothing has been
+built. [stack.toml](stack.toml) holds every size and place and says which are a maker's figures and which are
+estimates; [stack.py](stack.py) puts them together in three dimensions and checks them.
+
+```sh
+python3 hw/stack/stack.py                          # check, and the figures
+python3 hw/stack/stack.py --set heights.gap=2.5    # what if
+python3 hw/stack/stack.py --svg                    # the drawings below
+```
+
+![The boards seen from the back and from the front](back.svg)
+
+![Lengthwise cuts](section.svg)
+
+![The layers pulled apart](exploded.svg)
+
+| Board | Size | On it |
+|---|---|---|
+| Main | 67 × 120.5 mm, a notch at the radio antennas | STM32, supplies, display connector, four sockets |
+| Modem | 31 × 49 mm | EG25-G, nano SIM |
+| Radio | 24 × 32.4 mm | ESP32-C5, EFR32MG24 module; their antennas point to the side of the case |
+| Theme | 31 × 26 mm | Sensors, or what somebody needs |
+| Ports | 67 × 22.1 mm | Two USB-C, CAN, speaker |
+
+## Where the thickness goes
+
+Display 3.74, tape 0.3, main board 0.8, connector 3.0, small board 0.8, the ESP32-C5 3.3, air 0.3, back wall 1.5.
+
+- **The CAN connector is 5.9 mm high** and finds room only beside the end of the display and the main board, turned to
+  the front. 0.74 mm is left to the cover. A thinner display or a lower board connector does not make the device thinner as long as
+  the CAN connector is there: with a 2.5 mm connector it is 0.24 mm from the cover, with a 2.05 mm display it is through it.
+- Parts on the main board under the small boards may be 2.7 mm high.
+- **Battery** 34 × 106 × 6 mm, about 2700 mAh, with 1.2 mm to swell. The capacity is an estimate from another cell's
+  size, and a cell of just this shape has not been found for sale. A usual size will be smaller.
+
+## What this does not say
+
+- **The radio antennas have less room than they want.** The board under them is cut away, but the display's edge is in front
+  of the Wi-Fi antenna at about 5 mm, and the two 2.4 GHz antennas are close to each other. To be measured on a dummy.
+- The 4G antenna has 15 mm of the top end, the full width, and no metal. Whether that is enough at 700 to 900 MHz is not known.
+  There is no place yet for a second 4G antenna (reception) or one for positioning.
+- At the top the 4G antenna is beside the ear. The other end holds the ports. This has to be thought through before a radio test.
+- No place yet: earpiece, microphones, keys, vibration motor, camera. The room below the display, about 30 mm, is mostly free.
+- The SIM's lid opens only with the back cover off. A small board is held by its connector and one screw; the modem board needs a
+  support at its other end.
+- Sizes marked `est` in stack.toml: battery, supplies, display connector, sensors, speaker, and the height of the STM32.
+
+## The boards in KiCad
+
+[boards.py](boards.py) writes the five boards to [../boards](../boards) with KiCad 10's own Python: outline, holes, connectors
+where they meet, and the room of the large parts. There is no schematic and no copper yet. A board that is there is kept unless `--force` is given.
+
+```sh
+/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 hw/stack/boards.py
+```
+
+- All boards share the same coordinates, seen from the back of the device; F.Cu is the side towards the back.
+- The DF40 lands are from [Hirose's catalogue](https://cdn-shop.adafruit.com/product-files/2227/ed_DF40_20140305-337786.pdf). Contact *n* of the plug
+  lies on contact *n* of the socket. The connector is not keyed: a board can be pressed on the wrong way round unless its screw and outline
+  stop it, so its contacts must be laid out to survive that.
+- KiCad's check of the port board names overlapping lands in the USB-C connectors. They are pairs of the same net and go
+  away with the nets.
+
+## Where the sizes are from
+
+| Part | Size | Source |
+|---|---|---|
+| Display, 4.0 inch, 480 × 800, MIPI DSI, touch | 61 × 102 × 3.74 mm | [Chenghao CH400WV22A-CT](https://www.chenghaolcd.com/sale-37855379-4-inch-tft-lcd-capacitive-touch-screen-480-800-25pin-2-lane-mipi-dsi.html), at least 100 pieces; [others](https://www.hongguangdisplay.com/product/4-0-inch-tft-lcd-ips-display-480x800-mipi-interface-capacitive-touchscreen/) of the kind are smaller |
+| EG25-G | 29 × 32 × 2.4 mm | [Quectel](https://www.quectel.com/product/lte-eg25-g) |
+| ESP32-C5-WROOM-1 | 18 × 27.5 × 3.3 mm | [Espressif](https://documentation.espressif.com/esp32-c5-wroom-1_wroom-1u_datasheet_en.pdf) |
+| MGM240P | 12.9 × 15 × 2.2 mm | [Silicon Labs](https://www.silabs.com/wireless/zigbee/efr32mg24-series-2-modules/device.mgm240pa22vna) |
+| USB-C, nano SIM, STM32 (outline) | | KiCad's footprints |
+| CAN connector | 5.9 mm high | Molex 5055780471 |

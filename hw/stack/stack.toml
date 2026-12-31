@@ -1,0 +1,208 @@
+# The stack of boards inside a 70 x 150 mm device. Millimetres.
+# x and y are seen from the BACK of the device: x from the left, y from the top. z is depth, 0 at the front glass.
+# kind: "maker" = the maker's or KiCad's published figure, "est" = estimate or our own choice of room to reserve.
+
+[device]
+width = 70
+height = 150
+wall = 1.5            # side and back
+corner = 6.0          # radius of the case corners, outside
+front_wall = 1.2      # the cover under the display
+
+[heights]
+display_gap = 0.3     # tape and tolerance between display and main board
+main = 0.8            # board thickness
+gap = 3.0             # DF40 stacking height
+small = 0.8
+back_air = 0.3        # tallest part to back wall
+
+[rules]
+between_parts = 0.3   # least air between things that must not touch
+under_small = 0.3     # tallest part on the main board to the small board above it
+
+[display]
+x = 4.5
+y = 16.5
+w = 61
+h = 102
+t = 3.74
+name = "Display 4.0 in 480 x 800, MIPI DSI, touch"
+kind = "maker"
+
+[battery]
+x = 34.0
+y = 18.0
+w = 34
+h = 106
+t = 6.0
+tape = 0.2
+kind = "est"
+mah_per_cm3 = 125     # from a 6 x 50 x 80 mm cell sold as 3000 mAh, size read from its name
+
+# No metal here, at any depth.
+[[keepout]]
+name = "4G antenna"
+x = 1.5
+y = 1.5
+w = 67
+h = 14.9
+
+[boards.main]
+points = [[1.5, 16.5], [68.5, 16.5], [68.5, 137.0], [1.5, 137.0], [1.5, 99.6], [9.0, 99.6], [9.0, 66.0], [1.5, 66.0]]
+screws = [[29.5, 62.0], [29.6, 95.5], [29.5, 122.5], [4.5, 129.5], [65.5, 129.5]]
+
+[boards.modem]
+points = [[1.5, 17.0], [32.5, 17.0], [32.5, 66.0], [1.5, 66.0]]
+connector = [17.0, 53.0]
+screws = [[29.5, 62.0]]
+
+[boards.radio]
+points = [[8.5, 66.6], [32.5, 66.6], [32.5, 99.0], [8.5, 99.0]]
+connector = [20.0, 81.0]
+screws = [[29.6, 95.5]]
+
+[boards.theme]
+points = [[1.5, 99.6], [32.5, 99.6], [32.5, 125.6], [1.5, 125.6]]
+connector = [13.0, 121.5]
+screws = [[29.5, 122.5]]
+
+[boards.ports]
+points = [[1.5, 126.4], [68.5, 126.4], [68.5, 148.5], [1.5, 148.5]]
+connector = [35.0, 130.5]
+round = 4.5           # its two lower corners follow the case
+screws = [[4.5, 129.5], [65.5, 129.5]]
+
+# side: "back" = towards the back of the device, "front" = towards the display.
+[[part]]
+name = "STM32U5G9 (TFBGA216)"
+board = "main"
+side = "back"
+x = 6.0
+y = 101.5
+w = 13
+h = 13
+t = 1.2
+kind = "est"          # 13 x 13 is the maker's, the height an estimate
+
+[[part]]
+name = "Charging and supplies"
+board = "main"
+side = "back"
+x = 3.0
+y = 19.0
+w = 28
+h = 24
+t = 2.5
+kind = "est"
+
+[[part]]
+name = "Display connector"
+board = "main"
+side = "front"
+x = 25.0
+y = 121.0
+w = 20
+h = 6
+t = 1.5
+kind = "est"
+
+[[part]]
+name = "EG25-G (4G)"
+board = "modem"
+side = "back"
+x = 2.5
+y = 17.6
+w = 29
+h = 32
+t = 2.4
+kind = "maker"
+
+[[part]]
+name = "Nano SIM (SIM8060)"
+board = "modem"
+side = "back"
+x = 2.0
+y = 50.2
+w = 14.7
+h = 15.5
+t = 1.43
+kind = "maker"
+
+[[part]]
+name = "ESP32-C5-WROOM-1"
+board = "radio"
+side = "back"
+x = 2.0
+y = 67.0
+w = 27.5
+h = 18
+t = 3.3
+kind = "maker"
+antenna = [2.0, 67.0, 6.5, 18.0]
+overhang = true
+
+[[part]]
+name = "MGM240P (MG24)"
+board = "radio"
+side = "back"
+x = 8.5
+y = 85.7
+w = 15
+h = 12.9
+t = 2.2
+kind = "maker"
+
+[[part]]
+name = "Light and UV sensors"
+board = "theme"
+side = "back"
+x = 4.0
+y = 102.0
+w = 14
+h = 10
+t = 2.0
+kind = "est"
+
+[[part]]
+name = "USB-C, power"
+board = "ports"
+side = "front"
+x = 7.66
+y = 140.03
+w = 10.68
+h = 8.47
+t = 3.26
+kind = "maker"
+
+[[part]]
+name = "CAN (Micro-Lock Plus)"
+board = "ports"
+side = "front"
+x = 28.17
+y = 138.13
+w = 13.66
+h = 10.37
+t = 5.9
+kind = "maker"
+
+[[part]]
+name = "USB-C, peripheral"
+board = "ports"
+side = "front"
+x = 51.66
+y = 140.03
+w = 10.68
+h = 8.47
+t = 3.26
+kind = "maker"
+
+[[part]]
+name = "Speaker"
+board = "ports"
+side = "back"
+x = 48.0
+y = 134.5
+w = 15
+h = 11
+t = 3.0
+kind = "est"

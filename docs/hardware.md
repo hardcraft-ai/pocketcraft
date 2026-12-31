@@ -89,8 +89,8 @@ The connector, the thickness and the way a board is recognised are proposals.
   and gives the rest of the power when the board is one it knows and in its right place. So the device can tell an AI
   what it is made of, and a board in the wrong place harms nothing.
 - **Antenna signals do not go through it**: they have thin coaxial cables of their own.
-- **Thickness**, estimated: display 3, main board 0.8, gap 3, small board 0.8, its parts 3.2, walls 2: about 13 mm. The battery lies beside the stack,
-  not under it. One board alone would be about 4 mm thinner.
+- **It fits on paper**: 70 × 150 × 13.7 mm with a 4.0 inch display and a battery of about 2700 mAh (estimate) beside the small boards. The model, the
+  drawings and the open questions: [hw/stack](../hw/stack/README.md).
 - **The desk model comes first on the same connectors**: an adapter board carries them on the discovery kit, and the modem, radio and theme boards made for the desk
   go on into the pocket device.
 - Not every chip gets a board: each connector costs height, money and a possible fault. Five boards are the most.

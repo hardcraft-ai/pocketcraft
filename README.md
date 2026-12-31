@@ -4,8 +4,8 @@ PocketCraft is part of [Hardcraft](https://hardcraft.ai): open bench tools for e
 
 An experiment: a phone you can build yourself, and how much of one fits in 70 × 150 mm.
 
-> **Status:** started 30 December 2026. There is a size and a list of open questions.
-> **No schematic, no board and no firmware exist yet.** The AI interface can be tried in a [simulator](sim).
+> **Status:** started 30 December 2026. There is a size, a [stack of boards](hw/stack/README.md) that fits it on
+> paper, and a list of open questions. **No schematic, no finished board and no firmware exist yet.** The AI interface can be tried in a [simulator](sim).
 
 The plan is a thin, simple terminal: an STM32 microcontroller, no Linux, and an interface through which an AI in the cloud can
 use the device with the rights its owner has granted.
@@ -21,6 +21,7 @@ is meant to be a base that can be renewed instead: open files, a modem that can 
 - [Security and compliance](docs/compliance.md): the requirements and how far they are.
 - [AI interface](docs/ai-interface.md), first draft, and the [simulator](sim) that runs it.
 - [Hardware notes](docs/hardware.md): CAN port and its guard, power metering, boards on connectors, light and UV sensors, two USB-C connectors, the radio.
+- [Stack of boards](hw/stack/README.md): five boards, display and battery in 70 × 150 × 13.7 mm, with drawings and the check.
 - [llms.txt](llms.txt): the same in short, for AI assistants.
 
 ## Take part

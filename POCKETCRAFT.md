@@ -54,7 +54,8 @@ of 70 × 150 mm for the antenna and the thickness; then the desk model; then the
 1. What must it do: calls, messages, data, apps?
 2. The exact STM32U5 (proposal: STM32U5G9NJH6Q). It must be able to refuse unsigned firmware.
 3. Which 4G modem makes calls in the networks where the phone is used?
-4. Display, battery and thickness.
+4. Display, battery and thickness. Proposal: a 4.0 inch display and a stack 13.7 mm thick, checked on paper only
+   ([hw/stack](hw/stack/README.md)). Which display and which battery can be bought in small numbers is open.
 5. The sensors and the power path of the two USB-C connectors: facts and
    proposals in [docs/hardware.md](docs/hardware.md).
 6. The AI interface: the first draft is in [docs/ai-interface.md](docs/ai-interface.md), with a [simulator](sim).
