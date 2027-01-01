@@ -27,7 +27,7 @@ GAP = 2.0                # between boards in the panel: the fab's router
 TAB = 5.0
 # What the assembler puts on: value -> maker's number, LCSC's number. The rest is soldered by hand or left open.
 BUY = {"DF40HC(3.0)-60DS-0.4V(51)": ("DF40HC(3.0)-60DS-0.4V(51)", "C597943"), "DF40C-60DP-0.4V(51)": ("DF40C-60DP-0.4V(51)", "C424647"),
-       "9774030243": ("9774030243", "C5366761"), "U.FL-R-SMT-1": ("U.FL-R-SMT-1(10)", "C88373"), "USB4105-GF-A": ("USB4105-GF-A", "C3020560"),
+       "9774030243": ("9774030243R", "C9900037226"), "U.FL-R-SMT-1": ("U.FL-R-SMT-1(10)", "C88373"), "USB4105-GF-A": ("USB4105-GF-A", "C3020560"),
        "5055780471": ("5055780471", "C588017"), "10k": ("0402WGF1002TCE", "C25744"), "0R": ("0402WGF0000TCE", "C17168"),
        "100n": ("GRM155R71C104KA88J", ""), "1u": ("CL05A105KA5NQNC", "C52923"), "22u": ("CL10A226MQ8NRNC", "C59461")}
 
