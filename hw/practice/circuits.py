@@ -293,15 +293,15 @@ MCU = nets("""
     PCM_SYNC PG10
     PCM_DOUT PG12
     PCM_DIN PC12
-    M_PWRKEY PG11
-    M_RESET PD7
-    M_WDIS PC11
-    M_STATUS_N PC10
+    M_PWRKEY PE10
+    M_RESET PE12
+    M_WDIS PE13
+    M_STATUS_N PE11
     ESP_SCK PG2
     ESP_MISO PG3
     ESP_MOSI PG4
     ESP_CS PG5
-    ESP_HS PG6
+    ESP_HS PE14
     ESP_DR PG7
     ESP_EN PG8
     ESP_BOOT PC6
@@ -309,8 +309,8 @@ MCU = nets("""
     ESP_RXD PC8
     ZB_TXD PD8
     ZB_RXD PD9
-    ZB_RTS PD12
-    ZB_CTS PD11
+    ZB_RTS PB14
+    ZB_CTS PB13
     ZB_RESET PD10
     ZB_SWDIO PD13
     ZB_SWCLK PD14
@@ -341,9 +341,9 @@ MCU = nets("""
     TH_MISO PI2
     TH_MOSI PI3
     TH_CS PI4
-    TH_INT1 PH9
-    TH_INT2 PH10
-    TH_ADC PA4
+    TH_INT1 PH2
+    TH_INT2 PA10
+    TH_ADC PA0
     KEY_PWR PC13
     KEY_UP PC4
     KEY_DN PC3
@@ -368,15 +368,15 @@ MCU = nets("""
     RAM_IO3 PF3
     RAM_CS PI5
     AMP_EN PE2
-    HAPTIC_EN PE1
-    EN_5V PB7
-    EN_CAN PB6
+    HAPTIC_EN PE15
+    EN_5V PC2
+    EN_CAN PH6
     CAN_PG PG15
     EN_USB PB5
     USB_FAULT_N PB4
     EN_4G PB8
     EN_RF PB9
-    EN_TH PE0
+    EN_TH PJ3
     CHG_INT PA8
     HSE_IN PH0
     HSE_OUT PH1
@@ -390,6 +390,25 @@ MCU = nets("""
     DSI_CKP DSI_CKP
     DSI_CKN DSI_CKN
     SW_SMPS VLXSMPS
+    # camera: DCMI D0 to D7 are the sensor's D2 to D9. What used PB6, PB7, PE0, PE1, PA4, PH9 and PH10 before were enables, interrupts and
+    # one analog input, which other pins do as well.
+    CAM_D2 PH9
+    CAM_D3 PH10
+    CAM_D4 PE0
+    CAM_D5 PE1
+    CAM_D6 PH14
+    CAM_D7 PB6
+    CAM_D8 PI6
+    CAM_D9 PI7
+    CAM_VSYNC PB7
+    CAM_HREF PA4
+    CAM_PCLK PA6
+    CAM_XCLK_M PE9   # timer 1: 160 MHz / 8 = 20 MHz
+    CAM_SCL PC0
+    CAM_SDA PC1
+    CAM_PWDN PE7
+    CAM_RST PE8
+    EN_CAM PG1
     """)
 
 X4 = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
@@ -400,6 +419,8 @@ main_parts = {
     "J3": ("Connector_Generic:Conn_02x30_Odd_Even", SOCKET, "DF40HC(3.0)-60DS, theme"), "J4": ("Connector_Generic:Conn_02x30_Odd_Even", SOCKET, "DF40HC(3.0)-60DS, ports"),
     "J5": ("Connector_Generic_MountingPin:Conn_01x04_MountingPin", "Connector_Molex:Molex_Pico-Lock_504050-0491_1x04-1MP_P1.50mm_Horizontal", "battery"),
     "J6": ("Connector_Generic_MountingPin:Conn_01x25_MountingPin", "Connector_FFC-FPC:Hirose_FH12-25S-0.5SH_1x25-1MP_P0.50mm_Horizontal", "display (stand-in)"),
+    "J8": ("Connector_Generic_MountingPin:Conn_01x24_MountingPin", "Connector_FFC-FPC:Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal", "camera"),
+    "U21": ("Regulator_Linear:AP2127K-2.8", "", "AP2127K-2.8"), "U22": ("Regulator_Linear:AP2127K-1.5", "", "AP2127K-1.5"),
     "J7": ("Connector:Conn_ARM_SWD_TagConnect_TC2030-NL", "", "SWD"),
     "U1": ("MCU_ST_STM32U5:STM32U5G9NJHxQ", "", "STM32U5G9NJH6Q"),
     "U2": ("sc:BQ25895RTWR", "", ""), "U3": ("sc:TPS62902RPJR", "", ""), "U4": ("sc:TPS61023DRLR", "", ""), "U5": ("sc:TPS2553DBVR", "", ""),
@@ -422,7 +443,8 @@ for _k in ("RS1", "RS2", "RS3", "RS4"):
     main_parts[_k] = ("Device:R", SHUNT, main_parts[_k][2])
 _r = {1: "260", 2: "5k23", 3: "30k1", 4: "732k", 5: "100k", 6: "47k", 7: "6k65", 8: "2k2", 9: "2k2", 10: "2k2", 11: "2k2", 12: "4k7", 13: "4k7", 14: "10k",
       15: "10k", 16: "10k", 17: "10k", 18: "10", 19: "100k", 20: "100k", 21: "100k", 22: "100k", 23: "100k", 24: "100k", 25: "100k", 26: "453k", 27: "100k",
-      28: "33", 29: "33", 30: "1M", 31: "470k", 32: "100k", 33: "220k", 34: "100k", 37: "210k", 38: "100k", 39: "18", 40: "18", 41: "680", 42: "1k", 43: "1k", 44: "1k", 45: "10k"}
+      28: "33", 29: "33", 30: "1M", 31: "470k", 32: "100k", 33: "220k", 34: "100k", 37: "210k", 38: "100k", 39: "18", 40: "18", 41: "680", 42: "1k", 43: "1k", 44: "1k", 45: "10k",
+      46: "2k2", 47: "2k2", 48: "10k", 49: "10k", 50: "100", 51: "560", 52: "100k", 53: "1"}
 main_parts |= {f"R{k}": r(v) for k, v in _r.items()}
 _c = {1: ("1u 25V", C6), 2: ("10u 25V", C8), 3: ("10u", C6), 4: ("10u", C6), 5: ("10u", C6), 6: ("47n",), 7: ("4u7", C6), 8: ("10u", C6), 9: ("22u", C6),
       10: ("22u", C6), 11: ("10u", C6), 12: ("22u", C6), 13: ("22u", C6), 14: ("10u", C6), 15: ("10u", C6), 16: ("10n",), 17: ("100n",), 18: ("100n",),
@@ -431,6 +453,7 @@ _c = {1: ("1u 25V", C6), 2: ("10u 25V", C8), 3: ("10u", C6), 4: ("10u", C6), 5: 
       39: ("10u", C6), 40: ("2u2",), 41: ("2u2",), 42: ("2u2",), 43: ("1u",), 44: ("100n",), 45: ("1u",), 46: ("100n",), 47: ("10u", C6), 48: ("10u", C6),
       49: ("22u", C6), 50: ("10u", C6), 51: ("10u", C6), 52: ("100n",), 53: ("100n",), 54: ("1u",), 55: ("3n3",),
       56: ("100n",), 57: ("10u", C6), 58: ("100n",), 59: ("100n",), 76: ("2u2",),
+      77: ("1u",), 78: ("2u2",), 79: ("100n",), 80: ("2u2",), 81: ("2u2",), 82: ("100n",), 83: ("2u2",),
       **{i: ("100n",) for i in range(60, 76)}}
 main_parts |= {f"C{k}": c(*v) for k, v in _c.items()}
 _gc = " ".join(f"C{k}.2" for k in _c if k not in (6, 30))
@@ -648,6 +671,33 @@ main_nets = nets(f"""
     SWDIO   J7.SWDIO
     SWCLK   J7.SWCLK
     SWO     J7.SWO
+    # camera: an OV5640 module with the usual 24-contact cable. All its supplies are off when no picture is taken, as its maker asks
+    # for 2.8 V signals. 1.5 V comes after 2.8 V: its regulator lives on it. R53 and C80 keep the sensor's analog supply quiet.
+    +3V3    U21.VIN C77.1
+    EN_CAM  U21.EN R52.1
+    GND     U21.GND R52.2
+    CAM_2V8 U21.VOUT C78.1 R53.1 U22.VIN U22.EN J8.11 C79.1 R46.2 R47.2 R48.2 R49.2
+    CAM_AVDD R53.2 C80.1 J8.4
+    CAM_1V5 U22.VOUT C81.1 C82.1 C83.1 J8.10
+    GND     U22.GND J8.2 J8.15 J8.MP
+    CAM_SDA J8.3 R46.1
+    CAM_SCL J8.5 R47.1
+    CAM_RST J8.6 R48.1     # open drain, pulled to 2.8 V; so is PWDN
+    CAM_PWDN J8.8 R49.1
+    CAM_VSYNC J8.7
+    CAM_HREF J8.9
+    CAM_D9  J8.12
+    CAM_XCLK_M R50.1       # 3.3 V down to 2.8 V, and a slower edge
+    CAM_XCLK R50.2 R51.1 J8.13
+    GND     R51.2
+    CAM_D8  J8.14
+    CAM_D7  J8.16
+    CAM_PCLK J8.17
+    CAM_D6  J8.18
+    CAM_D2  J8.19
+    CAM_D5  J8.20
+    CAM_D3  J8.21
+    CAM_D4  J8.22
     """, ("J1", LINKS["modem"]), ("J2", LINKS["radio"]), ("J3", LINKS["theme"]), ("J4", LINKS["ports"]))
 for _n, _p in MCU.items():
     main_nets.setdefault(_n, []).extend(f"U1.{p}" for p in _p)
@@ -659,14 +709,14 @@ BOARDS["main"] = {
     "parts": main_parts,
     "nets": main_nets,
     "fed": ["GND", "+3V3", "VBUS_IN", "VDD11", "BAT", "SW_SMPS", "MIC_PWR"],
-    "open": ["U1", "U2", "U3", "U6", "U11", "U13", "U19", "J1", "J2", "J3", "J4"],
+    "open": ["U1", "U2", "U3", "U6", "U11", "U13", "U19", "U21", "U22", "J1", "J2", "J3", "J4", "J8"],
     # In front: what a face and a hand need, and the display's own parts in the strip under it.
     "back": "U14 L4 D1 C28 C29 C30 R35 C52 C53 R12 R13 TP1 TP2 LS1 U20 C59 C76 R45 D3 R41 SW4 R44",
     "groups": {"charger": "U2 L1 C1 C2 C3 C4 C5 C6 C7 C8 R1 R2 R3", "buck": "U3 L2 C9 C10 C11 C55 R26 R27", "boost": "U4 L3 C12 C13 C14 R4 R5",
                "usbout": "U5 RS3 C15 C49 R6 R15", "canout": "U6 RS4 C16 C50 C51 R7 R30 R31", "can": "U7 C17 C18", "meter": "U8 C19 C20",
                "sw4g": "U15 RS2 C31 C54", "swrf": "U16 C32", "swth": "U17 C33", "flash": "U9 C21", "ram": "U10 C22", "amp": "U11 C23 C24",
                "haptic": "U13 C26 C27", "light": "U14 L4 D1 C28 C29 C30 R35", "hse": "Y1 C34 C35", "lse": "Y2 C36 C37", "smps": "L5 C39 C40", "ear": "U19 C57 C58 R37 R38 R39 R40", "near": "U20 C59 C76 R45", "miclight": "D3 R41",
-               "mic": "U12 C25", "mic2": "U18 C56", "dispsup": "J6 C52 C53 R12 R13"},
+               "mic": "U12 C25", "mic2": "U18 C56", "dispsup": "J6 C52 C53 R12 R13", "camera": "J8 C79 C80 C82 C83 R53 R46 R47 R48 R49", "camsup": "U21 U22 C77 C78 C81 R52", "camclk": "R50 R51"},
     "fixed": {"J1": (17.0, 53.0, "F", 0), "J2": (20.0, 81.5, "F", 0), "J3": (13.0, 121.5, "F", 0), "J4": (35.0, 130.5, "F", 0),
               "U1": (12.5, 108.7, "F", 180),  # turned: the display's pairs and the memories' pins look right, where there is room
               "J6": (44.0, 131.6, "B", 0), "LS1": (35.0, 19.6, "B", 0), "U20": (50.0, 20.0, "B", 90), "D3": (56.8, 20.0, "B", 0), "SW4": (66.95, 19.4, "B", 90),
@@ -684,10 +734,14 @@ BOARDS["main"] = {
               "U17": (25.0, 118.0, "F", 0), "J7": (17.0, 24.0, "F", 0), "SW1": (3.05, 46.0, "F", -90), "SW2": (3.05, 27.0, "F", -90), "SW3": (3.05, 35.0, "F", -90),
               "U12": (24.5, 133.79, "F", 0), "U18": (24.0, 19.69, "F", 0), "U19": (25.0, 27.5, "F", 0), "U11": (13.0, 33.0, "F", 0), "U13": (13.0, 43.0, "F", 0),
               "U8": (24.0, 68.5, "F", 0), "U7": (23.6, 38.5, "F", 0), "L3": (30.5, 90.9, "F", 180), "L2": (18.3, 91.7, "F", 0),
+              "J8": (38.0, 26.25, "F", 90), "U21": (59.7, 33.2, "F", 0), "U22": (65.9, 33.2, "F", 180),
+              # The camera's capacitors at the contacts and pins they serve, and the clock's resistor at the processor.
+              "C77": (56.9, 33.7, "F", 90), "C78": (62.28, 33.2, "F", 90), "C81": (63.25, 33.2, "F", 90), "C80": (33.7, 30.5, "F", 180), "R53": (31.6, 30.5, "F", 0),
+              "C83": (33.7, 29.0, "F", 180), "C82": (33.7, 27.9, "F", 180), "C79": (33.7, 26.8, "F", 180), "R50": (14.5, 98.5, "F", 0),
               "H1": (29.5, 62.0, "F", 0), "H2": (29.5, 96.0, "F", 0), "H3": (29.5, 122.5, "F", 0), "H4": (4.5, 129.5, "F", 0), "H5": (65.5, 129.5, "F", 0)},
     "classes": {"Supply 3A": (["VBUS_IN", "VSYS", "BAT", "BAT_CHG", "PMID", "BQ_SW"], 1.0),
                 "Supply 2A": (["VBAT_4G", "V4G_S", "+5V", "SW_5V", "SW_3V3"], 0.6),
-                "Supply 1A": (["+3V3", "+3V3_RF", "+3V3_TH", "VBUS_PER", "VBUS_PER_S", "CAN_5V", "CAN_5V_S", "SPK_*", "VDD11", "SW_SMPS"], 0.3),
+                "Supply 1A": (["+3V3", "+3V3_RF", "+3V3_TH", "VBUS_PER", "VBUS_PER_S", "CAN_5V", "CAN_5V_S", "SPK_*", "VDD11", "SW_SMPS", "CAM_2V8", "CAM_1V5", "CAM_AVDD"], 0.3),
                 "DSI100": (["DSI_*"], "100"), "USB90": (["USB_DP", "USB_DM", "PWR_DP", "PWR_DM"], "90"), "Supply": (["GND", "SW_BL", "LED_A", "LED_K"], 0.25)},
     "planes": ["GND", "GND", "+3V3"],
 }

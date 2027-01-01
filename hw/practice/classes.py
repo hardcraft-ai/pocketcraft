@@ -35,7 +35,7 @@ for name, (nets, width) in b["classes"].items():
     if width == "50":
         c |= {"z0": 50, "clearance": 0.2, "layers": ["F.Cu"]}
     elif width in ("90", "100"):
-        c |= {"zdiff": int(width), "diff_pair_gap": 0.15}
+        c |= {"zdiff": int(width), "diff_pair_gap": 0.15, "layers": ["F.Cu", "B.Cu"]}   # the width is right on the outer layers only
         # the two nets of a pair alike in length: 1.5 mm is about 10 ps, half a per cent of a high-speed USB bit
         pairs = {}
         for n in c["nets"]:
