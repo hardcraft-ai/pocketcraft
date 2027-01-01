@@ -77,7 +77,7 @@ def build(d):
         lo, hi = ("main0", "main1") if p["board"] == "main" else ("small0", "small1")
         z0, z1 = (z[hi], z[hi] + p["t"]) if p["side"] == "back" else (z[lo] - p["t"], z[lo])
         boxes.append(box(p["name"], p["x"], p["y"], p["w"], p["h"], z0, z1, "part", board=p["board"],
-                         kind=p["kind"], overhang=p.get("overhang", False), key=p.get("key"), port=p.get("port")))
+                         kind=p["kind"], overhang=p.get("overhang", False), key=p.get("key"), port=p.get("port"), lens=p.get("lens")))
     return boxes, z
 
 
@@ -248,7 +248,8 @@ def draw_back(d, boxes, z):
                 body.append(rect(fx(b["x"], b["w"]), oy + b["y"], b["w"], b["h"], FILL[b["what"]]))
         for b in order:
             seen = (b["what"] == "battery" and not front) or (b["what"] == "part" and (b["z0"] >= z["small1"] - EPS) != front
-                                                              and not (front and b["z0"] >= z["main1"] - EPS))
+                                                              and not (front and b["z0"] >= z["main1"] - EPS)) or (
+                       not front and b["name"].startswith("Camera"))
             if not seen:
                 continue
             if b["key"] if b["what"] == "part" else False:
@@ -257,12 +258,15 @@ def draw_back(d, boxes, z):
                 body.append(text(fx(b["x"], b["w"]) + b["w"] / 2, oy + 25, {"Nearness and light sensor": "near", "Microphone light": "light"}
                                  .get(b["name"], b["name"]), 2.1, "middle", "#fff"))
                 continue
-            label = b["name"].split(" (")[0].replace("Light and UV sensors", "Sensors").replace("Display connector", "Display conn.").replace("Vibration motor", "Motor")
+            label = b["name"].split(" (")[0].replace("Light and UV sensors", "Sensors").replace("Display connector", "Display conn.").replace("Vibration motor", "Motor").replace("Camera connector", "Camera conn.")
             words = label.split(", ") if b["what"] == "part" else [f"Battery {b['w']:.0f} x {b['h']:.0f} x {b['z1'] - b['z0']:.0f}"]
             for i, line in enumerate(words):
                 body.append(text(fx(b["x"], b["w"]) + b["w"] / 2, oy + b["y"] + b["h"] / 2 + 0.8 + (i - (len(words) - 1) / 2) * 2.5,
                                  line, 2.1, "middle", INK if b["what"] == "battery" else "#fff"))
         for b in boxes:
+            if b.get("lens") and not front:
+                x, y = b["lens"]
+                body.append(f'<circle cx="{fx(x, 0):.2f}" cy="{oy + y:.2f}" r="3.4" fill="none" stroke="#fff" stroke-width=".3"/>')
             if b.get("key"):
                 x, y = b["key"]
                 left = (x == 0) != front

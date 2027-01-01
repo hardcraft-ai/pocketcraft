@@ -34,8 +34,8 @@
 <rect x="9.72" y="45.38" width="169.05" height="12.70" fill="#fbf7ee" stroke="#2f2a24" stroke-width=".18" />
 <rect x="35.02" y="44.00" width="117.30" height="4.30" fill="#b9c7cf" stroke="#2f2a24" stroke-width=".18" />
 <text x="93.67" y="46.85" font-size="2.1" text-anchor="middle" fill="#2f2a24">Display</text>
-<rect x="28.70" y="49.80" width="121.90" height="6.90" fill="#e3c77f" stroke="#2f2a24" stroke-width=".18" />
-<text x="89.65" y="53.95" font-size="2.1" text-anchor="middle" fill="#2f2a24">Battery</text>
+<rect x="41.35" y="49.80" width="109.25" height="6.90" fill="#e3c77f" stroke="#2f2a24" stroke-width=".18" />
+<text x="95.97" y="53.95" font-size="2.1" text-anchor="middle" fill="#2f2a24">Battery</text>
 <rect x="26.97" y="48.65" width="56.92" height="0.92" fill="#7fa38a" stroke="#2f2a24" stroke-width=".18" style="stroke:#7fa38a"/>
 <rect x="83.90" y="48.65" width="39.79" height="0.92" fill="#7fa38a" stroke="#2f2a24" stroke-width=".18" style="stroke:#7fa38a"/>
 <rect x="123.69" y="48.65" width="41.86" height="0.92" fill="#7fa38a" stroke="#2f2a24" stroke-width=".18" style="stroke:#7fa38a"/>

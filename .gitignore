@@ -8,3 +8,4 @@ fp-info-cache
 *.kicad_prl
 fab/
 hw/stack/paper.html
+hw/render/out/

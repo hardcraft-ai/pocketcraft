@@ -31,9 +31,9 @@ kind = "maker"
 
 [battery]
 x = 34.0
-y = 18.0
+y = 29.0            # above it the camera
 w = 34
-h = 106
+h = 95
 t = 6.0
 tape = 0.2
 kind = "est"
@@ -205,6 +205,30 @@ y = 134.5
 w = 15
 h = 11
 t = 3.0
+kind = "est"
+
+# One camera, to the back, for documenting work. A module of the OV5640 kind: its maker says 8.5 x 8.5 x less than 6 mm.
+[[part]]
+name = "Camera"
+board = "main"
+side = "back"
+x = 58.0
+y = 18.5
+w = 8.5
+h = 8.5
+t = 6.0
+kind = "maker"
+lens = [62.25, 22.75]
+
+[[part]]
+name = "Camera connector"
+board = "main"
+side = "back"
+x = 37.0
+y = 20.0
+w = 16
+h = 5.5
+t = 2.0
 kind = "est"
 
 # What a hand, an ear and a mouth need. Keys: the body of the switch; its plunger reaches 0.65 mm further, into the wall.

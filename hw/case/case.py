@@ -38,6 +38,7 @@ LIP = 0.8            # the cap's ears at each end, behind the wall: they keep it
 SKIN = 0.8           # what is left of the wall before the ears
 OUT = 0.5            # the cap stands out this much
 TRAVEL = 0.25        # between the ears and the switch's body
+LENS = (6.5, 10.4, 0.7)  # the hole for the camera, and outside it a seat for a round window: diameter, depth
 TUBE = (4.0, 1.5)    # from a hole in the front to a microphone: outside and inside
 SEAL = 0.3           # soft ring between that tube and the board
 SLIM = 0.1           # mock parts are this much smaller where they would touch
@@ -115,6 +116,9 @@ def shell():
         body + 2 * CAN_PLAY, WALL + 1.01, c["z1"] - c["z0"] + 0.6, align=MIN)
     for x in TAB_X:
         s -= Pos(x - TAB[0] / 2 - 0.3, L - WALL - 0.01, TAB_Z - 0.2) * Box(TAB[0] + 0.6, WALL + 1, TAB[1] + 0.4, align=MIN)
+    lens = find("Camera")["lens"]
+    s -= rod(lens, LENS[0], INSIDE - 1, BACK + 1)
+    s -= rod(lens, LENS[1], BACK - LENS[2], BACK + 1)
     for b in KEYS:
         s -= key(b, 0.15)
     return s

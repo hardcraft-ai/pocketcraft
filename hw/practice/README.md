@@ -50,6 +50,7 @@ No part under a small board touches a part on the main board: [clash.py](clash.p
   where the impedance is lower (about 38 Ω instead of 52 Ω), with four vias against two. Good enough for a trial at most.
 - Supply capacitors: the check still names 35 places where one is farther from its pin than it should be. The nearest to the processor's inner balls
   are 5 mm away, because the display leaves no room behind it.
+- The [camera](../../docs/hardware.md#camera) is not on the main board: it was added to the stack after this round.
 - Antenna lines are calculated for 50 Ω and not simulated or measured; the diversity line has 14 mm without a ground via beside it.
 - Necks: about 117 mm of track on the main board is narrower than its class asks.
 - No EMC review, no test points for a jig, no names on the silkscreen.

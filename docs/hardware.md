@@ -89,7 +89,7 @@ The connector, the thickness and the way a board is recognised are proposals.
   and gives the rest of the power when the board is one it knows and in its right place. So the device can tell an AI
   what it is made of, and a board in the wrong place harms nothing.
 - **Antenna signals do not go through it**: they have thin coaxial cables of their own.
-- **It fits on paper**: 70 × 150 × 13.7 mm with a 4.0 inch display and a battery of about 2700 mAh (estimate) beside the small boards. The model, the
+- **It fits on paper**: 70 × 150 × 13.7 mm with a 4.0 inch display and a battery of about 2400 mAh (estimate) beside the small boards. The model, the
   drawings and the open questions: [hw/stack](../hw/stack/README.md).
 - **The desk model comes first on the same connectors**: an adapter board carries them on the discovery kit, and the modem, radio and theme boards made for the desk
   go on into the pocket device.
@@ -202,3 +202,12 @@ Where they stand: [hw/stack](../hw/stack/README.md). Stock is DigiKey's on 1 Jan
   device that checks the light's current would notice.
 - **Open: the alarm key with the main system down.** It wakes the processor, and the processor makes the call. A device whose processor hangs does not
   raise an alarm. A small controller of its own for the key and the modem would.
+
+## Camera
+
+- **One, to the back, for documenting work.** No front camera.
+- The proposal is a 5 megapixel module of the OV5640 kind on the processor's own parallel camera input (DCMI). No module is chosen yet.
+- On the practice board's pin table the input nearly fits: eight data lines, two syncs and the pixel clock are wanted, and three of them (D0, D5
+  and the vertical sync) have only pins that something else uses now. Those three uses have to move to free pins. **That is not done: the practice
+  main board has no camera yet.**
+- The processor should switch the camera's supply, so that it has no power when no picture is taken.

@@ -164,7 +164,7 @@ def case(d, z):
     # A bent strip needs the four edges of a box; two long edges are enough on a table.
     y = oy + H + 8
     out += slab(12, y, s["w"], s["h"], ["DISPLAY", f"{s['w']} x {s['h']} x {s['t']} mm", "4.0 inch, 480 x 800"])
-    out += slab(77, y, b["w"], b["h"], ["BATTERY", f"{b['w']:.0f} x {b['h']:.0f} x {b['t']:.0f} mm", "about 2700 mAh"])
+    out += slab(77, y, b["w"], b["h"], ["BATTERY", f"{b['w']:.0f} x {b['h']:.0f} x {b['t']:.0f} mm", f"about {b['w'] * b['h'] * b['t'] * b['mah_per_cm3'] / 1e5:.0f}00 mAh"])
     out += [text(117, y + 8 + 5 * i, s_, 2.9, "start") for i, s_ in enumerate((
         "How it goes together, from the front:", "1. display, 3.7 mm", "2. main board, 0.8 mm, sockets to the back", "3. battery, 6 mm, on the main board, right",
         "4. modem, radio and theme boards, left,", "    3 mm above the main board", "5. port board, across the lower end",

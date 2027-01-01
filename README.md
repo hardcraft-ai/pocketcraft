@@ -5,10 +5,20 @@ PocketCraft is part of [Hardcraft](https://hardcraft.ai): open bench tools for e
 An experiment: a phone you can build yourself, and how much of one fits in 70 × 150 mm.
 
 > **Status:** started 30 December 2026. There is a size, a [stack of boards](hw/stack/README.md) that fits it on
-> paper, and a list of open questions. **No schematic, no finished board and no firmware exist yet.** The AI interface can be tried in a [simulator](sim).
+> paper, five [practice boards](hw/practice/README.md) routed to try that size, and a list of open questions. **Nothing is built, no board is
+> ready to order and there is no firmware.** The AI interface can be tried in a [simulator](sim).
 
 The plan is a thin, simple terminal: an STM32 microcontroller, no Linux, and an interface through which an AI in the cloud can
 use the device with the rights its owner has granted.
+
+![Sketch of the device from the front and from the back](docs/images/device.jpg)
+
+*A sketch: the case is the one drawn for the mock-up, what the display shows is made up.*
+
+![The parts pulled apart: display, front plate, main board, four small boards, battery, back of the case](docs/images/stack.jpg)
+
+*The stack. The boards are the practice boards; modules, sockets, camera and battery are plain blocks of the right size.
+[render.py](hw/render/render.py) makes the pictures from the design files.*
 
 ## Why
 
