@@ -54,6 +54,15 @@ connectors lie on their lands and the right way round.
 The assembler solders one side: connectors, spacers, Z2. By hand: the ESP32-C5 (out of stock at JLCPCB that day), its C1, C2, C3 and R1,
 and the wires.
 
+| By hand | Value | Part |
+|---|---|---|
+| C1 | 22 µF 6.3 V X5R, 0603 | Samsung CL10A226MQ8NRNC |
+| C2 | 100 nF 16 V X7R, 0402 | Murata GRM155R71C104KA88J |
+| C3 | 1 µF 25 V X5R, 0402 | Samsung CL05A105KA5NQNC |
+| R1 | 10 kΩ 1 %, 0402 | Yageo RC0402FR-0710KL or Uniroyal 0402WGF1002TCE |
+
+The values are those of the module's datasheet (Peripheral Schematics): 22 µF and 100 nF at 3.3 V, 10 kΩ and 1 µF at EN.
+
 The 50 Ω of the feed is reckoned (0.9 mm track, 0.2 mm gap), and the feed is 5 mm long.
 
 ## Radiation of the board itself
