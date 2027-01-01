@@ -22,6 +22,7 @@ is meant to be a base that can be renewed instead: open files, a modem that can 
 - [AI interface](docs/ai-interface.md), first draft, and the [simulator](sim) that runs it.
 - [Hardware notes](docs/hardware.md): CAN port and its guard, power metering, boards on connectors, light and UV sensors, two USB-C connectors, the radio.
 - [Stack of boards](hw/stack/README.md): five boards, display and battery in 70 × 150 × 13.7 mm, with drawings and the check.
+- [Practice boards](hw/practice/README.md): the five boards placed and routed by PCBCraft to try the sizes. Not for ordering.
 - [Mock-up to print](hw/case/README.md) and [dummy boards](hw/dummy/README.md) to try the size and the antennas. Neither is made yet.
 - [llms.txt](llms.txt): the same in short, for AI assistants.
 
