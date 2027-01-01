@@ -10,9 +10,9 @@
 <rect x="123.69" y="18.65" width="41.86" height="0.92" fill="#7fa38a" stroke="#2f2a24" stroke-width=".18" style="stroke:#7fa38a"/>
 <rect x="27.55" y="23.02" width="56.35" height="0.92" fill="#7fa38a" stroke="#2f2a24" stroke-width=".18" style="stroke:#7fa38a"/>
 <rect x="66.78" y="19.57" width="4.35" height="3.45" fill="#b5653a" stroke="#2f2a24" stroke-width=".18" />
-<rect x="84.59" y="23.02" width="38.41" height="0.92" fill="#7fa38a" stroke="#2f2a24" stroke-width=".18" style="stroke:#7fa38a"/>
+<rect x="84.47" y="23.02" width="38.87" height="0.92" fill="#7fa38a" stroke="#2f2a24" stroke-width=".18" style="stroke:#7fa38a"/>
 <rect x="99.55" y="19.57" width="4.35" height="3.45" fill="#b5653a" stroke="#2f2a24" stroke-width=".18" />
-<rect x="123.69" y="23.02" width="28.75" height="0.92" fill="#7fa38a" stroke="#2f2a24" stroke-width=".18" style="stroke:#7fa38a"/>
+<rect x="124.03" y="23.02" width="28.75" height="0.92" fill="#7fa38a" stroke="#2f2a24" stroke-width=".18" style="stroke:#7fa38a"/>
 <rect x="145.55" y="19.57" width="4.35" height="3.45" fill="#b5653a" stroke="#2f2a24" stroke-width=".18" />
 <rect x="153.36" y="23.02" width="25.41" height="0.92" fill="#7fa38a" stroke="#2f2a24" stroke-width=".18" style="stroke:#7fa38a"/>
 <rect x="125.53" y="19.57" width="14.95" height="1.38" fill="#54595d" stroke="#2f2a24" stroke-width=".18" />
@@ -20,10 +20,10 @@
 <text x="43.65" y="21.70" font-size="2.1" text-anchor="middle" fill="#fff">Charging and supplies</text>
 <rect x="28.24" y="23.94" width="36.80" height="2.76" fill="#54595d" stroke="#2f2a24" stroke-width=".18" />
 <text x="46.64" y="26.02" font-size="2.1" text-anchor="middle" fill="#fff">EG25-G</text>
-<rect x="85.86" y="23.94" width="20.70" height="3.80" fill="#54595d" stroke="#2f2a24" stroke-width=".18" />
-<text x="96.20" y="26.53" font-size="2.1" text-anchor="middle" fill="#fff">ESP32-C5-WROOM-1</text>
-<rect x="107.70" y="23.94" width="14.83" height="2.53" fill="#54595d" stroke="#2f2a24" stroke-width=".18" />
-<text x="115.12" y="25.90" font-size="2.1" text-anchor="middle" fill="#fff">MGM240P</text>
+<rect x="85.45" y="23.94" width="20.70" height="3.80" fill="#54595d" stroke="#2f2a24" stroke-width=".18" />
+<text x="95.80" y="26.53" font-size="2.1" text-anchor="middle" fill="#fff">ESP32-C5-WROOM-1</text>
+<rect x="107.76" y="23.94" width="14.83" height="2.53" fill="#54595d" stroke="#2f2a24" stroke-width=".18" />
+<text x="115.18" y="25.90" font-size="2.1" text-anchor="middle" fill="#fff">MGM240P</text>
 <rect x="125.30" y="23.94" width="11.50" height="2.30" fill="#54595d" stroke="#2f2a24" stroke-width=".18" />
 <rect x="169.03" y="19.27" width="9.74" height="3.75" fill="#54595d" stroke="#2f2a24" stroke-width=".18" />
 <text x="182.50" y="22.90" font-size="3" text-anchor="start" fill="#2f2a24">13.7 mm</text>

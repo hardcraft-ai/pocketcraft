@@ -189,9 +189,6 @@ BOARDS["radio"] = {
         """, ("J1", LINKS["radio"]), ("U3", {"A0": "+3V3_RF"})),
     "fed": ["GND", "+3V3_RF"],
     "open": ["U1", "U2", "J1"],
-    # Lands of the two modules side by side want 0.3 mm more than stack.toml gives this board, and the MGM240P stands 0.7 mm in from
-    # the edge: its first ground land, between the edge and the closed area of the antenna, had no room for a via.
-    "points": [[8.5, 66.6], [32.5, 66.6], [32.5, 100.3], [8.5, 100.3]],
     "back": "U3 C1 C2 C3 C4 C5 C6 C7 R1 R2 R3 R4 R5",
     "under": ["U1"],
     "groups": {"esp": "C1 C2 C3 R1 R2 R3 R5", "mg24": "U2 C4 C5"},

@@ -20,7 +20,7 @@ python3 hw/stack/stack.py --svg                    # the drawings below
 |---|---|---|
 | Main | 67 × 120.5 mm, a notch at the radio antennas | STM32, supplies, display connector, four sockets |
 | Modem | 31 × 49 mm | EG25-G, nano SIM |
-| Radio | 24 × 33.4 mm | ESP32-C5, EFR32MG24 module; their antennas point to the side of the case |
+| Radio | 24 × 33.8 mm | ESP32-C5, EFR32MG24 module; their antennas point to the side of the case |
 | Theme | 31 × 25 mm | Sensors, or what somebody needs |
 | Ports | 67 × 22.1 mm | Two USB-C, CAN, speaker |
 

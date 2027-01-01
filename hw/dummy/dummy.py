@@ -273,21 +273,23 @@ def radio(pcb, d):
     head = c.part(lib("Connector_PinHeader_2.54mm"), "PinHeader_1x06_P2.54mm_Vertical", "J6", 9.9, 97.6, turn=90,
                   nets={"1": "GND", "2": "3V3", "3": "TX", "4": "RX", "5": "EN", "6": "BOOT"}, value="wires")
     pin = {q.GetNumber(): (q.GetPosition().x / 1e6, q.GetPosition().y / 1e6) for q in head.Pads()}
+    top, below = p["y"] + 2.0, p["y"] + 19.4  # the wires turn here: inside the upper row of lands and under the module
     x3, y3 = at["2"]
     xe, ye = at["3"]
     c.track("3V3", [(x3, y3), (x3, 96.3), pin["2"]], 0.6)
-    c.part(lib("Capacitor_SMD"), "C_0402_1005Metric", "C2", x3 + 0.48, 87.9, nets={"1": "3V3", "2": "GND"}, value="100n")
+    c.part(lib("Capacitor_SMD"), "C_0402_1005Metric", "C2", x3 + 0.48, below + 0.8, nets={"1": "3V3", "2": "GND"}, value="100n")
     c.part(lib("Resistor_SMD"), "R_0402_1005Metric", "R1", 14.2, 91.0, nets={"1": "3V3", "2": "EN"}, value="10k")
     c.track("3V3", [(x3, 91.0), (14.2 - .51, 91.0)], 0.3)
     c.part(lib("Capacitor_SMD"), "C_0402_1005Metric", "C3", 15.19, 92.4, nets={"1": "EN", "2": "GND"}, value="1u")
     c.part(lib("Capacitor_SMD"), "C_0603_1608Metric", "C1", x3 + 0.78, 89.6, nets={"1": "3V3", "2": "GND"}, value="22u")
-    c.track("EN", [(xe, ye), (xe, 87.1), (14.71, 87.1 + 14.71 - xe), (14.71, 94.2), (18.4, 94.2), (pin["5"][0], 94.2 + pin["5"][0] - 18.4), pin["5"]])
+    c.track("EN", [(xe, ye), (xe, below), (14.71, below + 14.71 - xe), (14.71, 94.2), (18.4, 94.2), (pin["5"][0], 94.2 + pin["5"][0] - 18.4), pin["5"]])
+    c.via("GND", 13.5, below + 1.95)  # the pocket of ground between C1, C2 and the wire of EN
     for name, n, right, turn, to in (("TX", "25", 28.0, 90.8, "3"), ("RX", "24", 28.6, 91.4, "4"), ("BOOT", "15", 29.2, 92.0, "6")):
         x, y = at[n]
-        across = {"TX": 70.9, "RX": 70.3, "BOOT": 69.7}[name]
-        c.track(name, [(x, y), (x, 69.7)])
-        c.via(name, x, 69.7)
-        c.track(name, [(x, 69.7), (x, across), (right, across), (right, turn), (pin[to][0], turn), pin[to]], layer=B)
+        across = top + {"TX": 1.2, "RX": 0.6, "BOOT": 0}[name]
+        c.track(name, [(x, y), (x, top)])
+        c.via(name, x, top)
+        c.track(name, [(x, top), (x, across), (right, across), (right, turn), (pin[to][0], turn), pin[to]], layer=B)
     for i, s in enumerate(("GND", "3V3", "TX", "RX", "EN", "BOOT")):
         c.text(s, 9.9 + 2.54 * i, 95.3 if i != 4 else 95.75, 0.8)
     return c
@@ -343,7 +345,7 @@ def build(d):
     mid = lambda n: (b[n].GetTop() + b[n].GetBottom()) / 2e6
     tabs = [("v", 68.5, 30.0), ("v", 68.5, 58.0), ("v", 68.5, mid("radio") - 9), ("v", 68.5, mid("radio") + 9),
             ("v", 68.5, mid("theme") - 6), ("v", 68.5, mid("theme") + 6), ("h", 137.0, 12.0), ("h", 137.0, 58.0),
-            ("h", b["modem"].GetBottom() / 1e6, 80.0), ("h", b["radio"].GetBottom() / 1e6, 74.6)]
+            ("h", b["modem"].GetBottom() / 1e6, 73.2), ("h", b["radio"].GetBottom() / 1e6, 74.6)]
     whole = pcbnew.SHAPE_POLY_SET()
     for c in cards.values():
         whole.BooleanAdd(c.outline)
@@ -354,7 +356,8 @@ def build(d):
         for p, q in ((-.05, -TAB / 2), (GAP + .05, -TAB / 2), (GAP + .05, TAB / 2), (-.05, TAB / 2)):
             t.Append(*((MM(at + p), MM(along + q)) if kind == "v" else (MM(along + q), MM(at + p))))
         whole.BooleanAdd(t)
-        for side in (0.05, GAP - 0.05):
+        # The module on the radio board stands close to its edge: there the holes are 0.2 mm further out, and a stub that high may stay.
+        for side in (0.05, GAP - (0.25 if (kind, along) == ("h", 73.2) else 0.05)):
             for i in range(6):
                 q = -2.0 + 0.8 * i
                 holes.append((at + side, along + q) if kind == "v" else (along + q, at + side))

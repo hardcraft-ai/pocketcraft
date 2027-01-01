@@ -11,9 +11,9 @@ where the table says so, but a clean check says that the copper matches the draw
 
 | Board | Size | Layers | Parts | Nets | Links open | Rule errors | Track | Vias |
 |---|---|---|---|---|---|---|---|---|
-| Theme | 31 × 25 mm | 4 | 21 | 11 | 0 | 0 | 168 mm | 61 |
+| Theme | 31 × 25 mm | 4 | 21 | 11 | 0 | 0 | 171 mm | 63 |
 | Ports | 67 × 22.1 mm | 4 | 25 | 21 | 0 | 0 | 556 mm | 91 |
-| Radio | 24 × 33.7 mm | 4 | 19 | 24 | 0 | 0 | 437 mm | 117 |
+| Radio | 24 × 33.8 mm | 4 | 19 | 24 | 0 | 0 | 421 mm | 116 |
 | Modem | 31 × 49 mm | 4 | 45 | 48 | 0 | 0 | 1100 mm | 251 |
 | Main | 67 × 120.5 mm | 6 | 156 | 151 | **1** | 0 | 6507 mm | 775 |
 
@@ -29,9 +29,9 @@ No part under a small board touches a part on the main board: [clash.py](clash.p
 
 ## What it taught about the stack
 
-- **The radio board is 0.3 mm too short.** With the modules where [stack.toml](../stack/stack.toml) has them, their pads are 0.1 mm
-  apart. Here the board is 33.7 mm long and both modules are moved by less than a millimetre. stack.toml and the
-  [dummy boards](../dummy/README.md) still have the old figures.
+- **The radio board was 0.4 mm too short.** The lands of its two modules were 0.1 mm apart. It is now 33.8 mm long, both modules are moved by
+  less than a millimetre, and the theme board is 0.3 mm lower, which leaves 0.5 mm or more between the boards. [stack.toml](../stack/stack.toml) and the
+  [dummy boards](../dummy/README.md) have the new figures.
 - **The small parts of the modem and radio boards go underneath**, towards the main board: the modules fill the top.
 - **The modem is turned a quarter** so that its main antenna pin faces the free corner.
 - **The main board is full.** The display leaves 0.3 mm behind the processor, so no capacitor fits under it, and the processor's

@@ -45,7 +45,7 @@ def main(name, file):
     for d in [d for d in board.GetDrawings() if d.GetLayer() == pcbnew.Edge_Cuts]:
         board.Delete(d)
     board.GetDesignSettings().SetBoardThickness(MM(0.8))
-    edge(board, b.get("points", s["points"]), s.get("round", 0))
+    edge(board, s["points"], s.get("round", 0))
     for f in board.GetFootprints():
         f.SetLocked(False)
     for ref, (x, y, side, turn) in b["fixed"].items():
