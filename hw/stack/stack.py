@@ -77,7 +77,7 @@ def build(d):
         lo, hi = ("main0", "main1") if p["board"] == "main" else ("small0", "small1")
         z0, z1 = (z[hi], z[hi] + p["t"]) if p["side"] == "back" else (z[lo] - p["t"], z[lo])
         boxes.append(box(p["name"], p["x"], p["y"], p["w"], p["h"], z0, z1, "part", board=p["board"],
-                         kind=p["kind"], overhang=p.get("overhang", False)))
+                         kind=p["kind"], overhang=p.get("overhang", False), key=p.get("key"), port=p.get("port")))
     return boxes, z
 
 
@@ -230,7 +230,7 @@ def draw_back(d, boxes, z):
     dev, body = d["device"], []
     k = d["keepout"][0]
     for n, (title, front) in enumerate([("From the back, cover off", False), ("From the front, display off", True)]):
-        ox, oy = 8 + n * 86, 12
+        ox, oy = 15 + n * 86, 12
         fx = (lambda x, w: ox + dev["width"] - x - w) if front else (lambda x, w: ox + x)
         body.append(text(ox, 8, title, 3.6))
         body.append(rect(ox, oy, dev["width"], dev["height"], "#efe5d0", 'rx="6"'))
@@ -251,11 +251,28 @@ def draw_back(d, boxes, z):
                                                               and not (front and b["z0"] >= z["main1"] - EPS))
             if not seen:
                 continue
-            label = b["name"].split(" (")[0].replace("Light and UV sensors", "Sensors").replace("Display connector", "Display conn.")
+            if b["key"] if b["what"] == "part" else False:
+                continue
+            if b["what"] == "part" and b["w"] < 5:  # too small for a name: below it
+                body.append(text(fx(b["x"], b["w"]) + b["w"] / 2, oy + 25, {"Nearness and light sensor": "near", "Microphone light": "light"}
+                                 .get(b["name"], b["name"]), 2.1, "middle", "#fff"))
+                continue
+            label = b["name"].split(" (")[0].replace("Light and UV sensors", "Sensors").replace("Display connector", "Display conn.").replace("Vibration motor", "Motor")
             words = label.split(", ") if b["what"] == "part" else [f"Battery {b['w']:.0f} x {b['h']:.0f} x {b['z1'] - b['z0']:.0f}"]
             for i, line in enumerate(words):
                 body.append(text(fx(b["x"], b["w"]) + b["w"] / 2, oy + b["y"] + b["h"] / 2 + 0.8 + (i - (len(words) - 1) / 2) * 2.5,
                                  line, 2.1, "middle", INK if b["what"] == "battery" else "#fff"))
+        for b in boxes:
+            if b.get("key"):
+                x, y = b["key"]
+                left = (x == 0) != front
+                px = ox if left else ox + dev["width"]
+                body.append(rect(px - .6, oy + y - 2.5, 1.2, 5, "#b5653a"))
+                body.append(text(px + (-1.4 if left else 1.4), oy + y + .8, b["name"].split(", ")[1], 2.3, "end" if left else "start"))
+            if b.get("port") and front:
+                x, y = b["port"]
+                body.append(f'<circle cx="{fx(x, 0):.2f}" cy="{oy + y:.2f}" r=".8" fill="#fff" stroke="{INK}" stroke-width=".18"/>')
+                body.append(text(fx(x, 0), oy + y + (4.6 if y < 75 else -1.5), "mic", 2.1, "middle", "#fff"))
         if not front:
             for name, at in (("MODEM", (22, 58)), ("RADIO", (28.3, 89.5)), ("THEME", (25, 116)), ("PORTS", (24, 136))):
                 body.append(text(ox + at[0], oy + at[1], name, 2.3, "middle", "#fff"))
@@ -265,7 +282,7 @@ def draw_back(d, boxes, z):
             body.append(f'<rect x="{fx(s["x"], s["w"]):.2f}" y="{oy + s["y"]:.2f}" width="{s["w"]}" height="{s["h"]}" fill="none" '
                         f'stroke="#fff" stroke-width=".35" stroke-dasharray="1.6 1"/>')
             body.append(text(ox + 35, oy + 75, "display outline dashed", 2.1, "middle", "#fff"))
-    return svg(172, 168, body, "The boards of the stack seen from the back and from the front")
+    return svg(186, 168, body, "The boards of the stack seen from the back and from the front")
 
 
 def draw_section(d, boxes, z):

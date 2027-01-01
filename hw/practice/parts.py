@@ -106,9 +106,18 @@ def mgm240():
               12.9, 15, P, (-4.4, -7.5, 4.4, -2.7, '"*.Cu"', "allowed"), "oval")
 
 
+def earpiece():
+    """Same Sky CMR-15062S-67, drawing of 18 April 2025: the lands its two springs press on. Nothing is soldered, so no paste."""
+    footprint("SameSky_CMR-15062S-67", "Same Sky CMR-15062S-67 receiver, 15 x 6 x 2.3 mm with its springs pressed", 15, 6,
+              [(1, -6.75, 2.0, 1.7, 2.5), (2, 6.75, 2.0, 1.7, 2.5)])
+    f = PRETTY / "SameSky_CMR-15062S-67.kicad_mod"
+    f.write_text(f.read_text().replace(' "F.Paste")', ")"))
+
+
 if __name__ == "__main__":
     eg25()
     mgm240()
+    earpiece()
     body = [symbol("EG25-G", EG25, "Quectel_EG25-G", "https://www.quectel.com/product/lte-eg25-g"),
             symbol("MGM240P", MG24, "SiliconLabs_MGM240P", "https://www.silabs.com/wireless/zigbee/efr32mg24-series-2-modules"),
             symbol("ESP32-C5-WROOM-1", C5, "ESP32-C5-WROOM-1", "https://documentation.espressif.com/esp32-c5-wroom-1_wroom-1u_datasheet_en.pdf")]

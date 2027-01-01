@@ -50,8 +50,9 @@ LINKS = {
     "theme": link({"+3V3_TH": range(5, 9)}, (1, 2, 3, 4, 11, 12), I2C2_SCL=14, I2C2_SDA=16, GND=(18, 26, 34, 17, 25, 33), TH_INT1=20, TH_INT2=22, TH_ADC=24,
                   TH_SCK=28, TH_MISO=30, TH_MOSI=32, TH_CS=36),
     "ports": link({"VBUS_IN": range(1, 7), "CAN_5V": range(13, 16)}, range(7, 13), VBUS_PER=(16, 17, 44, 45),
-                  PWR_CC1=18, PWR_CC2=20, PWR_DP=22, PWR_DM=24, GND=(19, 21, 26, 27, 32, 33, 38, 39), USB_DP=28, USB_DM=30,
-                  CAN_H=34, CAN_L=36, SPK_P=(23, 25), SPK_N=(29, 31), I2C2_SCL=40, I2C2_SDA=42, **{"+3V3": (41, 43)}),
+                  PWR_CC1=18, PWR_CC2=20, PWR_DP=42, PWR_DM=40,  # the pair beside the charger
+                  GND=(19, 21, 26, 27, 32, 33, 38, 39), USB_DP=28, USB_DM=30,
+                  CAN_H=34, CAN_L=36, SPK_P=(23, 25), SPK_N=(29, 31), I2C2_SCL=22, I2C2_SDA=24, **{"+3V3": (41, 43)}),
 }
 
 
@@ -320,12 +321,12 @@ MCU = nets("""
     I2C1_SDA PG13
     I2C2_SCL PH4
     I2C2_SDA PH5
-    LCD_RST PF12
+    LCD_RST PF13
     LCD_TE PF11
     LCD_PWM PB0
     TP_SCL PF14
     TP_SDA PF15
-    TP_INT PF13
+    TP_INT PF12
     TP_RST PG0
     USB_DM PA11
     USB_DP PA12
@@ -344,6 +345,12 @@ MCU = nets("""
     TH_INT2 PH10
     TH_ADC PA4
     KEY_PWR PC13
+    KEY_UP PC4
+    KEY_DN PC3
+    KEY_ALARM PC5
+    EAR_EN PA5
+    MIC_PWR PA7
+    PROX_INT PA1
     BOOT0 PH3
     SWDIO PA13
     SWCLK PA14
@@ -370,7 +377,7 @@ MCU = nets("""
     EN_4G PB8
     EN_RF PB9
     EN_TH PE0
-    CHG_INT PI6
+    CHG_INT PA8
     HSE_IN PH0
     HSE_OUT PH1
     LSE_IN PC14
@@ -405,7 +412,9 @@ main_parts = {
     "L4": ("Device:L", "Inductor_SMD:L_Changjiang_FNR3015S", "10u"), "L5": ("Device:L", "Inductor_SMD:L_0805_2012Metric", "2u2"),
     "D1": ("Device:D_Schottky", "Diode_SMD:D_SOD-123F", "40 V 1 A"), "D2": ("Device:D_Schottky", "Diode_SMD:D_SOD-323", "BAT54WS"),
     "RS1": ("Device:R_Shunt", "", "20m"), "RS2": ("Device:R_Shunt", "", "20m"), "RS3": ("Device:R_Shunt", "", "100m"), "RS4": ("Device:R_Shunt", "", "20m"),
-    "SW1": ("Switch:SW_Push", "Button_Switch_SMD:Panasonic_EVQPUJ_EVQPUA", "power"),
+    "SW1": ("Switch:SW_Push", "Button_Switch_SMD:SW_SPST_EVQP7A", "power"), "SW2": ("Switch:SW_Push", "Button_Switch_SMD:SW_SPST_EVQP7A", "louder"), "SW3": ("Switch:SW_Push", "Button_Switch_SMD:SW_SPST_EVQP7A", "quieter"), "SW4": ("Switch:SW_Push", "Button_Switch_SMD:SW_SPST_EVQP7A", "alarm"),
+    "LS1": ("Device:Speaker", "pocketcraft:SameSky_CMR-15062S-67", "CMR-15062S-67"), "U18": ("Sensor_Audio:ICS-43434", "", "ICS-43434"),
+    "U19": ("sc:MAX98357AETE+T", "", ""), "U20": ("sc:VCNL4040M3OE", "", ""), "D3": ("Device:LED", "LED_SMD:LED_0603_1608Metric", "microphone on"),
     "TP1": tp("MOT+"), "TP2": tp("MOT-"), "TP3": tp("VSYS"), "TP4": tp("3V3"), "TP5": tp("5V"), "TP6": tp("GND"),
     **{f"H{i}": SCREW for i in range(1, 6)},
 }
@@ -413,7 +422,7 @@ for _k in ("RS1", "RS2", "RS3", "RS4"):
     main_parts[_k] = ("Device:R", SHUNT, main_parts[_k][2])
 _r = {1: "260", 2: "5k23", 3: "30k1", 4: "732k", 5: "100k", 6: "47k", 7: "6k65", 8: "2k2", 9: "2k2", 10: "2k2", 11: "2k2", 12: "4k7", 13: "4k7", 14: "10k",
       15: "10k", 16: "10k", 17: "10k", 18: "10", 19: "100k", 20: "100k", 21: "100k", 22: "100k", 23: "100k", 24: "100k", 25: "100k", 26: "453k", 27: "100k",
-      28: "33", 29: "33", 30: "1M", 31: "470k", 32: "100k", 33: "220k", 34: "100k"}
+      28: "33", 29: "33", 30: "1M", 31: "470k", 32: "100k", 33: "220k", 34: "100k", 37: "210k", 38: "100k", 39: "18", 40: "18", 41: "680", 42: "1k", 43: "1k", 44: "1k", 45: "10k"}
 main_parts |= {f"R{k}": r(v) for k, v in _r.items()}
 _c = {1: ("1u 25V", C6), 2: ("10u 25V", C8), 3: ("10u", C6), 4: ("10u", C6), 5: ("10u", C6), 6: ("47n",), 7: ("4u7", C6), 8: ("10u", C6), 9: ("22u", C6),
       10: ("22u", C6), 11: ("10u", C6), 12: ("22u", C6), 13: ("22u", C6), 14: ("10u", C6), 15: ("10u", C6), 16: ("10n",), 17: ("100n",), 18: ("100n",),
@@ -421,6 +430,7 @@ _c = {1: ("1u 25V", C6), 2: ("10u 25V", C8), 3: ("10u", C6), 4: ("10u", C6), 5: 
       29: ("1u 50V", C8), 30: ("220n",), 31: ("1n",), 32: ("1n",), 33: ("1n",), 34: ("10p",), 35: ("10p",), 36: ("10p",), 37: ("10p",), 38: ("100n",),
       39: ("10u", C6), 40: ("2u2",), 41: ("2u2",), 42: ("2u2",), 43: ("1u",), 44: ("100n",), 45: ("1u",), 46: ("100n",), 47: ("10u", C6), 48: ("10u", C6),
       49: ("22u", C6), 50: ("10u", C6), 51: ("10u", C6), 52: ("100n",), 53: ("100n",), 54: ("1u",), 55: ("3n3",),
+      56: ("100n",), 57: ("10u", C6), 58: ("100n",), 59: ("100n",), 76: ("2u2",),
       **{i: ("100n",) for i in range(60, 76)}}
 main_parts |= {f"C{k}": c(*v) for k, v in _c.items()}
 _gc = " ".join(f"C{k}.2" for k in _c if k not in (6, 30))
@@ -560,7 +570,42 @@ main_nets = nets(f"""
     GND     R25.2
     SPK_P   U11.OUTP
     SPK_N   U11.OUTN
-    +3V3    U12.VDD C25.1
+    # The microphones share one data line, lower left and upper right. The light hangs on their supply: no listening without it.
+    MIC_PWR U12.VDD C25.1 U18.VDD U18.LR C56.1 R41.1
+    MIC_LED R41.2 D3.A
+    GND     D3.K U18.GND
+    I2S_SCK_R U18.SCK
+    I2S_WS_R U18.WS
+    I2S_IN  U18.SD
+    # The earpiece: an amplifier of its own on the right channel (R37), at its lowest gain (R38). At most 1.8 V come out, and the
+    # two 18 ohm leave at most 22 mW for a part that stands 30.
+    VSYS    U19.VDD C57.1 C58.1 R38.1
+    EAR_GAIN R38.2 U19.GAIN_SLOT
+    GND     U19.GND U19.EP
+    I2S_SCK_R U19.BCLK
+    I2S_WS_R U19.LRCLK
+    I2S_OUT U19.DIN
+    EAR_EN  R37.1
+    EAR_SD  R37.2 U19.~{{SD_MODE}}
+    EAR_P   U19.OUTP R39.1
+    EAR_N   U19.OUTN R40.1
+    EAR_LP  R39.2 LS1.1
+    EAR_LN  R40.2 LS1.2
+    # keys: to ground, with the pull-ups inside the processor; 1k against a spark from the finger
+    KEY_UP  R42.1
+    KEY_UP_K R42.2 SW2.1
+    KEY_DN  R43.1
+    KEY_DN_K R43.2 SW3.1
+    KEY_ALARM R44.1
+    KEY_ALARM_K R44.2 SW4.1
+    GND     SW2.2 SW3.2 SW4.2
+    # nearness and light, by the earpiece
+    +3V3    U20.VDD U20.ANODE C59.1 C76.1 R45.1
+    GND     U20.GND
+    PROX_K  U20.2 U20.5
+    PROX_INT U20.INT R45.2
+    I2C1_SCL U20.SCLK
+    I2C1_SDA U20.SDAT
     # touch
     +3V3    U13.VDD C26.1
     GND     U13.GND U13.IN/TRIG
@@ -613,21 +658,32 @@ BOARDS["main"] = {
     "layers": 6,
     "parts": main_parts,
     "nets": main_nets,
-    "fed": ["GND", "+3V3", "VBUS_IN", "VDD11", "BAT", "SW_SMPS"],
-    "open": ["U1", "U2", "U3", "U6", "U11", "U13", "J1", "J2", "J3", "J4"],
-    # The strip under the display: its light, its connector's parts, and what needs no place of its own.
-    "back": "U14 L4 D1 C28 C29 C30 R35 C52 C53 R12 R13 U7 C17 C18 R17 U8 C19 C20 U11 C23 C24 R25 U12 C25 U13 C26 C27 TP1 TP2 R28 R29",
+    "fed": ["GND", "+3V3", "VBUS_IN", "VDD11", "BAT", "SW_SMPS", "MIC_PWR"],
+    "open": ["U1", "U2", "U3", "U6", "U11", "U13", "U19", "J1", "J2", "J3", "J4"],
+    # In front: what a face and a hand need, and the display's own parts in the strip under it.
+    "back": "U14 L4 D1 C28 C29 C30 R35 C52 C53 R12 R13 TP1 TP2 LS1 U20 C59 C76 R45 D3 R41 SW4 R44",
     "groups": {"charger": "U2 L1 C1 C2 C3 C4 C5 C6 C7 C8 R1 R2 R3", "buck": "U3 L2 C9 C10 C11 C55 R26 R27", "boost": "U4 L3 C12 C13 C14 R4 R5",
                "usbout": "U5 RS3 C15 C49 R6 R15", "canout": "U6 RS4 C16 C50 C51 R7 R30 R31", "can": "U7 C17 C18", "meter": "U8 C19 C20",
                "sw4g": "U15 RS2 C31 C54", "swrf": "U16 C32", "swth": "U17 C33", "flash": "U9 C21", "ram": "U10 C22", "amp": "U11 C23 C24",
-               "haptic": "U13 C26 C27", "light": "U14 L4 D1 C28 C29 C30 R35", "hse": "Y1 C34 C35", "lse": "Y2 C36 C37", "smps": "L5 C39 C40"},
+               "haptic": "U13 C26 C27", "light": "U14 L4 D1 C28 C29 C30 R35", "hse": "Y1 C34 C35", "lse": "Y2 C36 C37", "smps": "L5 C39 C40", "ear": "U19 C57 C58 R37 R38 R39 R40", "near": "U20 C59 C76 R45", "miclight": "D3 R41",
+               "mic": "U12 C25", "mic2": "U18 C56", "dispsup": "J6 C52 C53 R12 R13"},
     "fixed": {"J1": (17.0, 53.0, "F", 0), "J2": (20.0, 81.5, "F", 0), "J3": (13.0, 121.5, "F", 0), "J4": (35.0, 130.5, "F", 0),
               "U1": (12.5, 108.7, "F", 180),  # turned: the display's pairs and the memories' pins look right, where there is room
-              "J6": (44.0, 124.0, "B", 0),
+              "J6": (44.0, 131.6, "B", 0), "LS1": (35.0, 19.6, "B", 0), "U20": (50.0, 20.0, "B", 90), "D3": (56.8, 20.0, "B", 0), "SW4": (66.95, 19.4, "B", 90),
+              "TP1": (23.6, 127.4, "B", 0), "TP2": (26.0, 127.4, "B", 0),
               # A floor plan for the rest: one part of each block. Left alone, the placer put everything by the MCU and left the top half empty.
-              "U2": (46.5, 131.0, "F", 0), "J5": (57.0, 129.5, "F", 180), "U4": (23.0, 133.0, "F", 0), "U5": (15.5, 128.0, "F", 0), "U6": (10.5, 133.5, "F", 0),
+              # The charger by hand: coil at SW, PMID's and BTST's capacitors at their pins, VSYS and battery to the right.
+              "U2": (46.5, 133.0, "F", 0), "L1": (48.3, 127.0, "F", 0), "C2": (44.6, 127.5, "F", 90), "C6": (47.6, 129.85, "F", 0), "C3": (50.0, 131.0, "F", 90),
+              "C8": (50.0, 134.1, "F", -90), "C1": (42.7, 126.6, "F", 90), "C7": (40.3, 126.2, "F", 180), "C4": (53.5, 135.3, "F", 0), "C5": (57.0, 135.3, "F", 0),
+              # The MCU's own converter at its pins R11 to R13, and its capacitors along its left side, which no net needs as a way out.
+              "L5": (11.5, 100.1, "F", 180), "C40": (10.2, 98.4, "F", 0), "C39": (15.5, 100.1, "F", 180),
+              **{f"C{n}": (3.8, round(102.3 + 1.1 * i, 2), "F", 180) for i, n in enumerate((41, 42, *range(60, 71)))},
+              "C59": (53.4, 18.4, "B", 90), "C76": (53.4, 21.4, "B", 90),
+              "J5": (57.0, 129.5, "F", 180), "U4": (25.0, 90.0, "F", 0), "U5": (15.5, 128.0, "F", 0), "U6": (10.5, 133.5, "F", 0),
               "U9": (27.0, 104.5, "F", 0), "U10": (27.0, 111.5, "F", 0), "U3": (14.0, 92.0, "F", 0), "U15": (9.0, 59.5, "F", 0), "U16": (13.0, 74.5, "F", 0),
-              "U17": (25.0, 118.0, "F", 0), "J7": (17.0, 24.0, "F", 0), "SW1": (4.5, 38.0, "F", 90),
+              "U17": (25.0, 118.0, "F", 0), "J7": (17.0, 24.0, "F", 0), "SW1": (3.05, 46.0, "F", -90), "SW2": (3.05, 27.0, "F", -90), "SW3": (3.05, 35.0, "F", -90),
+              "U12": (24.5, 133.79, "F", 0), "U18": (24.0, 19.69, "F", 0), "U19": (25.0, 27.5, "F", 0), "U11": (13.0, 33.0, "F", 0), "U13": (13.0, 43.0, "F", 0),
+              "U8": (24.0, 68.5, "F", 0), "U7": (23.6, 38.5, "F", 0), "L3": (30.5, 90.9, "F", 180), "L2": (18.3, 91.7, "F", 0),
               "H1": (29.5, 62.0, "F", 0), "H2": (29.5, 96.0, "F", 0), "H3": (29.5, 122.5, "F", 0), "H4": (4.5, 129.5, "F", 0), "H5": (65.5, 129.5, "F", 0)},
     "classes": {"Supply 3A": (["VBUS_IN", "VSYS", "BAT", "BAT_CHG", "PMID", "BQ_SW"], 1.0),
                 "Supply 2A": (["VBAT_4G", "V4G_S", "+5V", "SW_5V", "SW_3V3"], 0.6),

@@ -35,6 +35,22 @@ Display 3.74, tape 0.3, main board 0.8, connector 3.0, small board 0.8, the ESP3
 - **Battery** 34 × 106 × 6 mm, about 2700 mAh, with 1.2 mm to swell. The capacity is an estimate from another cell's
   size, and a cell of just this shape has not been found for sale. A usual size will be smaller.
 
+## For the hand, the ear and the mouth
+
+The display stands 7 mm lower than in the first version. That gives a strip at the top for what faces the user.
+
+| What | Where | Part |
+|---|---|---|
+| Earpiece, 15 × 6 × 2.3 mm, 32 Ω | Top, in the middle; spring contacts press on the main board | [Same Sky CMR-15062S-67](https://www.sameskydevices.com/product/resource/cmr-15062s-67.pdf) |
+| Two microphones | One beside the earpiece, one under the display. They sit on the back of the main board and hear through a hole in it | [ICS-43434](https://invensense.tdk.com/products/ics-43434/) |
+| Microphone light | Top. **It hangs on the microphones' own supply: they cannot listen without it being lit** | Red LED, 0603 |
+| Nearness and light sensor | Top, behind its own opening | [VCNL4040](https://www.vishay.com/docs/84274/vcnl4040.pdf) |
+| Louder, quieter, power | Right edge in the user's hand, on the back of the main board under the modem board | [Panasonic EVQ-P7A01P](https://www.digikey.com/en/products/detail/panasonic-electronic-components/EVQ-P7A01P/4429447), 1.35 mm high |
+| Alarm | Left edge at the top, apart from the others so that it is not pressed by mistake | The same |
+| Vibration motor, 10 × 2.0 mm | Under the display | [Vybronics VC1020B111F](https://www.digikey.com/en/products/detail/vybronics-inc/VC1020B111F/6009910); its thickness is the seller's figure |
+
+A key beside the display does not fit: 1.5 mm is left between the display and the wall. At the back it does, and the case stays at 70 mm.
+
 ## What this does not say
 
 - **The radio antennas have less room than they want.** The board under them is cut away, but the display's edge is in front
@@ -42,7 +58,10 @@ Display 3.74, tape 0.3, main board 0.8, connector 3.0, small board 0.8, the ESP3
 - The 4G antenna has 15 mm of the top end, the full width, and no metal. Whether that is enough at 700 to 900 MHz is not known.
   There is no place yet for a second 4G antenna (reception) or one for positioning.
 - At the top the 4G antenna is beside the ear. The other end holds the ports. This has to be thought through before a radio test.
-- No place yet: earpiece, microphones, keys, vibration motor, camera. The room below the display, about 30 mm, is mostly free.
+- Whether the earpiece is loud and clear enough behind slots, and whether the microphones hear past the motor and the speaker: nothing has been heard yet.
+- The camera is left out. It would want the one place the earpiece has, and the processor's camera input would take many more contacts. A
+  theme board with a small SPI camera is the proposal for those who need one.
+- No headphone socket: USB-C or Bluetooth.
 - The SIM's lid opens only with the back cover off. A small board is held by its connector and one screw; the modem board needs a
   support at its other end.
 - Sizes marked `est` in stack.toml: battery, supplies, display connector, sensors, speaker, and the height of the STM32.

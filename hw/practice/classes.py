@@ -36,6 +36,11 @@ for name, (nets, width) in b["classes"].items():
         c |= {"z0": 50, "clearance": 0.2, "layers": ["F.Cu"]}
     elif width in ("90", "100"):
         c |= {"zdiff": int(width), "diff_pair_gap": 0.15}
+        # the two nets of a pair alike in length: 1.5 mm is about 10 ps, half a per cent of a high-speed USB bit
+        pairs = {}
+        for n in c["nets"]:
+            pairs.setdefault(n.rstrip("PNM").rstrip("_"), []).append(n)
+        c["match"] = [{"nets": v, "within": 1.5 if width == "90" else 0.5} for v in pairs.values() if len(v) == 2]
     else:
         c["track_width"] = width
     out.append(c)

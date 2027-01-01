@@ -121,7 +121,21 @@ def case(d, z):
     out.append(rect(ox, oy, W, H, "#efe5d0", f'rx="{r}"'))
     out.append(rect(ox + W - s["x"] - s["w"], oy + s["y"], s["w"], s["h"], "#fff", 'stroke-dasharray="1.5 1"'))
     out += [text(ox + W / 2, oy + 9, "CASE, front", 3.2), text(ox + W / 2, oy + 66, f"display module {s['w']} x {s['h']} mm", 3),
-            text(ox + W / 2, oy + 132, "free: keys, microphone", 2.6)]
+            text(ox + W / 2, oy + 146, "the keys are on the edges", 2.2)]
+    for p in d["part"]:  # what opens to the front, and the keys
+        cx, cy = ox + W - p["x"] - p["w"] / 2, oy + p["y"] + p["h"] / 2
+        if p["name"] in ("Earpiece", "Nearness and light sensor", "Microphone light"):
+            out.append(rect(cx - p["w"] / 2, cy - p["h"] / 2, p["w"], p["h"], "#fff"))
+        if p["name"] == "Earpiece":
+            out.append(text(cx, cy + .8, "earpiece", 2.2))
+        if "port" in p:
+            cx, cy = ox + W - p["port"][0], oy + p["port"][1]
+            out += [f'<circle cx="{cx}" cy="{cy}" r=".8" fill="none" stroke="#222" stroke-width=".25"/>',
+                    text(cx + (2 if cy < oy + 75 else 0), cy + (.8 if cy < oy + 75 else -1.6), "mic", 2, "start" if cy < oy + 75 else "middle")]
+        if "key" in p:
+            x = ox + W - p["key"][0]
+            out += [rect(x - .7, oy + p["key"][1] - 2.5, 1.4, 5, "#b5653a"),
+                    text(x + (1.3 if x < ox + 9 else -5.2), oy + p["key"][1] + .7, p["name"].split(", ")[1], 1.9, "start" if x < ox + 9 else "end")]
     # From the back.
     ox = 86
     out.append(rect(ox, oy, W, H, "#efe5d0", f'rx="{r}"'))

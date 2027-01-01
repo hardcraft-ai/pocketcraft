@@ -15,8 +15,9 @@ python hw/case/case.py --view
 
 | Part | PETG | Time |
 |---|---|---|
-| shell | 30 g | 42 min |
-| plate, the front round the display | 8 g | 14 min |
+| shell | 30 g | 43 min |
+| plate, the front round the display | 8 g | 16 min |
+| keys, four caps | 0.1 g | 2 min |
 | display, battery: blocks | 17 g, 12 g | 26, 19 min |
 | main, modem, radio, theme, ports: boards with their large parts | 10, 3, 2, 1, 3 g | 19, 7, 5, 4, 9 min |
 | spacers, two | 0.1 g | 1 min |
@@ -26,16 +27,19 @@ its back, the plate on its front.
 
 ## Putting it together
 
-1. The display into the plate, from behind. Tape holds it.
-2. The main board on it, the four small boards on the main board (three M2 × 4 screws), the two spacers at the lower corners under the port board, the
+1. The four keys into the walls of the shell, from inside. Their ears keep them in; a piece of tape holds them until the boards are there.
+2. The display into the plate, from behind. Tape holds it.
+3. The main board on it, the four small boards on the main board (three M2 × 4 screws), the two spacers at the lower corners under the port board, the
    battery beside.
-3. The plate's two tongues into the slots at the top of the shell, then the lower end down.
-4. Two M2 × 10 screws from the back, at the lower corners. There is no metal at the top: the 4G antenna is there.
+4. The plate's two tongues into the slots at the top of the shell, then the lower end down.
+5. Two M2 × 10 screws from the back, at the lower corners. There is no metal at the top: the 4G antenna is there.
 
 ## What to look at
 
 - The thickness, and whether the thumb reaches the display's far corner.
 - A real USB-C cable and the CAN cable in their openings. The CAN connector's latch must be reached.
 - The joint between plate and shell: 0.15 mm on each side is a first guess (`PLAY`).
+- The keys: 0.15 mm of play round each and 0.25 mm of travel are first guesses. The mock-up's boards are blocks, so nothing clicks yet.
+- The tubes from the front to the microphones end 0.3 mm from the board; a soft ring goes there. At the earpiece the edge round the display is only 0.6 mm.
 - The walls are 1.5 mm. That is enough for one's own printer, but printing services ask for 2 mm or more on a part this long: for them the case would
   have to grow by about a millimetre.

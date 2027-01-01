@@ -18,7 +18,10 @@ from circuits import BOARDS  # noqa: E402
 # Areas where no part of ours may stand: (side, corners, why).
 CLOSED = {
     "main": [("F", [(33.2, 17), (68.5, 17), (68.5, 124.6), (33.2, 124.6)], "battery"),
-             ("B", [(1.5, 16.5), (68.5, 16.5), (68.5, 119), (1.5, 119)], "display")],
+             ("B", [(1.5, 23.2), (68.5, 23.2), (68.5, 125.8), (1.5, 125.8)], "display"),
+             ("B", [(11.5, 126.8), (21.5, 126.8), (21.5, 136.8), (11.5, 136.8)], "vibration motor"),
+             ("B", [(21.5, 18), (26.5, 18), (26.5, 23), (21.5, 23)], "seal of the upper microphone"),
+             ("B", [(22, 132), (27, 132), (27, 137), (22, 137)], "seal of the lower microphone")],
     "ports": [("F", [(48, 134.5), (63, 134.5), (63, 145.5), (48, 145.5)], "speaker")],
 }
 

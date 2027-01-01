@@ -6,7 +6,7 @@
 
 Needs build123d (and matplotlib for the picture). All places come from ../stack/stack.toml.
 Coordinates: x as in stack.toml, y = 150 - y of stack.toml, z the depth from the front. Each part is written where it stands in
-the closed case.
+the closed case, the keys side by side.
 """
 import sys
 from itertools import combinations
@@ -33,6 +33,13 @@ TAB_X = (18.0, 52.0)
 TAB_Z = 2.2
 USB_OPEN = (12.8, 7.0)   # the largest grip of a USB-C plug is 12.35 x 6.5
 CAN_PLAY = 0.4
+STEM = (5.0, 2.2)    # a key's cap where it goes through the wall: along the side, across it
+LIP = 0.8            # the cap's ears at each end, behind the wall: they keep it in
+SKIN = 0.8           # what is left of the wall before the ears
+OUT = 0.5            # the cap stands out this much
+TRAVEL = 0.25        # between the ears and the switch's body
+TUBE = (4.0, 1.5)    # from a hole in the front to a microphone: outside and inside
+SEAL = 0.3           # soft ring between that tube and the board
 SLIM = 0.1           # mock parts are this much smaller where they would touch
 # --------------------------------------------------------------------------------------------------------------------
 
@@ -71,6 +78,25 @@ def slab(w, h, r, z0, z1):
 CASE_SCREWS = D["boards"]["ports"]["screws"]
 
 
+KEYS = [b for b in BOXES if b.get("key")]
+
+
+def key(b, play=0.0):
+    """A key's cap, or with play the hole for it. Drawn for the left side and turned over for the right."""
+    (x, y), zc = b["key"], (b["z0"] + b["z1"]) / 2
+    face = b["x"] if x == 0 else W - b["x"] - b["w"]  # the switch's body; its plunger reaches 0.65 mm towards the wall
+    half, high, tip = STEM[0] / 2 + play, STEM[1] + 2 * play, face - 0.65
+
+    def bar(x0, x1, h):
+        left = x0 if x == 0 else W - x1
+        return Pos(left, L - y - h, zc - high / 2) * Box(x1 - x0, 2 * h, high, align=MIN)
+
+    if play:
+        return bar(-1, WALL + 0.01, half) + bar(SKIN, WALL + 0.01, half + LIP)
+    cap = bar(-OUT, tip, half) + bar(SKIN + 0.05, face - TRAVEL, half + LIP)
+    return cap - bar(tip, WALL + 1, 1.2)
+
+
 def shell():
     outer = slab(W, L, DEV["corner"], 0, BACK)
     outer = chamfer(outer.faces().sort_by(Axis.Z)[-1].edges(), BACK_CHAMFER)
@@ -89,6 +115,8 @@ def shell():
         body + 2 * CAN_PLAY, WALL + 1.01, c["z1"] - c["z0"] + 0.6, align=MIN)
     for x in TAB_X:
         s -= Pos(x - TAB[0] / 2 - 0.3, L - WALL - 0.01, TAB_Z - 0.2) * Box(TAB[0] + 0.6, WALL + 1, TAB[1] + 0.4, align=MIN)
+    for b in KEYS:
+        s -= key(b, 0.15)
     return s
 
 
@@ -102,12 +130,25 @@ def plate():
     rim = slab(W - 2 * g, L - 2 * g, DEV["corner"] - g, 0, deep) & block(0, s["y"] - 2.0, W, s["h"] + 4.0, 0, deep)
     p += rim
     p -= block(s["x"] - WINDOW, s["y"] - WINDOW, s["w"] + 2 * WINDOW, s["h"] + 2 * WINDOW, -1, 5)
+    for b in (find("Earpiece"), find("Vibration motor")):  # both stand in the edge round the display
+        p -= block(b["x"] - 0.3, b["y"] - 0.1, b["w"] + 0.6, b["h"] + 0.2, b["z0"] - 0.1, 9)
     for at in CASE_SCREWS:
         p += rod(at, BOSS, 0, Z["main0"] - 0.05) & slab(W - 2 * g, L - 2 * g, DEV["corner"] - g, 0, 9)
         p -= rod(at, PILOT, 0.8, 9)
     for x in TAB_X:
         p += Pos(x - TAB[0] / 2, L - g - 2.0, 0) * Box(TAB[0], 2.0, TAB_Z + TAB[1], align=MIN)
         p += Pos(x - TAB[0] / 2, L - g - 0.01, TAB_Z) * Box(TAB[0], WALL + PLAY - 0.3, TAB[1], align=MIN)
+    for b in BOXES:
+        if b.get("port"):  # a microphone hears through a tube of its own, not the inside of the case
+            p += rod(b["port"], TUBE[0], 0, Z["main0"] - SEAL)
+            p -= rod(b["port"], TUBE[1], -1, 9)
+    mid = lambda b: (b["x"] + b["w"] / 2, b["y"] + b["h"] / 2)
+    light, near, ear = mid(find("Microphone light")), mid(find("Nearness")), mid(find("Earpiece"))
+    p += rod(light, 4.0, 0, Z["main0"] - 0.1)  # a wall round the light: the sensor beside it must not see it
+    p -= rod(light, 2.4, 0.4, 9)               # and a skin it shines through
+    p -= block(near[0] - 2.4, near[1] - 1, 4.8, 2, -1, 5)
+    for i in range(-3, 4):
+        p -= block(ear[0] + 1.6 * i - 0.4, ear[1] - 1.25, 0.8, 2.5, -1, 5)
     return p
 
 
@@ -148,13 +189,14 @@ def parts():
     out = {"shell": shell(), "plate": plate(), "display": of(find("Display 4")), "battery": of(find("Battery"))}
     out |= {n: board(n) for n in D["boards"]}
     out["spacers"] = Compound(children=[rod(at, 4.4, Z["main1"], Z["small0"]) - rod(at, FREE, 0, BACK) for at in CASE_SCREWS])
+    out["keys"] = Compound(children=[key(b) for b in KEYS])
     return out
 
 
 def check(made):
     bad = []
     for n, p in made.items():
-        want = 2 if n == "spacers" else 1
+        want = {"spacers": 2, "keys": len(KEYS)}.get(n, 1)
         if len(p.solids()) != want or not p.is_valid:
             bad.append(f"{n}: {len(p.solids())} solids, {want} wanted, valid {p.is_valid}")
     whole = {n: p for n, p in made.items()}
@@ -184,7 +226,7 @@ def view(made):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from build123d import GeomType
-    lift = {"plate": -40, "display": -75, "main": 0, "spacers": 0, "battery": 28, "modem": 52, "radio": 52, "theme": 52, "ports": 52,
+    lift = {"plate": -40, "display": -75, "main": 0, "spacers": 0, "keys": 0, "battery": 28, "modem": 52, "radio": 52, "theme": 52, "ports": 52,
             "shell": 100}
     scene = Compound(children=[Pos(0, 0, lift[n]) * p for n, p in made.items()])
     seen, _ = scene.project_to_viewport((W / 2 + 420, L / 2 - 520, 430), look_at=(W / 2, L / 2, 15))
@@ -211,6 +253,8 @@ def main():
     for n, p in made.items():
         if n in ("shell", "plate"):
             export_step(p, str(HERE / "parts" / f"{n}.step"), timestamp="2026-12-31T00:00:00")
+        if n == "keys":  # side by side on the bed, not at their places: those are at two heights
+            p = Compound([Pos(8 * i - k.bounding_box().min.X, -k.bounding_box().min.Y, -k.bounding_box().min.Z) * k for i, k in enumerate(p.solids())])
         export_stl(p, str(HERE / "parts" / f"{n}.stl"), tolerance=0.02)
     if "--view" in sys.argv:
         view(made)

@@ -22,7 +22,7 @@ under_small = 0.3     # tallest part on the main board to the small board above 
 
 [display]
 x = 4.5
-y = 16.5
+y = 23.5              # 7 mm free above it for the earpiece, under the 4G antenna
 w = 61
 h = 102
 t = 3.74
@@ -88,10 +88,10 @@ kind = "est"          # 13 x 13 is the maker's, the height an estimate
 name = "Charging and supplies"
 board = "main"
 side = "back"
-x = 3.0
-y = 19.0
-w = 28
-h = 24
+x = 6.0
+y = 23.0
+w = 25
+h = 26
 t = 2.5
 kind = "est"
 
@@ -100,10 +100,10 @@ name = "Display connector"
 board = "main"
 side = "front"
 x = 34.0
-y = 121.0
+y = 127.8
 w = 20
-h = 6
-t = 1.5
+h = 8
+t = 2.0
 kind = "est"
 
 [[part]]
@@ -206,3 +206,122 @@ w = 15
 h = 11
 t = 3.0
 kind = "est"
+
+# What a hand, an ear and a mouth need. Keys: the body of the switch; its plunger reaches 0.65 mm further, into the wall.
+[[part]]
+name = "Earpiece"
+board = "main"
+side = "front"
+x = 27.5
+y = 16.6
+w = 15
+h = 6
+t = 2.3
+kind = "maker"
+# 15 x 6 x 2.3 with its springs pressed (CMR-15062S-67)
+
+[[part]]
+name = "Nearness and light sensor"
+board = "main"
+side = "front"
+x = 48.0
+y = 19.0
+w = 4
+h = 2
+t = 1.1
+kind = "maker"
+
+[[part]]
+name = "Microphone light"
+board = "main"
+side = "front"
+x = 56.0
+y = 19.6
+w = 1.6
+h = 0.8
+t = 0.6
+kind = "maker"
+
+[[part]]
+name = "Vibration motor"
+board = "main"
+side = "front"
+x = 11.5
+y = 126.8
+w = 10
+h = 10
+t = 2.0
+kind = "maker"
+
+[[part]]
+name = "Microphone, upper"
+board = "main"
+side = "back"
+x = 22.67
+y = 17.95
+w = 2.65
+h = 3.5
+t = 1.0
+kind = "maker"
+port = [24.0, 20.4]   # the sound comes through the board from the front
+
+[[part]]
+name = "Microphone, lower"
+board = "main"
+side = "back"
+x = 23.17
+y = 132.05
+w = 2.65
+h = 3.5
+t = 1.0
+kind = "maker"
+port = [24.5, 134.5]
+
+[[part]]
+name = "Key, louder"
+board = "main"
+side = "back"
+x = 1.6
+y = 25.25
+w = 2.9
+h = 3.5
+t = 1.35
+kind = "maker"
+key = [0, 27.0]
+
+[[part]]
+name = "Key, quieter"
+board = "main"
+side = "back"
+x = 1.6
+y = 33.25
+w = 2.9
+h = 3.5
+t = 1.35
+kind = "maker"
+key = [0, 35.0]
+
+[[part]]
+name = "Key, power"
+board = "main"
+side = "back"
+x = 1.6
+y = 44.25
+w = 2.9
+h = 3.5
+t = 1.35
+kind = "maker"
+key = [0, 46.0]
+
+[[part]]
+name = "Key, alarm"
+board = "main"
+side = "front"
+x = 65.5
+y = 17.65
+w = 2.9
+h = 3.5
+t = 1.35
+kind = "maker"
+key = [70, 19.4]
+
