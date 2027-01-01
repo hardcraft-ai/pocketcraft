@@ -673,7 +673,7 @@ BOARDS["main"] = {
               "TP1": (23.6, 127.4, "B", 0), "TP2": (26.0, 127.4, "B", 0),
               # A floor plan for the rest: one part of each block. Left alone, the placer put everything by the MCU and left the top half empty.
               # The charger by hand: coil at SW, PMID's and BTST's capacitors at their pins, VSYS and battery to the right.
-              "U2": (46.5, 133.0, "F", 0), "L1": (48.3, 127.0, "F", 0), "C2": (44.6, 127.5, "F", 90), "C6": (47.6, 129.85, "F", 0), "C3": (50.0, 131.0, "F", 90),
+              "U2": (46.5, 133.45, "F", 0), "L1": (48.3, 127.0, "F", 0), "C2": (44.6, 127.5, "F", 90), "C6": (46.2, 129.85, "F", 180), "C3": (50.0, 131.0, "F", 90),
               "C8": (50.0, 134.1, "F", -90), "C1": (42.7, 126.6, "F", 90), "C7": (40.3, 126.2, "F", 180), "C4": (53.5, 135.3, "F", 0), "C5": (57.0, 135.3, "F", 0),
               # The MCU's own converter at its pins R11 to R13, and its capacitors along its left side, which no net needs as a way out.
               "L5": (11.5, 100.1, "F", 180), "C40": (10.2, 98.4, "F", 0), "C39": (15.5, 100.1, "F", 180),

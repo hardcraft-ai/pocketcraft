@@ -1,6 +1,6 @@
-# Hardware notes: processor, CAN, boards, power metering, light, UV, USB-C, radio
+# Hardware notes: processor, CAN, boards, power metering, light, UV, USB-C, radio, sound and keys
 
-Read from sellers' and makers' pages on 30 and 31 December 2026. Nothing here has been built or measured for
+Read from sellers' and makers' pages from 30 December 2026 to 1 January 2027. Nothing here has been built or measured for
 PocketCraft. The EFR32MG24, the ESP32-C5 and the division into boards are decided; the rest are proposals.
 
 ## Processor and CAN FD
@@ -182,3 +182,23 @@ Chosen: ESP32-C5-WROOM-1. On 5 GHz it also keeps out of the way of the MG24, whi
 - Its datasheet gives 0.25 mA in light sleep with the radio off. The current while connected and waiting is not given, and is the first thing to
   measure. If it is too high, the radio is off while 4G carries the messages.
 - The Wi-Fi processor runs firmware of its own and is not trusted: encryption ends in the STM32.
+
+## Sound, keys and the microphone light
+
+Where they stand: [hw/stack](../hw/stack/README.md). Stock is DigiKey's on 1 January 2027.
+
+| Part | Stock | Chosen for |
+|---|---|---|
+| Earpiece [CMR-15062S-67](https://www.sameskydevices.com/product/resource/cmr-15062s-67.pdf) | 632 | 32 Ω, 20 mW, at most 30 mW. Spring contacts: nothing to solder, and the board can be lifted off |
+| Amplifier [MAX98357A](https://www.analog.com/media/en/technical-documentation/data-sheets/max98357a-max98357b.pdf), one for the earpiece and one for the speaker | 45 890 | Takes the sound in digital form. Two on one line: one plays the left channel, the other the right |
+| Microphone [ICS-43434](https://invensense.tdk.com/products/ics-43434/), two | 49 935 | Two on one line in the same way |
+| Nearness and light sensor [VCNL4040](https://www.vishay.com/docs/84274/vcnl4040.pdf) | 69 627 | Turns the display off at the ear |
+| Side key [EVQ-P7A01P](https://www.digikey.com/en/products/detail/panasonic-electronic-components/EVQ-P7A01P/4429447) | 209 575 | 1.35 mm high |
+| Vibration motor [VC1020B111F](https://www.digikey.com/en/products/detail/vybronics-inc/VC1020B111F/6009910) | 1513 | 10 mm across, 2.0 mm thick |
+
+- **The earpiece must not hurt.** The amplifier can give about 1.8 V, far more than an ear needs. At its lowest gain and with 18 Ω in each lead the
+  earpiece gets about 22 mW at full signal (reckoned). That protects the earpiece, not the ear: the firmware has to limit the level.
+- **The microphone light cannot be fooled by software.** One pin feeds both the microphones and the light. The light could still fail; a
+  device that checks the light's current would notice.
+- **Open: the alarm key with the main system down.** It wakes the processor, and the processor makes the call. A device whose processor hangs does not
+  raise an alarm. A small controller of its own for the key and the modem would.
