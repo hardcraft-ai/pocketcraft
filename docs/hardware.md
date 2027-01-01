@@ -89,7 +89,7 @@ The connector, the thickness and the way a board is recognised are proposals.
   and gives the rest of the power when the board is one it knows and in its right place. So the device can tell an AI
   what it is made of, and a board in the wrong place harms nothing.
 - **Antenna signals do not go through it**: they have thin coaxial cables of their own.
-- **It fits on paper**: 70 × 150 × 13.7 mm with a 4.0 inch display and a battery of about 2400 mAh (estimate) beside the small boards. The model, the
+- **It fits on paper**: 70 × 150 × 13.7 mm with a 4.0 inch display and a battery of about 2200 mAh (estimate) beside the small boards. The model, the
   drawings and the open questions: [hw/stack](../hw/stack/README.md).
 - **The desk model comes first on the same connectors**: an adapter board carries them on the discovery kit, and the modem, radio and theme boards made for the desk
   go on into the pocket device.
@@ -207,7 +207,11 @@ Where they stand: [hw/stack](../hw/stack/README.md). Stock is DigiKey's on 1 Jan
 
 - **One, to the back, for documenting work.** No front camera.
 - The proposal is a 5 megapixel module of the OV5640 kind on the processor's own parallel camera input (DCMI). No module is chosen yet.
-- On the practice board's pin table the input nearly fits: eight data lines, two syncs and the pixel clock are wanted, and three of them (D0, D5
-  and the vertical sync) have only pins that something else uses now. Those three uses have to move to free pins. **That is not done: the practice
-  main board has no camera yet.**
-- The processor should switch the camera's supply, so that it has no power when no picture is taken.
+- **On the practice main board** it has a 24-contact connector in the contact order that [Adafruit's open breakout](https://github.com/adafruit/Adafruit-OV5640-Camera-Breakout-PCB)
+  uses. Modules differ: compare before buying one.
+- Eight data lines, two syncs and a pixel clock. Seven pins had to be freed for them; they carried enables, interrupts and one analog input, which moved to other pins.
+  The main board grew from six layers to eight for it, at the same thickness.
+- Signals at 2.8 V. The sensor's maker asks for 1.5 V from outside in that case, and for all supplies to be cut when no picture is taken
+  ([datasheet](https://cdn.sparkfun.com/datasheets/Sensors/LightImaging/OV5640_datasheet.pdf), 2.7). So there are two small regulators, 2.8 V and after it 1.5 V, and the
+  processor switches both with one line. The 2.8 V reaches the processor's 3.3 V inputs, which want 2.31 V.
+- The sensor's clock is 20 MHz from a timer, brought down to 2.8 V by two resistors. Reset and power-down are open drain with a pull-up to 2.8 V.

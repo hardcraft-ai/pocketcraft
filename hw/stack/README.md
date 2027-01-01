@@ -32,7 +32,7 @@ Display 3.74, tape 0.3, main board 0.8, connector 3.0, small board 0.8, the ESP3
   the front. 0.74 mm is left to the cover. A thinner display or a lower board connector does not make the device thinner as long as
   the CAN connector is there: with a 2.5 mm connector it is 0.24 mm from the cover, with a 2.05 mm display it is through it.
 - Parts on the main board under the small boards may be 2.7 mm high.
-- **Battery** 34 × 95 × 6 mm, about 2400 mAh, with 1.2 mm to swell. The capacity is an estimate from another cell's
+- **Battery** 34 × 88 × 6 mm, about 2200 mAh, with 1.2 mm to swell. The capacity is an estimate from another cell's
   size, and a cell of just this shape has not been found for sale. A usual size will be smaller.
 
 ## For the hand, the ear and the mouth
@@ -54,10 +54,11 @@ A key beside the display does not fit: 1.5 mm is left between the display and th
 ## The camera
 
 One camera, to the back, for documenting work: a picture of the meter, the label, the finished job. There is none to the front.
-It stands on the back of the main board in the corner above the battery, with its connector beside it, so the battery is 11 mm shorter than
-without it (about 300 mAh). Room is kept for a module of 8.5 × 8.5 mm and less than 6 mm high, which is what
+It stands on the back of the main board in the corner above the battery, with its connector beside it, turned towards it: the cable of
+such a module is 12 mm wide, goes straight across and has no room to fold. The battery is 18 mm shorter than without a camera (about 450 mAh). Room is kept for a module of 8.5 × 8.5 mm and less than 6 mm high, which is what
 [OmniVision's datasheet of the OV5640](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2310251604_OmniVision-Technologies-OV05640-A71A-1B_C5182161.pdf)
-says fits that sensor. The connector's size is our estimate.
+says fits that sensor. The connector is a 24-contact one of 0.5 mm pitch; how long the cable
+must be follows from the module that is chosen.
 
 ## What this does not say
 
@@ -67,7 +68,7 @@ says fits that sensor. The connector's size is our estimate.
   There is no place yet for a second 4G antenna (reception) or one for positioning.
 - At the top the 4G antenna is beside the ear. The other end holds the ports. This has to be thought through before a radio test.
 - Whether the earpiece is loud and clear enough behind slots, and whether the microphones hear past the motor and the speaker: nothing has been heard yet.
-- The camera has its place, and no more: no module is chosen, and the [practice boards](../practice/README.md) do not have it yet.
+- No camera module is chosen. Its cable has to be about 20 mm long, and which face of it carries the contacts decides the connector.
 - No headphone socket: USB-C or Bluetooth.
 - The SIM's lid opens only with the back cover off. A small board is held by its connector and one screw; the modem board needs a
   support at its other end.

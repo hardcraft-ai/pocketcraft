@@ -31,9 +31,9 @@ kind = "maker"
 
 [battery]
 x = 34.0
-y = 29.0            # above it the camera
+y = 36.0            # above it the camera and its connector, in line with each other
 w = 34
-h = 95
+h = 88
 t = 6.0
 tape = 0.2
 kind = "est"
@@ -213,21 +213,22 @@ name = "Camera"
 board = "main"
 side = "back"
 x = 58.0
-y = 18.5
+y = 22.0
 w = 8.5
 h = 8.5
 t = 6.0
 kind = "maker"
-lens = [62.25, 22.75]
+lens = [62.25, 26.25]
 
 [[part]]
 name = "Camera connector"
 board = "main"
 side = "back"
-x = 37.0
-y = 20.0
-w = 16
-h = 5.5
+# turned towards the camera: the module's cable is 12 mm wide and goes straight across, there is no room to fold it
+x = 34.5
+y = 17.9
+w = 7.0
+h = 16.7
 t = 2.0
 kind = "est"
 
