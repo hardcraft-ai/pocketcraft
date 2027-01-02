@@ -5,6 +5,8 @@ from three electrodes. What is made of them is up to whoever builds it: there is
 
 > **Status, 2 January 2027:** builds for a Raspberry Pi Pico 2. **It has never run on a board or with a real chip.** It has run on a computer against simulated chips
 > that hold it to the timing rules of their datasheets. It is not a medical device.
+>
+> A spike: it waits here until the boards are made, and is then tried with everything else.
 
 It is written on [craftcore](https://github.com/hardcraft-ai/craftcore), so the same source is meant for the STM32U5 of the main board; craftcore does not run on that chip yet.
 
