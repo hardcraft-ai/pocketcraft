@@ -60,8 +60,10 @@ async function board(n){const g=(await glb.loadAsync('/glb/'+n+'.glb')).scene;g.
 async function part(n,m,cr=.6){let g=await stl.loadAsync('/parts/'+n+'.stl');g=toCreasedNormals(g,cr);const o=new T.Group(),b=new T.Mesh(g,m);b.position.set(-35,-75,0);o.add(b);return sh(o)}
 function keys(out=.5){const o=new T.Group();for(const[x,y,a]of[[0,27],[0,35],[0,46],[70,19.4,1]]){const z=a?3.36:5.5;const b=box(x?69.2:-out,y-2.5,1.3,5,z-1.1,z+1.1,a?mat.key:mat.keyd,.35);o.add(b)}return sh(o)}
 function battery(){const o=new T.Group(),z=top.main+.2;o.add(box(34,36,34,88,z,z+6,mat.cell,1.6));o.add(box(34.3,36.2,33.4,3.6,z+.5,z+5.6,mat.tape,.5));
-  o.add(face(35,65,32,58,z+6.06,lbl(32,58,g=>{g.fillStyle='#3b3e42';g.fillRect(0,0,32,58);g.strokeStyle='#c8823c';g.lineWidth=.8;for(let i=0;i<3;i++){const d=1+i*1.3;g.strokeRect(d,d,32-2*d,58-2*d)}g.fillStyle='#d8d2c4';g.textAlign='center';g.font='600 3.6px Helvetica';g.fillText('NFC coil',16,30)})));
-  o.add(face(34,36,34,88,z+6.02,lbl(34,88,g=>{g.fillStyle='#3a3d40';g.textAlign='center';g.font='600 3.6px Helvetica';g.fillText('Li-ion cell',17,13);g.font='2.9px Helvetica';g.fillText('34 × 88 × 6 mm',17,18.5);g.fillText('about 2200 mAh',17,23)})));return sh(o)}
+  o.add(face(34,36,34,88,z+6.02,lbl(34,88,g=>{g.fillStyle='#3a3d40';g.textAlign='center';g.font='600 3.6px Helvetica';g.fillText('Li-ion cell',17,44);g.font='2.9px Helvetica';g.fillText('34 × 88 × 6 mm',17,49.5);g.fillText('about 2200 mAh',17,54)})));return sh(o)}
+// the NFC coil, taped to the inside of the back: seen here through its carrier
+function coil(){const o=new T.Group(),z=11.9;o.add(box(34,60,34,60,z,z+.15,mat.dark,.05),box(32.1,120,4.1,15.5,z+.1,z+.2,mat.flex,.04));
+  o.add(face(35,61,32,58,z+.32,lbl(32,58,g=>{g.fillStyle='#3b3e42';g.fillRect(0,0,32,58);g.strokeStyle='#c8823c';g.lineWidth=.8;for(let i=0;i<3;i++){const d=1+i*1.3;g.strokeRect(d,d,32-2*d,58-2*d)}g.fillStyle='#d8d2c4';g.textAlign='center';g.font='600 3.6px Helvetica';g.fillText('NFC coil',16,30)})));return sh(o)}
 function ui(g,w,h){g.fillStyle='#f4eddc';g.fillRect(0,0,w,h);const tx=(s,x,y,f,c='#2a241b',a='left')=>{g.font=f+' Helvetica';g.fillStyle=c;g.textAlign=a;g.fillText(s,x,y)};
   const rr=(x,y,a,b,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,a,b,r);g.fill()};
   tx('14:07',3,5.6,'600 3.4px');tx('4G',w-10,5.5,'600 2.8px','#2a241b','right');g.strokeStyle='#2a241b';g.lineWidth=.35;g.strokeRect(w-8.4,3.1,4.8,2.5);g.fillStyle='#2a241b';g.fillRect(w-7.9,3.6,3,1.5);
@@ -105,11 +107,11 @@ if(what.includes('backs')){const s=scene();
     const e=await board(n),q=P(17,113.4,0);e.position.set(-q.x,-q.y,-Z.small+1.2);const l=new T.Group();l.add(lie(e));l.rotation.y=.5;l.position.set(x+66,0,70);s.add(l)}
   sun(s,[-170,420,120],[0,0,0],210);floor(s,0);await shot(s,persp(16.5,[0,400,500],[14,0,10]),1600,900,'backs.png')}
 if(what.includes('stack')){const s=scene();const up=+Q.get('g')||36;const L={};const add=(o,k)=>{const g=new T.Group();g.add(o);g.position.z=k*up;s0.add(g);return g};const s0=new T.Group();
-  add(display(),-.35);add(await part('plate',mat.plate),.65);add(await board('main'),1.6);add(battery(),3.55);for(const n of['modem','radio','theme','ports'])add(await board(n),2.75);add(await part('shell',mat.case),4.9);add(keys(7),1.6);
+  add(display(),-.35);add(await part('plate',mat.plate),.65);add(await board('main'),1.6);add(battery(),3.05);add(coil(),3.85);for(const n of['modem','radio','theme','ports'])add(await board(n),2.75);add(await part('shell',mat.case),5.3);add(keys(7),1.6);
   s0.rotation.x=-Math.PI/2;const w=new T.Group();w.add(s0);w.rotation.y=+(Q.get('yaw')||1.05);s.add(w);s.updateMatrixWorld(true);
   const at=(x,y,z,k)=>s0.localToWorld(P(x,y,z+k*up));
   sun(s,[-120,520,120],[0,70,0],210);floor(s,-.5*up);
-  const n=[{t:'Back of the case',u:'hole for the camera',p:at(69,100,10,4.9),x:.815},{t:'Battery',u:'NFC coil on its back',p:at(67.5,112,9,3.55),x:.815},{t:'Ports board',u:'two USB-C, CAN, NFC',p:at(68,128,8.3,2.75),x:.815},{t:'Main board',u:'processor, charging',p:at(68,134,4.5,1.6),x:.815},{t:'Front plate',p:at(68,138,1,.65),x:.815},{t:'Display',u:'4.0 inches, touch',p:at(5,125,2,-.35),x:.815},
+  const n=[{t:'Back of the case',u:'hole for the camera',p:at(69,100,10,5.3),x:.815},{t:'NFC coil',u:'taped inside the back',p:at(67,118.5,12,3.85),x:.815},{t:'Battery',u:'34 × 88 × 6 mm',p:at(67.5,118,9,3.05),x:.815},{t:'Ports board',u:'two USB-C, CAN, NFC',p:at(68,128,8.3,2.75),x:.815},{t:'Main board',u:'processor, charging',p:at(68,134,4.5,1.6),x:.815},{t:'Front plate',p:at(68,138,1,.65),x:.815},{t:'Display',u:'4.0 inches, touch',p:at(5,125,2,-.35),x:.815},
    {t:'Three small boards',u:'4G, radio, sensors',p:at(2,18,8.3,2.75),x:.2},{t:'Camera',p:at(35,24,6,1.6),x:.2}];
   const e=(+Q.get('el')||.5),d=900,cam=persp(18.5,[0,84+d*Math.sin(e),d*Math.cos(e)],[0,84,0]);await shot(s,cam,1600,1500,'stack.png',Q.get('raw')?[]:n)}
 post('done','');

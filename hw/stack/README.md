@@ -32,7 +32,7 @@ Display 3.74, tape 0.3, main board 0.8, connector 3.0, small board 0.8, the ESP3
   the front. 0.74 mm is left to the cover. A thinner display or a lower board connector does not make the device thinner as long as
   the CAN connector is there: with a 2.5 mm connector it is 0.24 mm from the cover, with a 2.05 mm display it is through it.
 - Parts on the main board under the small boards may be 2.7 mm high.
-- **Battery** 34 × 88 × 6 mm, about 2200 mAh, with the NFC coil on it and 0.9 mm left to swell. The capacity is an estimate from another cell's
+- **Battery** 34 × 88 × 6 mm, about 2200 mAh, with 0.9 mm left to swell under the NFC coil on the cover. The capacity is an estimate from another cell's
   size, and a cell of just this shape has not been found for sale. A usual size will be smaller.
 
 ## For the hand, the ear and the mouth
@@ -46,7 +46,7 @@ The display stands 7 mm lower than in the first version. That gives a strip at t
 | Microphone light | Top. **It hangs on the microphones' own supply: they cannot listen without it being lit** | Red LED, 0603 |
 | Nearness and light sensor | Top, behind its own opening | [VCNL4040](https://www.vishay.com/docs/84274/vcnl4040.pdf) |
 | Light colour and UV sensors | Top, left of the earpiece, each behind a window of its own; the UV one of PTFE or open | AS7341, GUVB-S11SD: [notes](../../docs/hardware.md#light-and-its-spectrum) |
-| NFC | Chip and matching on the back of the port board, the coil on the battery | ST25R3916B: [notes](../../docs/hardware.md#nfc-and-rfid) |
+| NFC | Chip and matching on the back of the port board, the coil taped to the inside of the back, over the battery ([template](../nfc/coil.svg)) | ST25R3916B: [notes](../../docs/hardware.md#nfc-and-rfid) |
 | Louder, quieter, power | Right edge in the user's hand, on the back of the main board under the modem board | [Panasonic EVQ-P7A01P](https://www.digikey.com/en/products/detail/panasonic-electronic-components/EVQ-P7A01P/4429447), 1.35 mm high |
 | Alarm | Left edge at the top, apart from the others so that it is not pressed by mistake | The same |
 | Vibration motor, 10 × 2.0 mm | Under the display | [Vybronics VC1020B111F](https://www.digikey.com/en/products/detail/vybronics-inc/VC1020B111F/6009910); its thickness is the seller's figure |

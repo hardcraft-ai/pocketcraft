@@ -37,6 +37,14 @@ class Stack(unittest.TestCase):
         part["x"], part["y"] = x - part["w"] / 2, y - part["h"] / 2
         self.assertTrue(any("over the screw" in f for f in stack.check(d)[0]))
 
+    def test_nfc_coil(self):
+        self.assertTrue(any("NFC coil and ports board" in f for f in faults("coil.y=64")))
+        self.assertTrue(any("past the battery" in f for f in faults("coil.w=34")))
+        self.assertTrue(any("NFC coil and Battery" in f for f in faults("coil.t=1.0")))
+        d = stack.load()
+        d["coil"]["ends"][0][1] = 140
+        self.assertTrue(any("outside its tail" in f for f in stack.check(d)[0]))
+
     def test_unknown_figure(self):
         with self.assertRaises(SystemExit):
             stack.load(["heights.nothing=1"])

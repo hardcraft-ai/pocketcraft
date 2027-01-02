@@ -15,7 +15,7 @@ use the device with the rights its owner has granted.
 
 *A sketch: the case is the one drawn for the mock-up, what the display shows is made up.*
 
-![The parts pulled apart: display, front plate, main board, four small boards, battery, back of the case](docs/images/stack.jpg)
+![The parts pulled apart: display, front plate, main board, four small boards, battery, NFC coil, back of the case](docs/images/stack.jpg)
 
 *The stack. The boards are the practice boards; modules, sockets, camera and battery are plain blocks of the right size.
 [render.py](hw/render/render.py) makes the pictures from the design files.*

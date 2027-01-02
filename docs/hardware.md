@@ -235,9 +235,14 @@ It works both ways at 13.56 MHz:
 | Answers as a card | NFC-A and NFC-F |
 | Does not | pay (a bank wants a certified secure element), open what is encrypted, hear 125 kHz or UHF tags |
 
-- **The coil lies on the battery**, three turns of flexible circuit about 32 × 58 mm over a ferrite sheet, 0.3 mm together. Without the ferrite the cell's metal takes the field.
-  Its two tails are soldered to lands on the port board.
-- **The values round it are a first calculation** ([match.py](../hw/nfc/match.py)): about 1.5 µH with the ferrite, 20 Ω between the two drivers, 0.12 A from 3.3 V while the field is on.
+- **The coil is taped to the inside of the back**, over the battery: three turns of flexible circuit, 32 × 58 mm, and on it, towards the battery, a ferrite sheet of 34 × 60 mm, 0.3 mm
+  together. Without the ferrite the cell's metal takes the field. On the cover rather than on the cell, it is up to 0.9 mm farther from that metal and the cell can be changed
+  without it; the cell still has 0.9 mm to swell before it reaches the ferrite.
+- **Its place**: the ferrite 0.5 mm from the side wall and 28.5 mm from the lower wall. That keeps the copper 7.4 mm from the port board's, seen from the back, and leaves the cell's
+  two ends free for its tabs and wires. [coil.svg](../hw/nfc/coil.svg) is the template, 1:1, looking into the cover ([coil.py](../hw/nfc/coil.py) draws it from the stack's figures).
+- **Its two ends lie right over their lands on the port board**, 3.5 mm above them. For the first trial: two thin wires about 50 mm long, twisted together, so that the cover can be lifted
+  aside; measure the coil with them on. Two spring contacts on the board would let the cover come off freely, also when the back is changed for another. None has been chosen.
+- **The values round it are a first calculation** ([match.py](../hw/nfc/match.py)): about 1.5 µH with the ferrite (two ways of reckoning give 1.49 and 1.55, both with a guessed factor of 1.6 for the ferrite), 20 Ω between the two drivers, 0.12 A from 3.3 V while the field is on.
   The real coil is measured first and the capacitors follow it. Places for two more capacitors are there, empty.
 - **It has an I²C bus of its own.** Its address, 0x50, cannot be changed, and the modem board's memory has the same one.
 - The two halves of the antenna's circuit are mirror images on one layer with ground under them, no via.

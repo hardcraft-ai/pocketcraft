@@ -176,7 +176,41 @@ def check(d):
             for s in b["screws"]:
                 if s not in d["boards"]["main"]["screws"]:
                     faults.append(f"{name}: no hole for its screw in the main board")
+    faults += check_coil(d, boxes, z)
     return faults, boxes, z
+
+
+def ferrite(c):
+    f = c["ferrite"]
+    return {"x": c["x"] - f, "y": c["y"] - f, "w": c["w"] + 2 * f, "h": c["h"] + 2 * f}
+
+
+def check_coil(d, boxes, z):
+    """The NFC coil on the inside of the back: over the battery only, clear of what stands under it, away from other metal."""
+    c, air, faults = d["coil"], d["rules"]["between_parts"], []
+    sheet, tail = ferrite(c), dict(zip("xywh", c["tail"]))
+    bat = d["battery"]
+    if gap_inside(sheet, bat) < -EPS:
+        faults.append("NFC coil: its ferrite reaches past the battery")
+    if d["device"]["width"] - d["device"]["wall"] - sheet["x"] - sheet["w"] < air - EPS:
+        faults.append("NFC coil: too near the side wall")
+    for b in boxes:
+        for name, r in (("NFC coil", sheet), ("NFC coil's tail", tail)):
+            if gap(b, r, "x", "w") < -EPS and gap(b, r, "y", "h") < -EPS and z["inside"] - c["t"] - b["z1"] < air - EPS:
+                faults.append(f"{name} and {b['name']}: {z['inside'] - c['t'] - b['z1']:.2f} mm, {air:.2f} wanted")
+        if b["what"] == "screw" or b["what"] == "board" and b["board"] != "main":
+            got = max(gap(b, c, "x", "w"), gap(b, c, "y", "h"))
+            if got < (c["metal"] if b.get("board") == "ports" else 1.5) - EPS:
+                faults.append(f"NFC coil and {b['name']}: {got:.1f} mm seen from the back")
+    for x, y in c["ends"]:
+        if not (tail["x"] <= x <= tail["x"] + tail["w"] and tail["y"] <= y <= tail["y"] + tail["h"]):
+            faults.append("NFC coil: an end outside its tail")
+    return faults
+
+
+def gap_inside(a, b):
+    """How far a stays inside b at the nearest edge."""
+    return min(a["x"] - b["x"], a["y"] - b["y"], b["x"] + b["w"] - a["x"] - a["w"], b["y"] + b["h"] - a["y"] - a["h"])
 
 
 def figures(d, boxes, z):
@@ -186,7 +220,7 @@ def figures(d, boxes, z):
     return {
         "thickness": z["back"],
         "battery_mah": round(cm3 * b["mah_per_cm3"], -2),
-        "battery_room": z["inside"] - z["main1"] - b["tape"] - b["t"] - b.get("coil", 0),
+        "battery_room": z["inside"] - z["main1"] - b["tape"] - b["t"] - d["coil"]["t"],
         "can_to_cover": can["z0"] - d["device"]["front_wall"],
         "main_part_height": d["heights"]["gap"] - d["rules"]["under_small"],
         "boards": {n: (max(p[0] for p in v["points"]) - min(p[0] for p in v["points"]),
@@ -272,6 +306,12 @@ def draw_back(d, boxes, z):
             for i, line in enumerate(words):
                 body.append(text(fx(b["x"], b["w"]) + b["w"] / 2, oy + b["y"] + b["h"] / 2 + 0.8 + (i - (len(words) - 1) / 2) * 2.5,
                                  line, 2.1, "middle", INK if b["what"] == "battery" else "#fff"))
+        if not front:
+            c = d["coil"]
+            for i in range(c["turns"]):
+                e = c["track"] / 2 + i * (c["track"] + c["space"])
+                body.append(f'<rect x="{ox + c["x"] + e:.2f}" y="{oy + c["y"] + e:.2f}" width="{c["w"] - 2 * e:.2f}" height="{c["h"] - 2 * e:.2f}" fill="none" stroke="#b5653a" stroke-width=".3"/>')
+            body.append(text(ox + c["x"] + c["w"] / 2, oy + c["y"] + 10, "NFC coil, on the cover", 2.1, "middle", "#8a4524"))
         for b in boxes:
             if b.get("lens") and not front:
                 x, y = b["lens"]
@@ -377,6 +417,10 @@ def main(argv):
     for b in boxes:
         if b.get("hump"):
             print(f"hump             {b['name']}: {b['z1'] - z['back']:.2f} mm above the back of the case")
+    c, s = d["coil"], ferrite(d["coil"])
+    wall = d["device"]["wall"]
+    print(f"NFC coil         {c['w']:.0f} x {c['h']:.0f} mm copper, ferrite {s['w']:.0f} x {s['h']:.0f} mm on the inside of the back: {d['device']['width'] - wall - s['x'] - s['w']:.1f} mm from "
+          f"the side wall, {d['device']['height'] - wall - s['y'] - s['h']:.1f} mm from the lower wall (the ferrite)")
     for n, (w, h) in f["boards"].items():
         print(f"board {n:10} {w:.1f} x {h:.1f} mm")
     for x in faults:
