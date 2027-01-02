@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PocketCraft USB link</title>
+<style>
+:root { font-size: clamp(16px, 1.1vw + 12px, 26px); }
+body { margin: 0; padding: 1rem; background: #eae1cd; color: #2a241b; font-family: -apple-system, Helvetica, Arial, sans-serif; }
+h1 { font-size: 1.3rem; margin: 0 0 .2rem; }
+p { margin: .2rem 0 .8rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .5rem; }
+.box { background: #f4eddc; border: 1px solid #cdbf9f; border-radius: .5rem; padding: .5rem .6rem; }
+.box b { display: block; font-size: 1.25rem; word-break: break-all; }
+.box span { font-size: .75rem; color: #6b5d45; }
+button { font: inherit; padding: .55rem .9rem; margin: .5rem .4rem 0 0; border-radius: .5rem; border: 1px solid #8a7752; background: #d9c9a3; color: inherit; }
+button.on { background: #b6873a; color: #fff; }
+label { display: inline-block; margin: .6rem 1rem 0 0; }
+pre { background: #f4eddc; border: 1px solid #cdbf9f; border-radius: .5rem; padding: .5rem; font-size: .7rem; white-space: pre-wrap; word-break: break-word; max-height: 45vh; overflow: auto; }
+.bad { color: #a32a1a; } .good { color: #2c6b2f; }
+</style>
+<h1>PocketCraft USB link</h1>
+<p>This page comes from the board on the other end of the cable. <span id="lost" class="bad"></span></p>
+<div class="grid">
+ <div class="box"><span>Board</span><b id="board">…</b></div>
+ <div class="box"><span>Chip temperature</span><b id="temp">…</b></div>
+ <div class="box"><span>Running</span><b id="up">…</b></div>
+ <div class="box"><span>Answer time</span><b id="rtt">…</b></div>
+ <div class="box"><span>Internet from this device</span><b id="net">…</b></div>
+ <div class="box"><span>Board's address</span><b id="me">…</b></div>
+ <div class="box"><span>Your address</span><b id="you">…</b></div>
+ <div class="box"><span>Frames in / out</span><b id="frames">…</b></div>
+ <div class="box"><span>Download speed</span><b id="speed">–</b></div>
+</div>
+<button id="led">LED</button>
+<button id="run">Measure speed (1 MB)</button>
+<div>
+ <label><input type="checkbox" id="dhcp"> Board hands out the address</label>
+ <label><input type="checkbox" id="router"> Board claims to be the way to the internet</label>
+ <button id="apply">Apply (replugs the link)</button>
+</div>
+<pre id="log"></pre>
+<script>
+const $ = id => document.getElementById(id);
+let seq = 0, fails = 0, rtts = [], touched = false;
+const time = ms => { const s = Math.floor(ms / 1000); return (s >= 3600 ? Math.floor(s / 3600) + ' h ' : '') + Math.floor(s % 3600 / 60) + ' min ' + s % 60 + ' s'; };
+async function poll() {
+  const t0 = performance.now();
+  try {
+    const r = await fetch('/api/state?since=' + seq, { cache: 'no-store' }), s = await r.json();
+    rtts.push(performance.now() - t0); if (rtts.length > 20) rtts.shift();
+    fails = 0; $('lost').textContent = '';
+    $('board').textContent = s.board; $('temp').textContent = s.temp.toFixed(1) + ' °C'; $('up').textContent = time(s.up);
+    $('rtt').textContent = Math.round(rtts.reduce((a, b) => a + b) / rtts.length) + ' ms';
+    $('me').textContent = s.me; $('you').textContent = s.you; $('frames').textContent = s.rx + ' / ' + s.tx + (s.drop ? ' (' + s.drop + ' lost)' : '');
+    $('led').className = s.led ? 'on' : ''; $('led').textContent = s.led ? 'LED is on' : 'LED is off';
+    if (!touched) { $('dhcp').checked = !!s.dhcp; $('router').checked = !!s.router; }
+    if (s.seq < seq) $('log').textContent = '';           // the board restarted
+    for (const [n, ms, text] of s.log) { $('log').textContent += (ms / 1000).toFixed(1).padStart(8) + '  ' + text + '\n'; seq = n; }
+    if (s.log.length) $('log').scrollTop = 1e9;
+  } catch (e) { if (++fails > 2) $('lost').textContent = 'No answer from the board.'; }
+  setTimeout(poll, 500);
+}
+function internet() {
+  const t0 = performance.now();
+  fetch('https://www.apple.com/library/test/success.html?' + Date.now(), { mode: 'no-cors', cache: 'no-store' })
+    .then(() => { $('net').textContent = 'works'; $('net').className = 'good'; $('net').title = Math.round(performance.now() - t0) + ' ms'; },
+          () => { $('net').textContent = 'none'; $('net').className = 'bad'; });
+}
+$('led').onclick = () => fetch('/api/led');
+$('run').onclick = async () => {
+  $('speed').textContent = '…';
+  const t0 = performance.now(), b = await (await fetch('/api/blob?n=1000000', { cache: 'no-store' })).arrayBuffer();
+  $('speed').textContent = Math.round(b.byteLength / 1024 / ((performance.now() - t0) / 1000)) + ' kB/s';
+};
+$('dhcp').onchange = $('router').onchange = () => { touched = true; };
+$('apply').onclick = () => { fetch('/api/mode?dhcp=' + +$('dhcp').checked + '&router=' + +$('router').checked); touched = false; };
+poll(); internet(); setInterval(internet, 5000);
+</script>
+</html>
