@@ -1,6 +1,6 @@
 # Practice boards
 
-The five boards of [the stack](../stack/README.md) with real parts on them, placed and routed by
+The five boards of [the stack](../stack/README.md) and one option, with real parts on them, placed and routed by
 [PCBCraft](https://hardcraft.ai/#pcbcraft), to learn two things early: do the parts fit on boards of these sizes, and what does
 the router do with them.
 
@@ -12,10 +12,11 @@ where the table says so, but a clean check says that the copper matches the draw
 | Board | Size | Layers | Parts | Nets | Links open | Rule errors | Track | Vias |
 |---|---|---|---|---|---|---|---|---|
 | Theme | 31 × 25 mm | 4 | 21 | 11 | 0 | 0 | 171 mm | 63 |
+| Thermal, in the theme board's place | 31 × 25 mm | 4 | 34 | 21 | 0 | 0 | 466 mm | 141 |
 | Ports | 67 × 22.1 mm | 4 | 25 | 21 | 0 | 0 | 565 mm | 96 |
 | Radio | 24 × 33.8 mm | 4 | 19 | 24 | 0 | 0 | 421 mm | 116 |
 | Modem | 31 × 49 mm | 4 | 45 | 48 | 0 | 0 | 1100 mm | 251 |
-| Main | 67 × 120.5 mm | 8 | 196 | 189 | 0 | 0 | 10196 mm | 880 |
+| Main | 67 × 120.5 mm | 8 | 196 | 189 | 0 | 0 | 10116 mm | 911 |
 
 The first main board had one link open and no earpiece, microphones, keys or motor. With them on it, it closes, for two reasons:
 
@@ -27,8 +28,8 @@ The first main board had one link open and no earpiece, microphones, keys or mot
 
 **The camera took the board from six layers to eight.** It brought 21 nets. On six layers, where three carry tracks, four to nine links stayed open with every
 placement tried, also after seven lines had been moved to pins that face their connectors. On eight layers of the same 0.8 mm thickness there are four
-layers for tracks, each beside a ground plane, and every link closes in six minutes instead of an hour. Two pads have a via in them, which the
-fab has to fill and cap. The display and USB pairs are held to the two outer layers, because their width is right only there.
+layers for tracks, each beside a ground plane, and almost every link closes in
+ten minutes instead of an hour. In the last run one stayed open, and closed when it was laid again together with three nets in its way. No ball has a via in its pad. The display and USB pairs are held to the two outer layers, because their width is right only there.
 
 Checked by KiCad 10.0.8, each board held to its schematic. The schematic of the main board has four electrical check errors
 left on purpose: two output pins of one chip joined, as its datasheet asks (BQ25895 SYS and SW, TPS22810 VOUT and QOD), and two microphones on one
@@ -49,12 +50,13 @@ No part under a small board touches a part on the main board: [clash.py](clash.p
 
 ## Not good enough for a real board
 
-- USB data to the outside device: 48.5 mm on the main board, both wires equally long and about 49 Ω each to ground, but one of them runs mostly on the front and
-  the other mostly on the back, so they are not a pair side by side. Good enough for a trial.
+- USB data to the outside device: 44 and 45.3 mm on the main board, about 49 Ω each to ground, not laid side by side as a pair. Good enough for a trial.
+- The display's second data pair: both wires 59.8 mm, but one runs mostly on the front and the other mostly on the back. They are equally long and not a pair side by side. To be laid by hand.
 - Supply capacitors: the check still names 42 places where one is farther from its pin than it should be. The nearest to the processor's inner balls
   are 5 mm away, because the display leaves no room behind it.
-- The [camera](../../docs/hardware.md#camera) has a **known fault: its connector J8 is numbered the wrong way round** for the module that was checked, and the autofocus has no supply. Do not plug one in. Its lines are 85 to 109 mm long,
+- The [camera's](../../docs/hardware.md#camera) connector follows the drawing of one module, which has not been tried in it. Its data and sync lines are 90 to 103 mm long,
   which a 20 MHz clock does not mind; what they radiate has not been looked at.
+- The [thermal camera's](../../docs/hardware.md#thermal-camera) socket has a footprint that was not checked against its maker's drawing, and two capacitors stand 7 to 9 mm from the pins they serve.
 - Antenna lines are calculated for 50 Ω and not simulated or measured; the diversity line has 14 mm without a ground via beside it.
 - Necks: about 100 mm of track on the main board is narrower than its class asks.
 - No EMC review, no test points for a jig, no names on the silkscreen.
@@ -74,12 +76,12 @@ ROUTE='--learn 2 --via-cost 1' sh run.sh main route
 ROUTE='--learn 2 --via-cost 1' sh run.sh ports route
 ```
 
-`theme`, `ports` and `radio` take under a minute, `main` about six. The placer starts from a seed, and the result depends on it: the modem
+`theme`, `thermal`, `ports` and `radio` take under a minute, `main` about ten. The placer starts from a seed, and the result depends on it: the modem
 board left its satellite antenna line open with seeds 1 and 2.
 
 | File | What |
 |---|---|
-| [circuits.py](circuits.py) | The five circuits as data: parts, nets, groups, fixed places, classes, and the pins of the connectors between boards |
+| [circuits.py](circuits.py) | The circuits as data: parts, nets, groups, fixed places, classes, and the pins of the connectors between boards |
 | [draw.py](draw.py) | Draws the schematic with `pcbcraft schematic` |
 | [layout.py](layout.py), [classes.py](classes.py) | Outline, fixed parts and keep-outs; net classes and rules |
 | [hand-main.sh](hand-main.sh) | The main board's copper drawn by hand |
