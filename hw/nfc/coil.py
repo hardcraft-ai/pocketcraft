@@ -75,5 +75,5 @@ if __name__ == "__main__":
     c = C
     side = min(c["pad"][0] / 2 - abs(e[0] - s[0]) for e, s in zip(c["ends"], c["springs"])) - c["tip"] / 2
     along = min(c["pad"][1] / 2 - abs(e[1] - s[1]) for e, s in zip(c["ends"], c["springs"])) - c["tip"] / 2
-    print(f"sheet {c['w']} x {c['h']} mm; springs pressed to {stack.spring_height(D, z):.2f} mm (3.5 is their working height)")
+    print(f"sheet {c['w']} x {c['h']} mm; springs pressed to {stack.spring_range(D, z)[1]:.2f} mm (3.5 is their working height)")
     print(f"the coil may be off by {side:.2f} mm sideways and {along:.2f} mm along before a spring's tip leaves its pad")

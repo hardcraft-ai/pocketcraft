@@ -56,7 +56,18 @@ ends = [[35.61, 127.25], [38.11, 127.25]]       # middles of the pads, facing th
 springs = [[35.61, 127.6], [38.11, 127.6]]      # tips of the port board's spring contacts J6 and J7
 spring = [3.0, 3.5, 4.25] # BW0019CG-L3.5W1.5H4.3: least height, working height, least free height
 tip = 0.7             # width of the tip
+force = [0.59, 0.78]  # N each at the working height (60 to 80 gf by the maker)
+left = 0.5            # our own limit: at least this much of its force a spring must keep at the worst
+step = 0.2            # the back is this much thicker under the pads: one printed layer. It puts the springs in the middle of what they allow
+step_at = [33.6, 125.2, 6.6, 4.0]
 kind = "est"
+
+# What the springs do to the back. ../case/cover.py reckons the two first figures; all four are calculation or assumption, none is measured.
+[cover]
+give = 0.065          # mm the back bends out at the springs for each newton, new
+give_old = 0.196      # the same after years under load: a third of the stiffness assumed, no maker gives a figure
+boards = 0.125        # the port and main board together between their screws, if nothing else held them
+print = 0.2           # how far the height between the port board and the back may be off, either way
 
 # No metal here, at any depth.
 [[keepout]]

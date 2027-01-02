@@ -12,6 +12,7 @@ no two parts take the same place, and that the outside is what the stack says. F
 pip install build123d matplotlib
 python hw/case/case.py --view
 python hw/case/case.py --thermal      # also shell-thermal, the shell with a hump for the thermal camera
+python hw/case/cover.py               # how far the back bends under the NFC coil's spring contacts
 python hw/case/case.py --body         # also shell-body, with a well for the pulse sensor and holes for three electrodes
 ```
 
@@ -29,12 +30,29 @@ its back, the plate on its front.
 
 ## Putting it together
 
-1. The four keys into the walls of the shell, from inside. Their ears keep them in; a piece of tape holds them until the boards are there.
-2. The display into the plate, from behind. Tape holds it.
-3. The main board on it, the four small boards on the main board (three M2 × 4 screws), the two spacers at the lower corners under the port board, the
+1. Two brass inserts M2 × 3 into the plate's two bosses, from behind, with a soldering iron. Flush with the boss or a little below, never above: the main board lies on it.
+2. The four keys into the walls of the shell, from inside. Their ears keep them in; a piece of tape holds them until the boards are there.
+3. The display into the plate, from behind. Tape holds it.
+4. The main board on it, the four small boards on the main board (three M2 × 4 screws), the two spacers at the lower corners under the port board, the
    battery beside.
-4. The plate's two tongues into the slots at the top of the shell, then the lower end down.
-5. Two M2 × 10 screws from the back, at the lower corners. There is no metal at the top: the 4G antenna is there.
+5. The plate's two tongues into the slots at the top of the shell, then the lower end down.
+6. Two M2 × 10 screws from the back, at the lower corners, head at most 4 mm wide. There is no metal at the top: the 4G antenna is there.
+
+## What holds the back
+
+Two tongues at the top and two M2 screws at the lower corners. The back comes off for the SIM and the boards, and two [spring contacts](../../docs/hardware.md#nfc-and-rfid) push it outwards.
+
+- **The springs are no load for the screws**: 1.4 N in all, and they stand 2 mm from the line between the two screws, so nothing is levered open at the tongues.
+- **What matters is how far the back bends between the screws**, 61 mm apart: about 0.1 mm when new, 0.2 mm after years if the plastic loses two thirds of its stiffness. That is an assumption,
+  no figure for printed PETG was found. [cover.py](cover.py) reckons it, as a flat plate on the side walls.
+- **So no third screw and no rib.** A third screw would bring metal close to the coil; a rib from screw to screw has the speaker's connector in its way; one from the springs to the lower wall takes off under a hundredth.
+- **The back is 0.2 mm thicker under the coil's pads**, one printed layer. The springs then work at 3.49 mm (their maker says 3.5), and between 3.03 and 3.76 mm with a print 0.2 mm off either way, the two boards bending too and the plastic
+  tired. 3.0 is the maker's least. The upper limit, half of the force left, is our own. Without the step the worst case was past it.
+- **Brass inserts in the front** instead of a thread cut into plastic, since the back is opened often: [CNC Kitchen M2 × 3](https://cnckitchen.store/products/heat-set-insert-m2-x-3-100-pieces), hole 3.2 mm, wall 1.3 mm as
+  [their guide](https://www.cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf) says. The guide also wants 1 mm of hole below the insert and here there is 0.4, with 0.6 mm of skin in front: **try one in a spare boss first**, the
+  heat may mark the front. M2 × 4 inserts are too long.
+
+Nothing of this has been built. The long sides between the tongues and the screws are held by nothing but the fit of plate and shell; whether they gape when the case is twisted is for the mock-up to show.
 
 ## With the body board
 

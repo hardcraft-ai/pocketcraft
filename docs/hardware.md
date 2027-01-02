@@ -241,7 +241,8 @@ It works both ways at 13.56 MHz:
 - **Its place**: the sheet 0.5 mm from the side wall and 24.6 mm from the lower wall. [coil.svg](../hw/nfc/coil.svg) is the template, 1:1, looking into the cover ([coil.py](../hw/nfc/coil.py) draws it from the
   stack's figures). It may be off by 0.6 mm sideways and 0.8 mm along before a contact misses its pad. It is 2.4 mm from the port board seen from the back.
 - **Two spring contacts on the port board**, J6 and J7, press on its two pads, so the cover comes off with no wire to it: BAT WIRELESS BW0019CG-L3.5W1.5H4.3, gold on steel, soldered with the other parts. Free they are
-  4.3 mm high and meant to work at 3.5, never below 3.0; here they are pressed to about 3.4 mm, with 60 to 80 g each by their maker. [stack.py](../hw/stack/stack.py) checks the height and the pads.
+  4.3 mm high and meant to work at 3.5, never below 3.0; here they are pressed to about 3.5 mm, with 60 to 80 g each by their maker. The back is one printed layer, 0.2 mm, thicker under the pads for this. Its two screws hold it without anything more:
+  [how it was reckoned](../hw/case/README.md#what-holds-the-back). [stack.py](../hw/stack/stack.py) checks the height and the pads.
 - **The values round it are a first calculation** ([match.py](../hw/nfc/match.py)) from the maker's 3.8 µH, measured in free air; the cell behind it will lower that. 20 Ω between the two drivers, about 0.12 A from 3.3 V while
   the field is on. The coil is measured in the closed case first, and the capacitors follow it: for 3.0 µH CP goes from 39 to 56 pF. Places for two more capacitors are there, empty. `match.py --uh 3.2` takes a measured coil,
   `--turns 3 --size 32x58` one of your own.

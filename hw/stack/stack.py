@@ -181,8 +181,24 @@ def check(d):
 
 
 def spring_height(d, z):
-    """From the port board to the coil's pads: what a spring contact is pressed to."""
-    return z["inside"] - d["coil"]["tail_t"] - z["small1"]
+    """From the port board to the coil's pads with nothing bent: what a spring contact is pressed to at the least."""
+    return z["inside"] - d["coil"]["step"] - d["coil"]["tail_t"] - z["small1"]
+
+
+def spring_range(d, z):
+    """The springs' height (least, new, most) and their common force in N when new: the back and the boards give way under them.
+
+    Least: printed too low, nothing gives. Most: printed too high, the stiffest springs, the back tired."""
+    c, v, h = d["coil"], d["cover"], spring_height(d, z)
+    _, work, free = c["spring"]
+
+    def rest(h0, force, give):
+        k = 2 * force / (free - work)
+        f = k * (free - h0) / (1 + k * give)
+        return h0 + f * give, f
+
+    new, f = rest(h, sum(c["force"]) / 2, v["give"] + v["boards"])
+    return h - v["print"], new, rest(h + v["print"], max(c["force"]), v["give_old"] + v["boards"])[0], f
 
 
 def check_coil(d, boxes, z):
@@ -194,7 +210,7 @@ def check_coil(d, boxes, z):
     if d["device"]["width"] - d["device"]["wall"] - c["x"] - c["w"] < air - EPS:
         faults.append("NFC coil: too near the side wall")
     for b in boxes:
-        for name, r, t in (("NFC coil", c, c["t"]), ("NFC coil's tail", tail, c["tail_t"])):
+        for name, r, t in (("NFC coil", c, c["t"]), ("NFC coil's tail", tail, c["tail_t"] + c["step"])):
             if gap(b, r, "x", "w") < -EPS and gap(b, r, "y", "h") < -EPS and z["inside"] - t - b["z1"] < air - EPS:
                 faults.append(f"{name} and {b['name']}: {z['inside'] - t - b['z1']:.2f} mm, {air:.2f} wanted")
         if b["what"] == "screw" or b["what"] == "board" and b["board"] != "main":
@@ -203,13 +219,23 @@ def check_coil(d, boxes, z):
                 faults.append(f"NFC coil and {b['name']}: {got:.1f} mm seen from the back")
     for (x, y), (sx, sy) in zip(c["ends"], c["springs"]):
         pad = {"x": x - c["pad"][0] / 2, "y": y - c["pad"][1] / 2, "w": c["pad"][0], "h": c["pad"][1]}
+        if gap_inside(pad, dict(zip("xywh", c["step_at"]))) < -EPS:
+            faults.append("NFC coil: a pad not wholly on the step of the back")
         if gap_inside(pad, tail) < -EPS:
             faults.append("NFC coil: a pad outside its tail")
         if gap_inside({"x": sx - c["tip"] / 2, "y": sy - c["tip"] / 2, "w": c["tip"], "h": c["tip"]}, pad) < 0.5:
             faults.append("NFC coil: a spring's tip less than 0.5 mm inside its pad")
-    least, _, free = c["spring"]
-    if not least + 0.2 <= spring_height(d, z) <= free - 0.5:
-        faults.append(f"NFC coil: springs pressed to {spring_height(d, z):.2f} mm, {least + 0.2:.2f} to {free - 0.5:.2f} wanted")
+    least, work, free = c["spring"]
+    low, _, high, _ = spring_range(d, z)
+    most = free - c["left"] * (free - work)  # our own limit: the maker gives only the least and the working height
+    if low < least - EPS or high > most + EPS:
+        faults.append(f"NFC coil: springs pressed to {low:.2f} to {high:.2f} mm, {least:.2f} to {most:.2f} wanted")
+    step = dict(zip("xywh", c["step_at"]))
+    if step["y"] < c["y"] + c["h"] + 1.0 - EPS:
+        faults.append("NFC coil: the step under its pads is too near the ferrite: the tail has no room to bend")
+    for b in boxes:
+        if gap(b, step, "x", "w") < -EPS and gap(b, step, "y", "h") < -EPS and z["inside"] - c["step"] - b["z1"] < air - EPS:
+            faults.append(f"NFC coil's step and {b['name']}: too near")
     return faults
 
 
@@ -425,7 +451,7 @@ def main(argv):
             print(f"hump             {b['name']}: {b['z1'] - z['back']:.2f} mm above the back of the case")
     c, wall = d["coil"], d["device"]["wall"]
     print(f"NFC coil         {c['w']} x {c['h']} mm on the inside of the back: {d['device']['width'] - wall - c['x'] - c['w']:.1f} mm from the side wall, "
-          f"{d['device']['height'] - wall - c['y'] - c['h']:.1f} mm from the lower wall; its springs are pressed to {spring_height(d, z):.2f} mm")
+          f"{d['device']['height'] - wall - c['y'] - c['h']:.1f} mm from the lower wall; its springs are pressed to {spring_range(d, z)[1]:.2f} mm, {spring_range(d, z)[0]:.2f} to {spring_range(d, z)[2]:.2f} at the worst")
     for n, (w, h) in f["boards"].items():
         print(f"board {n:10} {w:.1f} x {h:.1f} mm")
     for x in faults:

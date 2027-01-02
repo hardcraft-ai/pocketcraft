@@ -42,6 +42,8 @@ class Stack(unittest.TestCase):
         self.assertTrue(any("past the battery" in f for f in faults("coil.w=36")))
         self.assertTrue(any("NFC coil and Battery" in f for f in faults("coil.t=1.0")))
         self.assertTrue(any("springs pressed to" in f for f in faults("coil.tail_t=0.5")))
+        self.assertTrue(any("springs pressed to" in f for f in faults("coil.step=0")))      # too loose once the back has tired
+        self.assertTrue(any("springs pressed to" in f for f in faults("cover.give_old=0.5")))
         d = stack.load()
         d["coil"]["springs"][0][0] += 0.4
         self.assertTrue(any("spring's tip" in f for f in stack.check(d)[0]))

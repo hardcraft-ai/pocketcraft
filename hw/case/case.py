@@ -25,11 +25,12 @@ import stack  # noqa: E402
 PLAY = 0.15          # each side, between the front plate and the walls (0.25 to 0.3 in all: first guess for FDM)
 WINDOW = 0.2         # each side, round the display
 BACK_CHAMFER = 1.0   # the back's outer edge lies on the bed: a chamfer, not a rounding
-PILOT = 1.6          # M2 screw cutting its own thread
+PILOT = 1.6          # M2 screw cutting its own thread: the blocks of the mock-up
+INSERT = (3.2, 5.8, 0.6)  # brass insert M2 x 3, 3.6 mm wide, melted into the front: its hole, the boss round it (1.3 mm of wall), the skin in front
 FREE = 2.4           # M2 screw going through
 HEAD = 4.4           # the head's room
 BOSS = 5.6
-SINK = 2.6           # how deep the head goes from the back; the screw is M2 x 10
+SINK = 2.6           # how deep the head goes from the back; the screw is M2 x 10: 2.85 mm of it in the insert
 TAB = (10.0, 1.0)    # two tongues at the top of the plate: width and thickness; no metal near the 4G antenna
 TAB_X = (18.0, 52.0)
 TAB_Z = 2.2
@@ -110,6 +111,7 @@ def shell():
     s = outer - slab(W - 2 * WALL, L - 2 * WALL, DEV["corner"] - WALL, 0, INSIDE)
     for at in CASE_SCREWS:
         s += rod(at, BOSS, Z["small1"], INSIDE + 0.5) & slab(W - 1, L - 1, 5, 0, BACK)
+    s += block(*D["coil"]["step_at"], INSIDE - D["coil"]["step"], INSIDE + 0.5)  # under the coil's pads
     for at in CASE_SCREWS:
         s -= rod(at, FREE, 0, BACK)
         s -= rod(at, HEAD, BACK - SINK, BACK)
@@ -180,7 +182,7 @@ def option(name, s, boxes, faults):
 
 
 def plate():
-    """The front: a cover round the display, stiffened to the depth of the display, held by two tongues and two screws."""
+    """The front: a cover round the display, stiffened to the depth of the display, held by two tongues and two screws into brass inserts."""
     g = WALL + PLAY
     front = DEV["front_wall"]
     p = slab(W - 2 * g, L - 2 * g, DEV["corner"] - g, 0, front)
@@ -192,8 +194,8 @@ def plate():
     for b in (find("Earpiece"), find("Vibration motor")):  # both stand in the edge round the display
         p -= block(b["x"] - 0.3, b["y"] - 0.1, b["w"] + 0.6, b["h"] + 0.2, b["z0"] - 0.1, 9)
     for at in CASE_SCREWS:
-        p += rod(at, BOSS, 0, Z["main0"] - 0.05) & slab(W - 2 * g, L - 2 * g, DEV["corner"] - g, 0, 9)
-        p -= rod(at, PILOT, 0.8, 9)
+        p += rod(at, INSERT[1], 0, Z["main0"] - 0.05) & slab(W - 2 * g, L - 2 * g, DEV["corner"] - g, 0, 9)
+        p -= rod(at, INSERT[0], INSERT[2], 9)
     for x in TAB_X:
         p += Pos(x - TAB[0] / 2, L - g - 2.0, 0) * Box(TAB[0], 2.0, TAB_Z + TAB[1], align=MIN)
         p += Pos(x - TAB[0] / 2, L - g - 0.01, TAB_Z) * Box(TAB[0], WALL + PLAY - 0.3, TAB[1], align=MIN)
