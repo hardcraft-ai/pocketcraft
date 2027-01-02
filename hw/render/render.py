@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The pictures of the boards, the loose stack and the sketch of the device.
 
-  THREE=path/to/node_modules/three BOARDS=folder/with/pocketcraft-main/... python3 render.py [boards] [stack] [device]
+  THREE=path/to/node_modules/three BOARDS=folder/with/pocketcraft-main/... python3 render.py [boards] [stack] [device] [backs]
 
 Exports each board with kicad-cli, lays them out in scene.html with the case of ../case/parts, and has a headless Chrome draw it.
 Needs KiCad 10, three.js (npm) and chrome-headless-shell (CHROME). Writes out/*.png. Everything stays on this machine.
@@ -19,10 +19,10 @@ THREE = Path(os.environ["THREE"]).expanduser()
 BOARDS = Path(os.environ["BOARDS"]).expanduser()
 KICAD = os.environ.get("KICAD_CLI", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
 CHROME = os.path.expanduser(os.environ.get("CHROME", "chrome-headless-shell"))
-NAMES = ("main", "modem", "radio", "theme", "ports")
+NAMES = ("main", "modem", "radio", "theme", "thermal", "body", "ports")
 OUT, GLB = HERE / "out", HERE / "out" / "glb"
 GLB.mkdir(parents=True, exist_ok=True)
-what = sys.argv[1:] or ["boards", "stack", "device"]
+what = sys.argv[1:] or ["boards", "stack", "device", "backs"]
 
 
 def export(name):
@@ -66,18 +66,32 @@ class Files(http.server.BaseHTTPRequestHandler):
             print(name, len(data), flush=True)
 
 
+for w in what:
+    (OUT / f"{w}.png").unlink(missing_ok=True)       # an old picture must not pass for a new one
 with ThreadPoolExecutor(3) as pool:
     list(pool.map(export, NAMES))
-server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Files)
-chrome = subprocess.Popen([CHROME, "--headless", "--use-angle=metal", "--remote-debugging-port=0",
-                           f"http://127.0.0.1:{server.server_port}/scene.html?v={','.join(what)}"], stderr=subprocess.DEVNULL)
-late = threading.Timer(90, server.shutdown)
-late.start()
-try:
-    server.serve_forever()
-finally:
-    late.cancel()
-    chrome.terminate()
+
+
+def draw(name):
+    """One picture, in a browser of its own: all of them in one ran out of room on the graphics side and the last was not drawn."""
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Files)
+    chrome = subprocess.Popen([CHROME, "--headless", "--use-angle=metal", "--remote-debugging-port=0",
+                               f"http://127.0.0.1:{server.server_port}/scene.html?v={name}"], stderr=subprocess.DEVNULL)
+    late = threading.Timer(90, server.shutdown)
+    late.start()
+    try:
+        server.serve_forever()
+    finally:
+        late.cancel()
+        chrome.terminate()
+        try:
+            chrome.wait(5)
+        except subprocess.TimeoutExpired:
+            chrome.kill()
+
+
+with ThreadPoolExecutor(2) as pool:
+    list(pool.map(draw, what))
 missing = [w for w in what if not (OUT / f"{w}.png").exists()]
 if missing:
     raise SystemExit(f"not drawn: {missing}")

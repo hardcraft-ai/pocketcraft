@@ -5,7 +5,7 @@ PocketCraft is part of [Hardcraft](https://hardcraft.ai): open bench tools for e
 An experiment: a phone you can build yourself, and how much of one fits in 70 × 150 mm.
 
 > **Status:** started 30 December 2026. There is a size, a [stack of boards](hw/stack/README.md) that fits it on
-> paper, five [practice boards](hw/practice/README.md) routed to try that size, and a list of open questions. **Nothing is built, no board is
+> paper, five [practice boards](hw/practice/README.md) and two options routed to try that size, and a list of open questions. **Nothing is built, no board is
 > ready to order and there is no firmware.** The AI interface can be tried in a [simulator](sim).
 
 The plan is a thin, simple terminal: an STM32 microcontroller, no Linux, and an interface through which an AI in the cloud can
@@ -19,6 +19,14 @@ use the device with the rights its owner has granted.
 
 *The stack. The boards are the practice boards; modules, sockets, camera and battery are plain blocks of the right size.
 [render.py](hw/render/render.py) makes the pictures from the design files.*
+
+![Seven practice boards: main, 4G, radio, ports, and three that share one place: sensors, thermal camera, pulse light and ECG](docs/images/boards.jpg)
+
+*The practice boards. Sensors, thermal camera, and pulse light with ECG take turns in one place and one connector.*
+
+![Two cases from the back: one with a low hump round the thermal camera's lens, one with a well for a fingertip and steel knobs in the walls](docs/images/backs.jpg)
+
+*The two options, each with a back of its own. The pulse light and the three ECG electrodes are for raw curves and experiments, not a medical device.*
 
 ## Why
 

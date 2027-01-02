@@ -18,7 +18,7 @@ const env=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),0.03).texture;
 const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.55,metalness:0,...o});
 const mat={case:M('#4b5a50',{roughness:.62}),plate:M('#2b2f2d',{roughness:.6}),key:M('#c8702f',{roughness:.5}),keyd:M('#39433d'),metal:M('#c9cacb',{metalness:.9,roughness:.32}),
  dark:M('#1d1f20',{roughness:.5}),plug:M('#3a2c22',{roughness:.5}),glass:new T.MeshPhysicalMaterial({color:'#08090a',roughness:.08,clearcoat:1}),cell:M('#b9bcc0',{metalness:.55,roughness:.42}),
- tape:M('#d9a441'),black:M('#111'),pcb:M('#15171a',{roughness:.5}),gold:M('#c9a24a',{metalness:.9,roughness:.35}),flex:M('#b86b22',{roughness:.45})};
+ tape:M('#d9a441'),black:M('#111'),pcb:M('#15171a',{roughness:.5}),gold:M('#c9a24a',{metalness:.9,roughness:.35}),flex:M('#b86b22',{roughness:.45}),lens:M('#3d3436',{roughness:.12,metalness:.6}),milk:M('#f1ede2',{roughness:.35}),steel:M('#d4d5d6',{metalness:.95,roughness:.22})};
 const lbl=(w,h,f,o={})=>{const c=document.createElement('canvas'),s=o.s||20;c.width=w*s;c.height=h*s;const g=c.getContext('2d');g.scale(s,s);f(g,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 // device coordinates: x from the left and y from the top seen from the back, z the depth from the front glass
 const P=(x,y,z)=>new T.Vector3(x-35,75-y,z);
@@ -28,6 +28,8 @@ const cyl=(x,y,d,z0,z1,m)=>{const b=new T.Mesh(new T.CylinderGeometry(d/2,d/2,z1
 const face=(x,y,w,h,z,tex,front,rough=.5)=>{const b=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tex,transparent:true,roughness:rough}));b.position.copy(P(x+w/2,y+h/2,z));if(front)b.rotation.y=Math.PI;return b};
 const glb=new GLTFLoader(), stl=new STLLoader();
 const Z={main:4.04,small:7.84}, top={main:4.84,small:8.64};
+// the pulse sensor: its lights on one side, its receiver on the other
+const sensor=(o,t)=>{o.add(box(10.8,107.15,3.3,5.6,t,t+1.4,mat.pcb,.1),box(11.3,107.7,2.3,1.5,t+1.38,t+1.45,mat.gold,.03),box(11.3,110,2.3,2.2,t+1.38,t+1.45,mat.lens,.03))};
 async function board(n){const g=(await glb.loadAsync('/glb/'+n+'.glb')).scene;g.scale.setScalar(1000);g.rotation.x=Math.PI/2;
   const seen=new Set();g.traverse(m=>{if(!m.isMesh)return;if(seen.has(m.material))return;seen.add(m.material);const k=m.material,c=k.color;if(k.transparent&&c.r<.2&&c.g>.15){k.color.setRGB(.012,.12,.062);k.opacity=.74;k.roughness=.42}else if(k.transparent){k.opacity=1;k.transparent=false;k.color.setRGB(.8,.8,.76)}else if(Math.abs(c.r-.42)<.01&&Math.abs(c.b-.29)<.01){k.color.setRGB(.05,.16,.09)}else if(k.metalness==1){if(c.r>.6){k.color.setRGB(.8,.55,.16)}k.metalness=.75;k.roughness=.4}});
   const o=new T.Group();g.position.set(-35,75,n=='main'?Z.main:Z.small);o.add(g);
@@ -48,12 +50,18 @@ async function board(n){const g=(await glb.loadAsync('/glb/'+n+'.glb')).scene;g.
     const a=lbl(5.6,17,g=>{g.strokeStyle='#c9a24a';g.lineWidth=.55;g.beginPath();g.moveTo(5.4,2);for(let i=0;i<6;i++){const y=2+i*2.3;g.lineTo(i%2?5:.8,y);g.lineTo(i%2?5:.8,y+2.3)}g.stroke()});o.add(face(2.6,67.8,5.6,17,t+.82,a));
     A(9.2,86.75,15,12.9,t,t+.8,mat.pcb,.1);can(12.9,87.4,10.8,11.6,t+.8,t+2.2,'2.4G');plug(12.7,79.5)}
   if(n=='theme'){plug(5.7,119.5);for(const[x,y]of[[7.5,113],[14.1,113.3],[10.9,113.3]])A(x+.25,y+.5,1.6,1.6,t,t+.75,mat.dark,.1)}
-  if(n=='ports'){plug(27.7,128.5);A(28.2,138.1,13.7,10.3,b-5.9,b,mat.dark,.3);o.add(cyl(55.5,140,0.1,t,t+.1,mat.dark));A(48,134.5,15,11,t,t+3,mat.dark,.5);A(50,136,11,8,t+2.9,t+3.05,mat.metal,.1)}
+  const q523=(x,y)=>A(x+.25,y+.5,1.6,1.6,t,t+.75,mat.dark,.1);
+  if(n=='thermal'){plug(5.7,119.5);q523(4.22,120.14);q523(8.93,112.55);A(23.6,117,2,2.5,t,t+.9,mat.metal,.1);
+    A(19.5,102.25,11.8,12.7,t,t+2.6,mat.dark,.3);A(20.1,102.9,10.6,11.4,t+2.6,t+4.9,mat.metal,.35);o.add(cyl(25.4,108.6,8.4,t+4.9,t+6.3,mat.black),cyl(25.4,108.6,6.4,t+6.3,t+7.14,mat.black),cyl(25.4,108.6,3.6,t+7.14,t+7.17,mat.lens))}
+  if(n=='body'){plug(5.7,119.5);A(22.8,106.1,5,5,t+.1,t+1.1,mat.dark,.12);for(let i=0;i<8;i++){const d=i*.5-1.75;for(const e of[-3.1,2.5]){A(25.3+d-.11,108.6+e,.22,.6,t,t+.35,mat.metal,.03);A(25.3+e,108.6+d-.11,.6,.22,t,t+.35,mat.metal,.03)}}
+    sensor(o,t)}
+  if(n=='ports'){plug(27.7,128.5);A(28.2,138.1,13.7,10.3,b-5.9,b,mat.dark,.3);o.add(cyl(55.5,140,0.1,t,t+.1,mat.dark));A(48,134.5,15,11,t,t+3,mat.dark,.5);A(50,136,11,8,t+2.9,t+3.05,mat.metal,.1);A(10,130.8,5,5,t,t+.9,mat.dark,.12)}
   return sh(o)}
 async function part(n,m,cr=.6){let g=await stl.loadAsync('/parts/'+n+'.stl');g=toCreasedNormals(g,cr);const o=new T.Group(),b=new T.Mesh(g,m);b.position.set(-35,-75,0);o.add(b);return sh(o)}
 function keys(out=.5){const o=new T.Group();for(const[x,y,a]of[[0,27],[0,35],[0,46],[70,19.4,1]]){const z=a?3.36:5.5;const b=box(x?69.2:-out,y-2.5,1.3,5,z-1.1,z+1.1,a?mat.key:mat.keyd,.35);o.add(b)}return sh(o)}
 function battery(){const o=new T.Group(),z=top.main+.2;o.add(box(34,36,34,88,z,z+6,mat.cell,1.6));o.add(box(34.3,36.2,33.4,3.6,z+.5,z+5.6,mat.tape,.5));
-  o.add(face(34,36,34,88,z+6.02,lbl(34,88,g=>{g.fillStyle='#3a3d40';g.textAlign='center';g.font='600 3.6px Helvetica';g.fillText('Li-ion cell',17,46);g.font='2.9px Helvetica';g.fillText('34 × 88 × 6 mm',17,51.5);g.fillText('about 2200 mAh',17,56)})));return sh(o)}
+  o.add(face(35,65,32,58,z+6.06,lbl(32,58,g=>{g.fillStyle='#3b3e42';g.fillRect(0,0,32,58);g.strokeStyle='#c8823c';g.lineWidth=.8;for(let i=0;i<3;i++){const d=1+i*1.3;g.strokeRect(d,d,32-2*d,58-2*d)}g.fillStyle='#d8d2c4';g.textAlign='center';g.font='600 3.6px Helvetica';g.fillText('NFC coil',16,30)})));
+  o.add(face(34,36,34,88,z+6.02,lbl(34,88,g=>{g.fillStyle='#3a3d40';g.textAlign='center';g.font='600 3.6px Helvetica';g.fillText('Li-ion cell',17,13);g.font='2.9px Helvetica';g.fillText('34 × 88 × 6 mm',17,18.5);g.fillText('about 2200 mAh',17,23)})));return sh(o)}
 function ui(g,w,h){g.fillStyle='#f4eddc';g.fillRect(0,0,w,h);const tx=(s,x,y,f,c='#2a241b',a='left')=>{g.font=f+' Helvetica';g.fillStyle=c;g.textAlign=a;g.fillText(s,x,y)};
   const rr=(x,y,a,b,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,a,b,r);g.fill()};
   tx('14:07',3,5.6,'600 3.4px');tx('4G',w-10,5.5,'600 2.8px','#2a241b','right');g.strokeStyle='#2a241b';g.lineWidth=.35;g.strokeRect(w-8.4,3.1,4.8,2.5);g.fillStyle='#2a241b';g.fillRect(w-7.9,3.6,3,1.5);
@@ -69,7 +77,7 @@ function sun(s,at,to,R=150){const l=new T.DirectionalLight('#fff4e2',2.3);l.posi
 function floor(s,y){const f=new T.Mesh(new T.PlaneGeometry(4000,4000),new T.ShadowMaterial({opacity:.2}));f.rotation.x=-Math.PI/2;f.position.y=y;f.receiveShadow=true;s.add(f)}
 async function shot(s,cam,W,H,name,notes=[],extra){r.setPixelRatio(1);r.setSize(W*1.5,H*1.5,false);cam.aspect=W/H;cam.updateProjectionMatrix();cam.updateMatrixWorld();r.render(s,cam);
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(r.domElement,0,0,W,H);
-  for(const n of notes){const v=n.p.clone().project(cam),x=(v.x+1)/2*W,y=(1-v.y)/2*H,X=n.x*W,Y=(n.y??(y/H))*H;const right=X>x;
+  for(const n of notes){const v=n.p.clone().project(cam),x=(v.x+1)/2*W,y=(1-v.y)/2*H,X=(n.x??(x/W))*W,Y=(n.y??(y/H))*H;const right=X>x;
     g.strokeStyle='#2a241b';g.lineWidth=2;if(!n.free){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke();g.fillStyle='#2a241b';g.beginPath();g.arc(x,y,5,0,7);g.fill()}
     g.fillStyle='#2a241b';g.textAlign=n.a||(right?'left':'right');const d=n.a?0:right?10:-10;g.font='600 27px Helvetica';g.fillText(n.t,X+d,Y+(n.u?4:9));if(n.u){g.font='23px Helvetica';g.fillStyle='#5b5140';g.fillText(n.u,X+d,Y+34)}}
   extra&&extra(g);
@@ -78,18 +86,30 @@ const persp=(f,p,t)=>{const c=new T.PerspectiveCamera(f,1,120,3000);c.position.s
 const lie=(o)=>{const g=new T.Group();g.add(o);g.rotation.x=-Math.PI/2;return g}; // back side up
 if(what.includes('device')){const s=scene();const mk=async()=>{const g=new T.Group();g.add(await part('shell',mat.case),await part('plate',mat.plate),display(),keys());
     const t=top.main;g.add(sh(box(57.9,21.9,8.7,8.7,9,12.6,mat.black,.2)),sh(cyl(62.25,26.25,10.3,13.05,13.45,mat.glass)),cyl(62.25,26.25,4.2,13.46,13.5,mat.dark),cyl(62.25,26.25,2.2,13.5,13.52,M('#26405c',{roughness:.1,metalness:.5})));
-    g.add(sh(await board('ports')));g.add(sh(box(44,16.5,12,7,1.35,2.2,mat.black,.1)),sh(box(26,16.5,17,6.6,1.4,2.2,mat.black,.1)),sh(new T.Mesh(new T.TorusGeometry(5.5,.3,16,64),M('#7d8288',{metalness:.9,roughness:.4}))).translateX(27.25).translateY(48.75).translateZ(13.7));return g};
+    g.add(sh(await board('ports')));g.add(sh(box(44,16.5,12,7,1.35,2.2,mat.black,.1)),sh(box(26,16.5,17,6.6,1.4,2.2,mat.black,.1)),sh(new T.Mesh(new T.TorusGeometry(5.5,.3,16,64),M('#7d8288',{metalness:.9,roughness:.4}))).translateX(27.25).translateY(48.75).translateZ(13.7),cyl(8.6,19.6,2.95,.35,1,mat.milk),cyl(13.2,19.6,3.5,.55,1.1,mat.milk));return g};
   const a=await mk();a.rotation.y=Math.PI;const A=new T.Group();A.add(a);A.rotation.set(-.12,.42,0,'YXZ');A.position.set(-46,76,0);const b=await mk();const B=new T.Group();B.add(b);B.rotation.set(-.12,-.38,0,'YXZ');B.position.set(46,76,-8);s.add(A,B);
   sun(s,[-190,420,330],[0,60,0],190);floor(s,0);await shot(s,persp(19,[0,150,560],[6,73,0]),1600,1120,'device.png')}
-if(what.includes('boards')){const s=scene();const names=['main','modem','radio','theme','ports'];const pos={main:[-31,0],modem:[26.5,35.5],radio:[64,43.5],theme:[60.5,7.5],ports:[44,-33]};const c={main:[35,76.75],modem:[17,41.5],radio:[18,83.4],theme:[17,113.4],ports:[35,137.4]};
-  const nt=[];for(const n of names){const o=await board(n);const q=P(...c[n],0);o.position.set(pos[n][0]-q.x,pos[n][1]-q.y,-(n=='main'?Z.main:Z.small)+6);s.add(lie(o))}
-  sun(s,[-120,300,-80],[0,0,0],170);floor(s,0);await shot(s,persp(19,[7,420,120],[7,0,1]),1600,1290,'boards.png')}
+if(what.includes('boards')){const s=scene();
+  // name: place on the table, middle of the board, half its height, label
+  const all={main:[-58,0,35,76.75,60.3],modem:[6,35.7,17,41.5,24.5,'4G'],radio:[47,35.7,18,83.4,16.9,'Wi-Fi 6, Bluetooth, Zigbee'],theme:[6,-10,17,113.4,12.5,'Sensors'],thermal:[46,-10,17,113.4,12.5,'Thermal camera'],body:[86,-10,17,113.4,12.5,'Pulse light and ECG'],ports:[24,-46,35,137.4,11,'Ports, with NFC']}, nt=[];
+  for(const[n,[x,y,cx,cy,h,t]]of Object.entries(all)){const o=await board(n);const q=P(cx,cy,0);o.position.set(x-q.x,y-q.y,-(n=='main'?Z.main:Z.small)+6);s.add(lie(o));
+    nt.push({t:t||'Main board',p:new T.Vector3(x,6,-(y-h-4.6)),free:1,a:'center'})}
+  sun(s,[-120,300,-80],[0,0,0],190);floor(s,0);await shot(s,persp(19,[6,480,95],[6,0,2]),1800,1260,'boards.png',nt)}
+if(what.includes('backs')){const s=scene();
+  const mk=async(shell,b)=>{const g=new T.Group(),t=top.main;g.add(await part(shell,mat.case),await part('plate',mat.plate),keys());
+    g.add(sh(box(57.9,21.9,8.7,8.7,9,12.6,mat.black,.2)),sh(cyl(62.25,26.25,10.3,13.05,13.45,mat.glass)),cyl(62.25,26.25,4.2,13.46,13.5,mat.dark),cyl(62.25,26.25,2.2,13.5,13.52,M('#26405c',{roughness:.1,metalness:.5})));
+    g.add(await board('ports'),await board(b));return g};
+  const knob=(x,y,a)=>{const k=new T.Group(),h=new T.Mesh(new T.SphereGeometry(3.6,48,24,0,7,0,.92),mat.steel);h.scale.y=1.15;h.position.y=-2.5;const c=new T.Mesh(new T.CylinderGeometry(1,1,.3,6),mat.black);c.position.y=1.5;k.add(h,c);k.rotation.z=a;k.position.copy(P(x,y,4.5));return sh(k)};
+  const a=await mk('shell-thermal','thermal'),b=await mk('shell-body','body');b.add(knob(0,140.5,Math.PI/2),knob(70,140.5,-Math.PI/2),knob(46,150,Math.PI));
+  for(const[o,x,n]of[[a,-64,'thermal'],[b,58,'body']]){const d=new T.Group();d.add(lie(o));d.rotation.y=.5;d.position.set(x,0,-8);s.add(d);
+    const e=await board(n),q=P(17,113.4,0);e.position.set(-q.x,-q.y,-Z.small+1.2);const l=new T.Group();l.add(lie(e));l.rotation.y=.5;l.position.set(x+66,0,70);s.add(l)}
+  sun(s,[-170,420,120],[0,0,0],210);floor(s,0);await shot(s,persp(16.5,[0,400,500],[14,0,10]),1600,900,'backs.png')}
 if(what.includes('stack')){const s=scene();const up=+Q.get('g')||36;const L={};const add=(o,k)=>{const g=new T.Group();g.add(o);g.position.z=k*up;s0.add(g);return g};const s0=new T.Group();
   add(display(),-.35);add(await part('plate',mat.plate),.65);add(await board('main'),1.6);add(battery(),3.55);for(const n of['modem','radio','theme','ports'])add(await board(n),2.75);add(await part('shell',mat.case),4.9);add(keys(7),1.6);
   s0.rotation.x=-Math.PI/2;const w=new T.Group();w.add(s0);w.rotation.y=+(Q.get('yaw')||1.05);s.add(w);s.updateMatrixWorld(true);
   const at=(x,y,z,k)=>s0.localToWorld(P(x,y,z+k*up));
   sun(s,[-120,520,120],[0,70,0],210);floor(s,-.5*up);
-  const n=[{t:'Back of the case',u:'hole for the camera',p:at(69,100,10,4.9),x:.815},{t:'Battery',u:'34 × 88 × 6 mm',p:at(67.5,112,9,3.55),x:.815},{t:'Ports board',u:'two USB-C, CAN, speaker',p:at(68,128,8.3,2.75),x:.815},{t:'Main board',u:'processor, charging',p:at(68,134,4.5,1.6),x:.815},{t:'Front plate',p:at(68,138,1,.65),x:.815},{t:'Display',u:'4.0 inches, touch',p:at(5,125,2,-.35),x:.815},
+  const n=[{t:'Back of the case',u:'hole for the camera',p:at(69,100,10,4.9),x:.815},{t:'Battery',u:'NFC coil on its back',p:at(67.5,112,9,3.55),x:.815},{t:'Ports board',u:'two USB-C, CAN, NFC',p:at(68,128,8.3,2.75),x:.815},{t:'Main board',u:'processor, charging',p:at(68,134,4.5,1.6),x:.815},{t:'Front plate',p:at(68,138,1,.65),x:.815},{t:'Display',u:'4.0 inches, touch',p:at(5,125,2,-.35),x:.815},
    {t:'Three small boards',u:'4G, radio, sensors',p:at(2,18,8.3,2.75),x:.2},{t:'Camera',p:at(35,24,6,1.6),x:.2}];
   const e=(+Q.get('el')||.5),d=900,cam=persp(18.5,[0,84+d*Math.sin(e),d*Math.cos(e)],[0,84,0]);await shot(s,cam,1600,1500,'stack.png',Q.get('raw')?[]:n)}
 post('done','');
