@@ -1,4 +1,4 @@
-# Hardware notes: processor, CAN, boards, power metering, light, UV, USB-C, radio, sound and keys
+# Hardware notes: processor, CAN, boards, power metering, light, UV, NFC, USB-C, radio, sound and keys
 
 Read from sellers' and makers' pages from 30 December 2026 to 1 January 2027. Nothing here has been built or measured for
 PocketCraft. The EFR32MG24, the ESP32-C5 and the division into boards are decided; the rest are proposals.
@@ -78,8 +78,8 @@ The connector, the thickness and the way a board is recognised are proposals.
 | **Main** | STM32, memory, power path and charging, metering, sound, display connector | Stays the same |
 | **Modem** | 4G modem, SIM, its antenna connector | Networks and countries differ, and a network is shut down one day |
 | **Radio** | EFR32MG24, ESP32-C5, their antennas at the board's edge | Standards move on; the radios change without a new main board |
-| **Ports** | Two USB-C, CAN, their fuses | Wears out and takes the knocks |
-| **Theme** | Light and UV sensors first; then what somebody needs: a barcode reader, a temperature probe, an instrument | The place for other people's ideas |
+| **Ports** | Two USB-C, CAN, their fuses, NFC | Wears out and takes the knocks |
+| **Theme** | What somebody needs: a thermal camera, a barcode reader, a temperature probe, an instrument | The place for other people's ideas |
 
 - **The connector**: Hirose DF40 with 60 contacts, plug DF40C-60DP-0.4V(51) on the small board (DigiKey 6163) and socket
   DF40HC(3.0)-60DS-0.4V(51) on the main one (14027), 3 mm between the boards. [Its maker gives](https://www.farnell.com/datasheets/1824826.pdf) 0.3 A a
@@ -106,7 +106,9 @@ out from visible and infrared light.
 | AS7341 | Spectral sensor with eight bands of visible light, I2C | DigiKey 6154, but not recommended for new designs |
 | AS7343 | Its follower, more bands | DigiKey: obsolete, none in stock |
 
-Proposal: AS7341 for the desk model, on a small board of its own so that it can be changed. It needs a diffuser above it. It
+Chosen: AS7341, on the main board above the display, left of the earpiece. There it sees the light that falls on the face of the device while
+somebody reads it, and the theme board's place stays free. Being on its way out is no obstacle in a device made for development; a product
+would look again. It has a 1.8 V regulator of its own and sits on the 3.3 V bus, which its pins allow. It needs a diffuser above it. It
 gives a coarse spectrum, enough to tell lamps from daylight; it is not a laboratory spectrometer.
 
 ## Ultraviolet
@@ -117,7 +119,9 @@ gives a coarse spectrum, enough to tell lamps from daylight; it is not a laborat
 | LTR-390UV-01 | One UV channel and ambient light, I2C | the chip none, and Mouser calls it obsolete; Adafruit's board 4831 with it: DigiKey 350 |
 | GUVB-S11SD | UVB photodiode, needs an amplifier | DigiKey 1611 |
 
-Proposal: the LTR-390 board in the desk model, AS7331 on the later board if it can be had.
+Chosen: the photodiode, because it is the one that can be had, beside the light sensor. It gives about 1.4 nA for each step of the UV index. An OPA376 over
+44 MΩ makes 62 mV of that, above a zero of 0.1 V, for the processor's converter. The program can switch its supply off and so see its own zero.
+Such a high resistance hears everything: the amplifier stands 4 mm from the diode, and the board has to be clean there.
 
 What it can tell: the UV index, and the dose at the sensor in SED (1 SED = 100 J/m2 of UV weighted by how it burns skin; UV
 index = 40 × the weighted W/m2). The World Health Organization advises
@@ -220,9 +224,31 @@ Where they stand: [hw/stack](../hw/stack/README.md). Stock is DigiKey's on 1 Jan
   processor switches both with one line. The 2.8 V reaches the processor's 3.3 V inputs, which want 2.31 V.
 - The sensor's clock is 20 MHz from a timer, brought down to 2.8 V by two resistors. Reset and power-down are open drain with a pull-up to 2.8 V.
 
+## NFC and RFID
+
+On the port board: **ST25R3916B** ([datasheet](https://www.st.com/resource/en/datasheet/st25r3916b.pdf)), 1753 at JLCPCB on 2 January 2027.
+It works both ways at 13.56 MHz:
+
+| | |
+|---|---|
+| Reads and writes | NFC-A, NFC-B, NFC-F and NFC-V tags: stickers, cards, Mifare Ultralight and NTAG, ISO 15693 labels |
+| Answers as a card | NFC-A and NFC-F |
+| Does not | pay (a bank wants a certified secure element), open what is encrypted, hear 125 kHz or UHF tags |
+
+- **The coil lies on the battery**, three turns of flexible circuit about 32 × 58 mm over a ferrite sheet, 0.3 mm together. Without the ferrite the cell's metal takes the field.
+  Its two tails are soldered to lands on the port board.
+- **The values round it are a first calculation** ([match.py](../hw/nfc/match.py)): about 1.5 µH with the ferrite, 20 Ω between the two drivers, 0.12 A from 3.3 V while the field is on.
+  The real coil is measured first and the capacitors follow it. Places for two more capacitors are there, empty.
+- **It has an I²C bus of its own.** Its address, 0x50, cannot be changed, and the modem board's memory has the same one.
+- The two halves of the antenna's circuit are mirror images on one layer with ground under them, no via.
+- Range is not promised: some centimetres is usual for a coil of this size, and metal behind it costs part of that.
+
+**125 kHz** (old door tags, animal chips) needs a wire coil on a ferrite rod and a chip of its own, for example HTRC110 at 5 V, which reads and writes. It would be a theme board; not drawn.
+**UHF** (warehouse labels, metres away) is a radio transmitter with its own rules, and is left out.
+
 ## Thermal camera
 
-An option on a board of its own: the **thermal board** takes the theme board's place and connector, and the light and UV sensors make room for it.
+An option on a board of its own: the **thermal board** takes the theme board's place and connector. The light and UV sensors are on the main board and work beside it.
 Nothing changes on the main board: the SPI, I²C, two interrupts and a supply the processor can cut are there already.
 
 Chosen: **FLIR Lepton 3.5** (500-0771-01), from its [datasheet](https://groupgets-files.s3.amazonaws.com/purethermal/Lepton%20Engineering%20Datasheet%20Rev%20400%20(500-0659-00-09).pdf).

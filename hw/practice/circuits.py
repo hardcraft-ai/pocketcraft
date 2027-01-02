@@ -9,6 +9,7 @@ R4, C4, C6, C8 = ("Resistor_SMD:R_0402_1005Metric", "Capacitor_SMD:C_0402_1005Me
 PLUG, SOCKET = "pocketcraft:Hirose_DF40C-60DP-0.4V_2x30_P0.40mm", "pocketcraft:Hirose_DF40HC-3.0-60DS-0.4V_2x30_P0.40mm"
 UFL = ("Connector:Conn_Coaxial_Small", "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical", "U.FL")
 NMOS = ("Transistor_FET:DMG1012T", "", "DMG1012T")
+L8 = "Inductor_SMD:L_1008_2520Metric"
 EEPROM = ("Memory_EEPROM:24AA025E-OT", "", "24AA025E48")
 SCREW = ("Mechanical:MountingHole", "MountingHole:MountingHole_2.2mm_M2", "M2")
 USBC = ("Connector:USB_C_Receptacle_USB2.0_16P", "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "USB4105")
@@ -51,8 +52,8 @@ LINKS = {
                   TH_SCK=28, TH_MISO=30, TH_MOSI=32, TH_CS=36),
     "ports": link({"VBUS_IN": range(1, 7), "CAN_5V": range(13, 16)}, range(7, 13), VBUS_PER=(16, 17, 44, 45),
                   PWR_CC1=18, PWR_CC2=20, PWR_DP=42, PWR_DM=40,  # the pair beside the charger
-                  GND=(19, 21, 26, 27, 32, 33, 38, 39), USB_DP=28, USB_DM=30,
-                  CAN_H=34, CAN_L=36, SPK_P=(23, 25), SPK_N=(29, 31), I2C2_SCL=22, I2C2_SDA=24, **{"+3V3": (41, 43)}),
+                  GND=(19, 26, 27, 32, 33, 38, 39), USB_DP=28, USB_DM=30,
+                  CAN_H=34, CAN_L=36, SPK_P=(23, 25), SPK_N=(29, 31), NFC_IRQ=35, NFC_SCL=37, NFC_SDA=21, I2C2_SCL=22, I2C2_SDA=24, **{"+3V3": (41, 43)}),
 }
 
 
@@ -239,6 +240,7 @@ BOARDS["thermal"] = {
     # The processor's 3.3 V signals come down to 3.0 V through dividers and transistors. Reset and power-down are open drain: TH_INT1 and TH_MOSI,
     # which the camera's video port does not use.
     "title": "PocketCraft thermal board: FLIR Lepton (practice)",
+    "place": "theme",
     "layers": 4,
     "parts": {
         "J1": ("Connector_Generic_MountingPin:Conn_02x30_Odd_Even_MountingPin", PLUG, "DF40C-60DP"),
@@ -288,7 +290,7 @@ BOARDS["thermal"] = {
 }
 
 BOARDS["ports"] = {
-    "title": "PocketCraft port board: USB-C twice, CAN, speaker (practice)",
+    "title": "PocketCraft port board: USB-C twice, CAN, speaker, NFC (practice)",
     "layers": 4,
     "parts": {
         "J1": ("Connector_Generic_MountingPin:Conn_02x30_Odd_Even_MountingPin", PLUG, "DF40C-60DP"),
@@ -303,8 +305,41 @@ BOARDS["ports"] = {
         "R1": r("5k1"), "R2": r("5k1"), "R3": r("56k"), "R4": r("56k"), "R5": ("Device:R", "Resistor_SMD:R_0805_2012Metric", "120"),
         "C1": c("10u", C8), "C2": c("100n"), "C3": c("10u", C6), "C4": c("10u", C6), "C5": c("100n"),
         "H1": SCREW, "H2": SCREW,
+        # NFC at 13.56 MHz, reading, writing and answering as a card. The antenna's parts are first values from ../nfc/match.py.
+        "U4": ("pocketcraft:ST25R3916B", "", "ST25R3916B"), "Y1": ("Device:Crystal_GND24", "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", "27.12 MHz"),
+        "FB1": ("Device:FerriteBead", "Inductor_SMD:L_0603_1608Metric", "220R"), "R6": r("2k2"), "R7": r("2k2"),
+        "C10": c("10u", C6), "C11": c("2u2"), "C12": c("10n"), "C13": c("2u2"), "C14": c("10n"), "C15": c("2u2"), "C16": c("10n"), "C17": c("2u2"), "C18": c("10n"),
+        "C19": c("2u2"), "C20": c("1u"), "C21": c("10n"), "C22": c("100n"), "C23": c("15p"), "C24": c("15p"),
+        "L1": ("Device:L", L8, "270n"), "L2": ("Device:L", L8, "270n"), "C25": c("270p"), "C26": c("270p"), "C27": c("47p"), "C28": c("47p"), "C29": c("120p"), "C30": c("120p"),
+        "C31": c("DNP"), "C32": c("DNP"), "R8": ("Device:R", "Resistor_SMD:R_1206_3216Metric", "2R7"), "R9": ("Device:R", "Resistor_SMD:R_1206_3216Metric", "2R7"),
+        "C33": c("8p2"), "C34": c("8p2"), "C35": c("150p"), "C36": c("150p"),
+        "J6": ("Connector_Generic:Conn_01x02", "pocketcraft:Coil_lands_2x_P4.0mm", "NFC coil"),
     },
     "nets": nets("""
+        +3V3      FB1.1 R6.2 R7.2
+        VNFC      FB1.2 C10.1 C11.1 C12.1 C22.1 U4.VDD U4.VDD_TX U4.VDD_IO U4.BSS
+        GND       C10.2 C11.2 C12.2 C13.2 C14.2 C15.2 C16.2 C17.2 C18.2 C19.2 C20.2 C21.2 C22.2 C23.2 C24.2 C25.2 C26.2 C29.2 C30.2 C31.2 C32.2 C35.2 C36.2 Y1.2 Y1.4
+        GND       U4.GND_D U4.GND_A U4.GND_DR1 U4.GND_DR2 U4.VSS U4.GND_PAD U4.MOSI
+        NFC_VD    U4.VDD_D U4.I2C_EN C13.1 C14.1
+        NFC_VA    U4.VDD_A C15.1 C16.1
+        NFC_VRF   U4.VDD_RF U4.VDD_DR C17.1 C18.1
+        NFC_VAM   U4.VDD_AM C19.1
+        NFC_AGD   U4.AGDC C20.1 C21.1
+        NFC_XI    U4.XTI Y1.1 C23.1
+        NFC_XO    U4.XTO Y1.3 C24.1
+        NFC_SCL   U4.SCL R6.1
+        NFC_SDA   U4.SDA R7.1
+        NFC_IRQ   U4.IRQ
+        RFO1      U4.RFO1 L1.1
+        RFO2      U4.RFO2 L2.1
+        RF_F1     L1.2 C25.1 C27.1
+        RF_F2     L2.2 C26.1 C28.1
+        RF_A1     C27.2 C29.1 C31.1 C33.1 R8.1
+        RF_A2     C28.2 C30.1 C32.1 C34.1 R9.1
+        RFI1      U4.RFI1 C33.2 C35.1
+        RFI2      U4.RFI2 C34.2 C36.1
+        COIL1     R8.2 J6.1
+        COIL2     R9.2 J6.2
         VBUS_IN   J2.VBUS D2.1 C1.1 C2.1 U1.VBUS
         VBUS_PER  J3.VBUS C3.1 U2.VBUS R3.1 R4.1
         GND       J2.GND J3.GND J2.SHIELD J3.SHIELD J4.4 J4.MP J5.MP J1.MP D1.2 D2.2 D3.3 U1.GND U2.GND U3.V_{SS} R1.2 R2.2
@@ -328,13 +363,23 @@ BOARDS["ports"] = {
         I2C2_SCL  U3.SCL
         I2C2_SDA  U3.SDA
         """, ("J1", LINKS["ports"])),
-    "fed": ["GND", "+3V3"],
-    "open": ["J1", "J2", "J3"],
-    "groups": {"usbpwr": "J2 U1 D2 C1 C2 R1 R2", "usbper": "J3 U2 C3 R3 R4", "can": "J4 D1 D3 F1 C4 R5 JP1"},
+    "fed": ["GND", "+3V3", "VNFC"],
+    "open": ["J1", "J2", "J3", "U4"],
+    "groups": {"usbpwr": "J2 U1 D2 C1 C2 R1 R2", "usbper": "J3 U2 C3 R3 R4", "can": "J4 D1 D3 F1 C4 R5 JP1",
+               "nfc": "U4 Y1 FB1 R6 R7 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20 C21 C22 C23 C24", "nfcant": "J6 L1 L2 C25 C26 C27 C28 C29 C30 C31 C32 R8 R9 C33 C34 C35 C36"},
     "fixed": {"J1": (35.0, 130.5, "B", 0), "J2": (13.0, 144.825, "B", 0), "J3": (57.0, 144.825, "B", 0), "J4": (35.0, 142.3, "B", 0),
-              "H1": (4.5, 129.5, "F", 0), "H2": (65.5, 129.5, "F", 0)},
+              "H1": (4.5, 129.5, "F", 0), "H2": (65.5, 129.5, "F", 0),
+              # NFC by hand: the drivers look right, each half of the antenna's circuit in a row of its own to the coil's lands by the battery.
+              "U4": (12.5, 133.3, "F", 90), "J6": (33.3, 132.4, "F", 90), "L1": (20.6, 134.4, "F", 0), "L2": (20.6, 130.4, "F", 0), "C25": (23.1, 135.85, "F", -90), "C26": (23.1, 128.95, "F", 90),
+              "C27": (24.2, 134.4, "F", 0), "C28": (24.2, 130.4, "F", 0), "C29": (25.7, 135.85, "F", -90), "C30": (25.7, 128.95, "F", 90), "C31": (26.65, 135.85, "F", -90), "C32": (26.65, 128.95, "F", 90),
+              "C33": (25.7, 133.35, "F", 90), "C34": (25.7, 131.45, "F", -90), "R8": (29.6, 134.4, "F", 0), "R9": (29.6, 130.4, "F", 0), "C18": (16.7, 132.5, "F", 0), "C19": (17.5, 133.95, "F", 0),
+              "C12": (17.5, 134.9, "F", 0), "Y1": (12.5, 139, "F", 180), "J5": (46.2, 131, "F", 0), "U3": (39.3, 130.3, "F", 0), "C16": (15.25, 137.48, "F", -90), "C17": (16.2, 136.28, "F", -90),
+              "C14": (9.75, 137.48, "F", -90), "C22": (8.27, 135.75, "F", 180), "C21": (10.5, 129.12, "F", 90), "C20": (9.02, 129.6, "F", 180), "C35": (12, 129.12, "F", 90), "C36": (8.27, 130.85, "F", 180),
+              "C11": (16.73, 137.75, "F", 0), "C15": (17.73, 136, "F", 0), "C13": (8.27, 136.75, "F", 180), "C23": (15.1, 139.38, "F", -90), "C24": (9.9, 139.37, "F", 90), "C10": (17.275, 139, "F", 0),
+              "FB1": (19.288, 137.5, "F", 180), "R6": (7.8, 133.54, "F", 90), "R7": (8.29, 137.8, "F", 180)},
     "classes": {"Supply 3A": (["VBUS_IN"], 1.0), "Supply 1A": (["VBUS_PER", "CAN_5V", "CAN_5V_OUT"], 0.5), "Speaker": (["SPK_*"], 0.5),
-                "USB90": (["USB_D?", "PWR_D?"], "90"), "Supply": (["+3V3", "GND"], 0.25)},
+                "USB90": (["USB_D?", "PWR_D?"], "90"), "Supply": (["+3V3", "GND", "VNFC"], 0.25),
+                "NFC": (["RFO?", "RF_F?", "RF_A?", "COIL?", "NFC_VRF"], 0.3)},
     "planes": ["GND", "GND"],
 }
 
@@ -402,9 +447,13 @@ MCU = nets("""
     KEY_UP PC4
     KEY_DN PC3
     KEY_ALARM PC5
-    EAR_EN PA5
+    EAR_EN PB2
     MIC_PWR PA7
     PROX_INT PA1
+    UV_ADC PA5
+    NFC_IRQ PC11    # interrupt line 11: the display's TE, PF11, goes to the DSI host and needs no line
+    NFC_SCL PH7     # I2C3, a bus of its own: the NFC chip answers at 0x50, and so does the modem board's memory
+    NFC_SDA PH8
     BOOT0 PH3
     SWDIO PA13
     SWCLK PA14
@@ -458,7 +507,7 @@ MCU = nets("""
     CAM_HREF PA4
     CAM_PCLK PA6
     CAM_XCLK_M PE9   # timer 1: 160 MHz / 8 = 20 MHz
-    CAM_SCL PC0
+    CAM_SCL PC0      # I2C3 is the NFC chip's: these two are driven by the program
     CAM_SDA PC1
     CAM_PWDN PE7
     CAM_RST PE8
@@ -489,6 +538,8 @@ main_parts = {
     "RS1": ("Device:R_Shunt", "", "20m"), "RS2": ("Device:R_Shunt", "", "20m"), "RS3": ("Device:R_Shunt", "", "100m"), "RS4": ("Device:R_Shunt", "", "20m"),
     "SW1": ("Switch:SW_Push", "Button_Switch_SMD:SW_SPST_EVQP7A", "power"), "SW2": ("Switch:SW_Push", "Button_Switch_SMD:SW_SPST_EVQP7A", "louder"), "SW3": ("Switch:SW_Push", "Button_Switch_SMD:SW_SPST_EVQP7A", "quieter"), "SW4": ("Switch:SW_Push", "Button_Switch_SMD:SW_SPST_EVQP7A", "alarm"),
     "LS1": ("Device:Speaker", "pocketcraft:SameSky_CMR-15062S-67", "CMR-15062S-67"), "U18": ("Sensor_Audio:ICS-43434", "", "ICS-43434"),
+    "U23": ("sc:AS7341-DLGM", "", ""), "U24": ("Regulator_Linear:TLV75518PDBV", "", "TLV75518"), "D4": ("Device:D_Photo", "pocketcraft:Genicom_GUVB-S11SD", "GUVB-S11SD"),
+    "U25": ("Amplifier_Operational:OPA376xxDCK", "Package_TO_SOT_SMD:SOT-353_SC-70-5", "OPA376"),
     "U19": ("sc:MAX98357AETE+T", "", ""), "U20": ("sc:VCNL4040M3OE", "", ""), "D3": ("Device:LED", "LED_SMD:LED_0603_1608Metric", "microphone on"),
     "TP1": tp("MOT+"), "TP2": tp("MOT-"), "TP3": tp("VSYS"), "TP4": tp("3V3"), "TP5": tp("5V"), "TP6": tp("GND"),
     **{f"H{i}": SCREW for i in range(1, 6)},
@@ -498,7 +549,7 @@ for _k in ("RS1", "RS2", "RS3", "RS4"):
 _r = {1: "260", 2: "5k23", 3: "30k1", 4: "732k", 5: "100k", 6: "47k", 7: "6k65", 8: "2k2", 9: "2k2", 10: "2k2", 11: "2k2", 12: "4k7", 13: "4k7", 14: "10k",
       15: "10k", 16: "10k", 17: "10k", 18: "10", 19: "100k", 20: "100k", 21: "100k", 22: "100k", 23: "100k", 24: "100k", 25: "100k", 26: "453k", 27: "100k",
       28: "33", 29: "33", 30: "1M", 31: "470k", 32: "100k", 33: "220k", 34: "100k", 37: "210k", 38: "100k", 39: "18", 40: "18", 41: "680", 42: "1k", 43: "1k", 44: "1k", 45: "10k",
-      46: "2k2", 47: "2k2", 48: "10k", 49: "10k", 50: "100", 51: "560", 52: "100k", 53: "1"}
+      46: "2k2", 47: "2k2", 48: "10k", 49: "10k", 50: "100", 51: "560", 52: "100k", 53: "1", 54: "10", 55: "100k", 56: "3k3", 57: "22M", 58: "22M", 59: "1k"}
 main_parts |= {f"R{k}": r(v) for k, v in _r.items()}
 _c = {1: ("1u 25V", C6), 2: ("10u 25V", C8), 3: ("10u", C6), 4: ("10u", C6), 5: ("10u", C6), 6: ("47n",), 7: ("4u7", C6), 8: ("10u", C6), 9: ("22u", C6),
       10: ("22u", C6), 11: ("10u", C6), 12: ("22u", C6), 13: ("22u", C6), 14: ("10u", C6), 15: ("10u", C6), 16: ("10n",), 17: ("100n",), 18: ("100n",),
@@ -507,10 +558,10 @@ _c = {1: ("1u 25V", C6), 2: ("10u 25V", C8), 3: ("10u", C6), 4: ("10u", C6), 5: 
       39: ("10u", C6), 40: ("2u2",), 41: ("2u2",), 42: ("2u2",), 43: ("1u",), 44: ("100n",), 45: ("1u",), 46: ("100n",), 47: ("10u", C6), 48: ("10u", C6),
       49: ("22u", C6), 50: ("10u", C6), 51: ("10u", C6), 52: ("100n",), 53: ("100n",), 54: ("1u",), 55: ("3n3",),
       56: ("100n",), 57: ("10u", C6), 58: ("100n",), 59: ("100n",), 76: ("2u2",),
-      77: ("1u",), 78: ("2u2",), 79: ("100n",), 80: ("2u2",), 81: ("2u2",), 82: ("100n",), 83: ("2u2",),
+      77: ("1u",), 78: ("2u2",), 79: ("100n",), 80: ("2u2",), 81: ("2u2",), 82: ("100n",), 83: ("2u2",), 84: ("1u",), 85: ("1u",), 86: ("100n",), 87: ("1u",), 88: ("100n",), 89: ("100p",), 90: ("10n",),
       **{i: ("100n",) for i in range(60, 76)}}
 main_parts |= {f"C{k}": c(*v) for k, v in _c.items()}
-_gc = " ".join(f"C{k}.2" for k in _c if k not in (6, 30))
+_gc = " ".join(f"C{k}.2" for k in _c if k not in (6, 30, 89))
 _vdd = " ".join(f"C{k}.1" for k in range(60, 76))
 main_nets = nets(f"""
     GND     {_gc} U1.VSS U1.VSSA U1.VSSDSI U1.VSSSMPS U1.VREF-
@@ -725,6 +776,19 @@ main_nets = nets(f"""
     SWDIO   J7.SWDIO
     SWCLK   J7.SWCLK
     SWO     J7.SWO
+    # The colour of the light: eight bands. Its I2C pins take 3.6 V, so they sit on the 3.3 V bus as they are.
+    +3V3    U24.IN U24.EN C84.1 R54.1
+    +1V8_L  U24.OUT C85.1 C86.1 U23.VDD
+    GND     U24.GND U23.GND U23.PGND U25.2 R56.2
+    I2C1_SCL U23.SCL
+    I2C1_SDA U23.SDA
+    # Ultraviolet: about 1.4 nA for each step of the UV index, through 44 Mohm: 62 mV a step. 0.1 V is the zero, so that the dark reading is seen too.
+    UV_VDD  R54.2 C87.1 U25.5 R55.1
+    UV_REF  R55.2 R56.1 C88.1 U25.1 D4.A
+    UV_IN   D4.K U25.3 R57.1 C89.1
+    UV_MID  R57.2 R58.1
+    UV_OUT  R58.2 C89.2 U25.4 R59.1
+    UV_ADC  R59.2 C90.1
     # camera: an OV5640 module with the usual 24-contact cable (Seeed 114993115). Its contacts are on the face away from the lens, so contact n
     # of the cable lies on contact 25 - n of J8. J8.1 and J8.2, the cable's 24 and 23, feed the motor of the autofocus. All its supplies are off when no picture is taken, as its maker asks
     # for 2.8 V signals. 1.5 V comes after 2.8 V: its regulator lives on it. R53 and C80 keep the sensor's analog supply quiet.
@@ -763,18 +827,23 @@ BOARDS["main"] = {
     "layers": 6,
     "parts": main_parts,
     "nets": main_nets,
-    "fed": ["GND", "+3V3", "VBUS_IN", "VDD11", "BAT", "SW_SMPS", "MIC_PWR"],
-    "open": ["U1", "U2", "U3", "U6", "U11", "U13", "U19", "U21", "U22", "J1", "J2", "J3", "J4", "J8"],
+    "fed": ["GND", "+3V3", "VBUS_IN", "VDD11", "BAT", "SW_SMPS", "MIC_PWR", "UV_VDD"],
+    "open": ["U1", "U2", "U3", "U6", "U11", "U13", "U19", "U21", "U22", "U23", "U24", "J1", "J2", "J3", "J4", "J8"],
     # In front: what a face and a hand need, and the display's own parts in the strip under it.
-    "back": "U14 L4 D1 C28 C29 C30 R35 C52 C53 R12 R13 TP1 TP2 LS1 U20 C59 C76 R45 D3 R41 SW4 R44",
+    "back": "U14 L4 D1 C28 C29 C30 R35 C52 C53 R12 R13 TP1 TP2 LS1 U20 C59 C76 R45 D3 R41 SW4 R44 U23 U24 U25 D4 C84 C85 C86 C87 C88 C89 C90 R54 R55 R56 R57 R58 R59",
     "groups": {"charger": "U2 L1 C1 C2 C3 C4 C5 C6 C7 C8 R1 R2 R3", "buck": "U3 L2 C9 C10 C11 C55 R26 R27", "boost": "U4 L3 C12 C13 C14 R4 R5",
                "usbout": "U5 RS3 C15 C49 R6 R15", "canout": "U6 RS4 C16 C50 C51 R7 R30 R31", "can": "U7 C17 C18", "meter": "U8 C19 C20",
                "sw4g": "U15 RS2 C31 C54", "swrf": "U16 C32", "swth": "U17 C33", "flash": "U9 C21", "ram": "U10 C22", "amp": "U11 C23 C24",
-               "haptic": "U13 C26 C27", "light": "U14 L4 D1 C28 C29 C30 R35", "hse": "Y1 C34 C35", "lse": "Y2 C36 C37", "smps": "L5 C39 C40", "ear": "U19 C57 C58 R37 R38 R39 R40", "near": "U20 C59 C76 R45", "miclight": "D3 R41",
+               "haptic": "U13 C26 C27", "light": "U14 L4 D1 C28 C29 C30 R35", "hse": "Y1 C34 C35", "lse": "Y2 C36 C37", "smps": "L5 C39 C40", "ear": "U19 C57 C58 R37 R38 R39 R40", "near": "U20 C59 C76 R45", "miclight": "D3 R41", "colour": "U23 U24 C84 C85 C86", "uv": "U25 D4 C87 C88 C89 C90 R54 R55 R56 R57 R58 R59",
                "mic": "U12 C25", "mic2": "U18 C56", "dispsup": "J6 C52 C53 R12 R13", "camera": "J8 C79 C80 C82 C83 R53 R46 R47 R48 R49", "camsup": "U21 U22 C77 C78 C81 R52", "camclk": "R50 R51"},
     "fixed": {"J1": (17.0, 53.0, "F", 0), "J2": (20.0, 81.5, "F", 0), "J3": (13.0, 121.5, "F", 0), "J4": (35.0, 130.5, "F", 0),
               "U1": (12.5, 108.7, "F", 180),  # turned: the display's pairs and the memories' pins look right, where there is room
               "J6": (44.0, 131.6, "B", 0), "LS1": (35.0, 19.6, "B", 0), "U20": (50.0, 20.0, "B", 90), "D3": (56.8, 20.0, "B", 0), "SW4": (66.95, 19.4, "B", 90),
+              # Above the display, left of the earpiece: the colour of the light and the ultraviolet, each behind a window.
+              "U23": (8.6, 19.6, "B", 90), "D4": (13.2, 19.6, "B", 0),
+              "C28": (58.15, 127.3, "B", -90), "R45": (46.6275, 18.95, "B", -180), "U24": (4.5, 19.6, "B", -90), "U25": (17.6, 19.4, "B", 0), "C84": (6.7, 21.9675, "B", 90), "C85": (2.2, 18.9425, "B", 90),
+              "C86": (7.845, 17.885, "B", -180), "C87": (16.0325, 17.75, "B", 0), "C88": (17.9575, 17.75, "B", 0), "C89": (20.4175, 19.8, "B", -180), "C90": (19.2625, 21.55, "B", -180), "R54": (15.5125, 19.26, "B", -90),
+              "R55": (19.9475, 17.5, "B", 0), "R56": (20.6875, 21.26, "B", 90), "R57": (17.1775, 21.05, "B", 0), "R58": (15.6675, 21.56, "B", 90), "R59": (17.2725, 22.05, "B", -180),
               "TP1": (23.6, 127.4, "B", 0), "TP2": (26.0, 127.4, "B", 0),
               # A floor plan for the rest: one part of each block. Left alone, the placer put everything by the MCU and left the top half empty.
               # The charger by hand: coil at SW, PMID's and BTST's capacitors at their pins, VSYS and battery to the right.

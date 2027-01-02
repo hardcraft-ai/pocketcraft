@@ -11,12 +11,12 @@ where the table says so, but a clean check says that the copper matches the draw
 
 | Board | Size | Layers | Parts | Nets | Links open | Rule errors | Track | Vias |
 |---|---|---|---|---|---|---|---|---|
-| Theme | 31 × 25 mm | 4 | 21 | 11 | 0 | 0 | 171 mm | 63 |
+| Theme, an example with a light sensor | 31 × 25 mm | 4 | 21 | 11 | 0 | 0 | 171 mm | 63 |
 | Thermal, in the theme board's place | 31 × 25 mm | 4 | 34 | 21 | 0 | 0 | 466 mm | 141 |
-| Ports | 67 × 22.1 mm | 4 | 25 | 21 | 0 | 0 | 565 mm | 96 |
+| Ports | 67 × 22.1 mm | 4 | 62 | 42 | 0 | 0 | 1016 mm | 158 |
 | Radio | 24 × 33.8 mm | 4 | 19 | 24 | 0 | 0 | 421 mm | 116 |
 | Modem | 31 × 49 mm | 4 | 45 | 48 | 0 | 0 | 1100 mm | 251 |
-| Main | 67 × 120.5 mm | 8 | 196 | 189 | 0 | 0 | 10116 mm | 911 |
+| Main | 67 × 120.5 mm | 8 | 213 | 199 | 0 | 0 | 10071 mm | 899 |
 
 The first main board had one link open and no earpiece, microphones, keys or motor. With them on it, it closes, for two reasons:
 
@@ -34,6 +34,10 @@ ten minutes instead of an hour. In the last run one stayed open, and closed when
 Checked by KiCad 10.0.8, each board held to its schematic. The schematic of the main board has four electrical check errors
 left on purpose: two output pins of one chip joined, as its datasheet asks (BQ25895 SYS and SW, TPS22810 VOUT and QOD), and two microphones on one
 data line, which take turns (one is left, the other right).
+
+**The light and UV sensors and the NFC chip** came on 2 January 2027. On the main board the first try ended in a ring: each net laid closed the way of another. Three
+signals moved to free balls at the rim, and the whole board was routed again. On the port board the placer spread the antenna's circuit over 20 mm and put supply capacitors a centimetre from their
+pins, with every check clean. So that part is placed by hand in [circuits.py](circuits.py): drivers, filter, matching and the coil's lands in two mirrored rows.
 
 No part under a small board touches a part on the main board: [clash.py](clash.py) takes the usual height of each package, a
 3.0 mm gap and 0.3 mm of air.

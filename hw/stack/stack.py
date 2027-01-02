@@ -81,7 +81,7 @@ def build(d):
         lo, hi = ("main0", "main1") if p["board"] == "main" else ("small0", "small1")
         z0, z1 = (z[hi], z[hi] + p["t"]) if p["side"] == "back" else (z[lo] - p["t"], z[lo])
         boxes.append(box(p["name"], p["x"], p["y"], p["w"], p["h"], z0, z1, "part", board=p["board"],
-                         kind=p["kind"], overhang=p.get("overhang", False), key=p.get("key"), port=p.get("port"), lens=p.get("lens"), hump=p.get("hump", False)))
+                         kind=p["kind"], overhang=p.get("overhang", False), key=p.get("key"), port=p.get("port"), lens=p.get("lens"), hump=p.get("hump", False), window=p.get("window")))
     return boxes, z
 
 
@@ -181,7 +181,7 @@ def figures(d, boxes, z):
     return {
         "thickness": z["back"],
         "battery_mah": round(cm3 * b["mah_per_cm3"], -2),
-        "battery_room": z["inside"] - z["main1"] - b["tape"] - b["t"],
+        "battery_room": z["inside"] - z["main1"] - b["tape"] - b["t"] - b.get("coil", 0),
         "can_to_cover": can["z0"] - d["device"]["front_wall"],
         "main_part_height": d["heights"]["gap"] - d["rules"]["under_small"],
         "boards": {n: (max(p[0] for p in v["points"]) - min(p[0] for p in v["points"]),
@@ -259,10 +259,10 @@ def draw_back(d, boxes, z):
             if b["key"] if b["what"] == "part" else False:
                 continue
             if b["what"] == "part" and b["w"] < 5:  # too small for a name: below it
-                body.append(text(fx(b["x"], b["w"]) + b["w"] / 2, oy + 25, {"Nearness and light sensor": "near", "Microphone light": "light"}
+                body.append(text(fx(b["x"], b["w"]) + b["w"] / 2, oy + 25, {"Nearness and light sensor": "near", "Microphone light": "light", "Light colour sensor": "colour", "UV sensor": "UV"}
                                  .get(b["name"], b["name"]), 2.1, "middle", "#fff"))
                 continue
-            label = b["name"].split(" (")[0].replace("Light and UV sensors", "Sensors").replace("Display connector", "Display conn.").replace("Vibration motor", "Motor").replace("Camera connector", "Camera conn.")
+            label = b["name"].split(" (")[0].replace("Theme: room for one's own", "yours").replace("NFC chip", "NFC").replace("NFC matching", "antenna match").replace("Display connector", "Display conn.").replace("Vibration motor", "Motor").replace("Camera connector", "Camera conn.")
             words = label.split(", ") if b["what"] == "part" else [f"Battery {b['w']:.0f} x {b['h']:.0f} x {b['z1'] - b['z0']:.0f}"]
             for i, line in enumerate(words):
                 body.append(text(fx(b["x"], b["w"]) + b["w"] / 2, oy + b["y"] + b["h"] / 2 + 0.8 + (i - (len(words) - 1) / 2) * 2.5,
@@ -282,7 +282,7 @@ def draw_back(d, boxes, z):
                 body.append(f'<circle cx="{fx(x, 0):.2f}" cy="{oy + y:.2f}" r=".8" fill="#fff" stroke="{INK}" stroke-width=".18"/>')
                 body.append(text(fx(x, 0), oy + y + (4.6 if y < 75 else -1.5), "mic", 2.1, "middle", "#fff"))
         if not front:
-            for name, at in (("MODEM", (22, 58)), ("RADIO", (28.3, 89.5)), ("THEME", (25, 116)), ("PORTS", (24, 136))):
+            for name, at in (("MODEM", (22, 58)), ("RADIO", (28.3, 89.5)), ("THEME", (25, 116)), ("PORTS", (39, 142))):
                 body.append(text(ox + at[0], oy + at[1], name, 2.3, "middle", "#fff"))
         else:
             body.append(text(ox + 35, oy + 70, "MAIN", 3, "middle", "#fff"))

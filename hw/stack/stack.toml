@@ -36,6 +36,7 @@ w = 34
 h = 88
 t = 6.0
 tape = 0.2
+coil = 0.3            # the NFC coil and its ferrite sheet, on the back of the cell: taken from the room it has to swell
 kind = "est"
 mah_per_cm3 = 125     # from a 6 x 50 x 80 mm cell sold as 3000 mAh, size read from its name
 
@@ -153,7 +154,7 @@ t = 2.2
 kind = "maker"
 
 [[part]]
-name = "Light and UV sensors"
+name = "Theme: room for one's own"
 board = "theme"
 side = "back"
 x = 4.0
@@ -206,6 +207,28 @@ w = 15
 h = 11
 t = 3.0
 kind = "est"
+
+[[part]]
+name = "NFC chip"
+board = "ports"
+side = "back"
+x = 9.4
+y = 130.2
+w = 6.2
+h = 6.2
+t = 1.0
+kind = "maker"
+
+[[part]]
+name = "NFC matching"
+board = "ports"
+side = "back"
+x = 18.7
+y = 128.0
+w = 16.3
+h = 8.8
+t = 2.1               # its two coils; the rest is under 1 mm
+kind = "maker"
 
 # With the thermal board in the theme board's place (stack.py --thermal) this stands there instead of the light and UV sensors:
 # a FLIR Lepton 3.5 in its socket. It is higher than the room behind the board, so the cover gets a hump over it.
@@ -270,6 +293,30 @@ w = 4
 h = 2
 t = 1.1
 kind = "maker"
+
+[[part]]
+name = "Light colour sensor"
+board = "main"
+side = "front"
+x = 7.6
+y = 18.05
+w = 2.0
+h = 3.1
+t = 1.0
+kind = "maker"
+window = 3.0          # a hole with a diffuser in it
+
+[[part]]
+name = "UV sensor"
+board = "main"
+side = "front"
+x = 11.8
+y = 17.85
+w = 2.8
+h = 3.5
+t = 1.9
+kind = "maker"
+window = 3.6          # thin PTFE or nothing: glass and most plastics stop UV-B
 
 [[part]]
 name = "Microphone light"
