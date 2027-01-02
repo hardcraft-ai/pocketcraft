@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The two modules KiCad has no drawing of, and the symbols of the ESP32-C5 and the ST25R3916B: pocketcraft.kicad_sym and two footprints, from the makers' documents.
+"""The two modules KiCad has no drawing of, and the symbols of the ESP32-C5, the ST25R3916B and the ADS1292: pocketcraft.kicad_sym and two footprints, from the makers' documents.
 
 EG25-G: Quectel, EG25-G Hardware Design V1.4, figure 2 (pins) and figure 46 (lands). MGM240P: Silicon Labs, data sheet rev. 1.0, table 6.1
 and figure 8.3. Lepton socket, Molex 1050281001: Molex's drawing could not be fetched; four open footprints of others (Digi-Key, Cacophony Project,
@@ -31,7 +31,10 @@ C5 = dict(enumerate("GND 3V3 EN IO2 IO3 IO0 IO1 IO6 IO7 IO8 IO9 IO10 IO13 IO14 I
 # ST DS13541 rev. 11, table 3, the QFN column. Pin 33 is the pad under it.
 NFC = dict(enumerate("VDD_IO TAD1 VDD_D XTO XTI GND_D VDD_A VDD VDD_RF VDD_TX VDD_AM GND_DR1 RFO1 VDD_DR RFO2 GND_DR2 EXT_LM AAT_A AAT_B I2C_EN VSS RFI1 RFI2 "
                      "AGDC TAD2 GND_A IRQ MCU_CLK BSS SCL MOSI SDA GND_PAD".split(), 1))
-POWER = {"VBAT_RF", "VBAT_BB", "VDD", "3V3", "VDD_IO", "VDD_TX", "VSS"}
+# TI SBAS502C, pin functions; the same numbers in both packages. Pins 31 and 32 are a third input, or the breathing signal of the ADS1292R.
+ECG = dict(enumerate("PGA1N PGA1P IN1N IN1P IN2N IN2P PGA2N PGA2P VREFP VREFN VCAP1 AVDD AVSS CLKSEL PWDN/RESET START CLK CS DIN SCLK DOUT DRDY DVDD DGND "
+                     "GPIO2 GPIO1 VCAP2 RLDINV RLDIN RLDOUT IN3P IN3N".split(), 1))
+POWER = {"AVDD", "AVSS", "DVDD", "DGND", "VBAT_RF", "VBAT_BB", "VDD", "3V3", "VDD_IO", "VDD_TX", "VSS"}
 
 
 def symbol(name, pins, footprint, sheet):
@@ -151,6 +154,7 @@ if __name__ == "__main__":
     body = [symbol("EG25-G", EG25, "Quectel_EG25-G", "https://www.quectel.com/product/lte-eg25-g"),
             symbol("MGM240P", MG24, "SiliconLabs_MGM240P", "https://www.silabs.com/wireless/zigbee/efr32mg24-series-2-modules"),
             symbol("ESP32-C5-WROOM-1", C5, "ESP32-C5-WROOM-1", "https://documentation.espressif.com/esp32-c5-wroom-1_wroom-1u_datasheet_en.pdf"),
-            symbol("ST25R3916B", NFC, "Package_DFN_QFN:VQFN-32-1EP_5x5mm_P0.5mm_EP3.5x3.5mm_ThermalVias", "https://www.st.com/resource/en/datasheet/st25r3916b.pdf")]
+            symbol("ST25R3916B", NFC, "Package_DFN_QFN:VQFN-32-1EP_5x5mm_P0.5mm_EP3.5x3.5mm_ThermalVias", "https://www.st.com/resource/en/datasheet/st25r3916b.pdf"),
+            symbol("ADS1292", ECG, "Package_QFP:TQFP-32_5x5mm_P0.5mm", "https://www.ti.com/lit/ds/symlink/ads1292.pdf")]
     (HERE / "pocketcraft.kicad_sym").write_text('(kicad_symbol_lib\n\t(version 20251024)\n\t(generator "pocketcraft")\n' + "\n".join(body) + "\n)\n")
     print("written", len(EG25), len(MG24), len(C5))

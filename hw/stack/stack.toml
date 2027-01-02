@@ -245,6 +245,104 @@ kind = "maker"
 hump = true
 lens = [25.4, 108.6]  # taken as the middle of the body
 
+# With the body board in the theme board's place (stack.py --body): a pulse sensor at the bottom of a well in the back, and three electrodes in the
+# walls for an ECG, one under a finger of each hand and one at the lower end for a leg. An electrode is an M3 x 6 button-head screw of stainless
+# steel; what is given is the room inside for its soldering tag and its nut, which lies with two flats towards the front and the back.
+[[body]]
+name = "Pulse sensor (MAX30101)"
+board = "theme"
+side = "back"
+x = 10.85
+y = 107.2
+w = 3.3
+h = 5.6
+t = 1.55
+kind = "maker"
+well = [12.5, 110.0, 18.0, 9.0]   # middle, width at the back, width at the sensor
+
+[[body]]
+name = "ECG chip (ADS1292)"
+board = "theme"
+side = "back"
+x = 21.8
+y = 105.1
+w = 7.0
+h = 7.0
+t = 1.2
+kind = "maker"
+
+[[body]]
+name = "1.8 V for the pulse sensor"
+board = "theme"
+side = "back"
+x = 2.4
+y = 101.75
+w = 3.0
+h = 2.9
+t = 1.45
+kind = "maker"
+
+[[body]]
+name = "Body board's memory"
+board = "theme"
+side = "back"
+x = 3.5
+y = 118.85
+w = 3.0
+h = 2.9
+t = 1.45
+kind = "maker"
+
+[[body]]
+name = "Pulse sensor's capacitor"
+board = "theme"
+side = "back"
+x = 13.3
+y = 115.6
+w = 0.8
+h = 1.6
+t = 0.9
+kind = "maker"
+
+[[body]]
+name = "Electrode, left side"
+board = "ports"
+side = "front"
+x = 1.5
+y = 137.3
+w = 4.5
+h = 6.4
+t = 5.5
+z = 1.75              # from the front, not from its board: it hangs in the wall
+kind = "maker"
+electrode = [0, 140.5]
+
+[[body]]
+name = "Electrode, right side"
+board = "ports"
+side = "front"
+x = 64.0
+y = 137.3
+w = 4.5
+h = 6.4
+t = 5.5
+z = 1.75
+kind = "maker"
+electrode = [70, 140.5]
+
+[[body]]
+name = "Electrode, lower end"
+board = "ports"
+side = "front"
+x = 42.8
+y = 144.0
+w = 6.4
+h = 4.5
+t = 5.5
+z = 1.75
+kind = "maker"
+electrode = [46, 150]
+
 # One camera, to the back, for documenting work. A module of the OV5640 kind: its maker says 8.5 x 8.5 x less than 6 mm.
 [[part]]
 name = "Camera"

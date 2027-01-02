@@ -4,6 +4,7 @@
   python3 stack.py                      check and print the figures
   python3 stack.py --set heights.gap=2.5   the same with one figure changed
   python3 stack.py --thermal            with the thermal board in the theme board's place
+  python3 stack.py --body               with the body board there, and its three electrodes in the walls
   python3 stack.py --json               the figures as JSON, for boards.py
   python3 stack.py --svg                write back.svg, section.svg and exploded.svg
 """
@@ -18,11 +19,13 @@ SCREW = 4.4  # head or spacer round an M2 hole
 EPS = 1e-6
 
 
-def load(changes=(), thermal=False):
+def load(changes=(), thermal=False, body=False):
     d = tomllib.loads((HERE / "stack.toml").read_text())
-    lepton = d.pop("thermal")
+    lepton, sensors = d.pop("thermal"), d.pop("body")
     if thermal:
         d["part"] = [p for p in d["part"] if p["board"] != "theme"] + [lepton]
+    if body:
+        d["part"] = [p for p in d["part"] if p["board"] != "theme"] + sensors
     for c in changes:
         key, val = c.split("=")
         *path, last = key.split(".")
@@ -80,8 +83,10 @@ def build(d):
     for p in d["part"]:
         lo, hi = ("main0", "main1") if p["board"] == "main" else ("small0", "small1")
         z0, z1 = (z[hi], z[hi] + p["t"]) if p["side"] == "back" else (z[lo] - p["t"], z[lo])
+        if "z" in p:
+            z0, z1 = p["z"], p["z"] + p["t"]
         boxes.append(box(p["name"], p["x"], p["y"], p["w"], p["h"], z0, z1, "part", board=p["board"],
-                         kind=p["kind"], overhang=p.get("overhang", False), key=p.get("key"), port=p.get("port"), lens=p.get("lens"), hump=p.get("hump", False), window=p.get("window")))
+                         kind=p["kind"], overhang=p.get("overhang", False), key=p.get("key"), port=p.get("port"), lens=p.get("lens"), hump=p.get("hump", False), window=p.get("window"), well=p.get("well"), electrode=p.get("electrode")))
     return boxes, z
 
 
@@ -143,7 +148,7 @@ def check(d):
                 faults.append(f"{b['name']}: in the room of the {k['name']}")
         if b["what"] == "part":
             on = inside_outline(b, rects(d["boards"][b["board"]]["points"]))
-            if on < 1 - 1e-4 and not b["overhang"]:
+            if on < 1 - 1e-4 and not b["overhang"] and not b["electrode"]:
                 faults.append(f"{b['name']}: only {on:.0%} on its board")
     for i, a in enumerate(boxes):
         for b in boxes[i + 1:]:
@@ -358,7 +363,7 @@ def draw_exploded(d, boxes, z):
 
 def main(argv):
     changes = [argv[i + 1] for i, a in enumerate(argv) if a == "--set"]
-    d = load(changes, "--thermal" in argv)
+    d = load(changes, "--thermal" in argv, "--body" in argv)
     faults, boxes, z = check(d)
     if "--json" in argv:
         print(json.dumps(d))

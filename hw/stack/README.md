@@ -70,6 +70,14 @@ A [FLIR Lepton](../../docs/hardware.md#thermal-camera) fits in the theme board's
 python3 stack.py --thermal
 ```
 
+## The body board
+
+The [body board](../../docs/hardware.md#body-board-pulse-light-and-ecg) goes into the same place and adds three electrodes in the walls beside and between the lower connectors. They fit without moving anything:
+
+```sh
+python3 stack.py --body
+```
+
 ## What this does not say
 
 - **The radio antennas have less room than they want.** The board under them is cut away, but the display's edge is in front

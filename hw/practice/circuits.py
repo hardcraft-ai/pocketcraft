@@ -7,6 +7,7 @@ draw.py makes the schematics from them. A net is a name and its pins; "U1.VDD" i
 R4, C4, C6, C8 = ("Resistor_SMD:R_0402_1005Metric", "Capacitor_SMD:C_0402_1005Metric", "Capacitor_SMD:C_0603_1608Metric",
                   "Capacitor_SMD:C_0805_2012Metric")
 PLUG, SOCKET = "pocketcraft:Hirose_DF40C-60DP-0.4V_2x30_P0.40mm", "pocketcraft:Hirose_DF40HC-3.0-60DS-0.4V_2x30_P0.40mm"
+R6 = "Resistor_SMD:R_0603_1608Metric"
 UFL = ("Connector:Conn_Coaxial_Small", "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical", "U.FL")
 NMOS = ("Transistor_FET:DMG1012T", "", "DMG1012T")
 L8 = "Inductor_SMD:L_1008_2520Metric"
@@ -15,8 +16,8 @@ SCREW = ("Mechanical:MountingHole", "MountingHole:MountingHole_2.2mm_M2", "M2")
 USBC = ("Connector:USB_C_Receptacle_USB2.0_16P", "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "USB4105")
 
 
-def r(v):
-    return ("Device:R", R4, v)
+def r(v, fp=R4):
+    return ("Device:R", fp, v)
 
 
 def c(v, fp=C4):
@@ -25,6 +26,10 @@ def c(v, fp=C4):
 
 def tp(v):
     return ("Connector:TestPoint", "TestPoint:TestPoint_Pad_D1.0mm", v)
+
+
+def wire(v):
+    return ("Connector:TestPoint", "TestPoint:TestPoint_THTPad_D1.0mm_Drill0.5mm", v)
 
 
 # The board-to-board connectors: 60 contacts of 0.3 A. Supplies and ground are the same read from either end (n and 61 - n).
@@ -286,6 +291,80 @@ BOARDS["thermal"] = {
     # The regulators' heat stands as far from the camera as the board allows.
     "fixed": {"J1": (13.0, 121.5, "B", 0), "H1": (29.5, 122.5, "F", 0), "U1": (25.4, 108.6, "F", 0)},
     "classes": {"Supply": (["+3V3_TH", "+3V0", "+1V2", "+2V8", "GND"], 0.3)},
+    "planes": ["GND", "+3V3_TH"],
+}
+
+BOARDS["body"] = {
+    # The theme board's place and connector again, for experiments on oneself: light reflected from a finger, and three electrodes for an ECG.
+    # The electrodes are screws in the case's walls; each has a wire to W1 to W3. U4 takes LA - RA and LL - RA.
+    # 100k in each line and low-leakage diodes behind it. Three electrodes leave none to drive the body with, so the amplifier for that (RLDOUT) sets
+    # the level through 10M to each line; or U4 puts it on the LL electrode by itself (RLDIN), which leaves LA - RA alone.
+    "title": "PocketCraft body board: pulse light and three electrodes (practice)",
+    "place": "theme",
+    "layers": 4,
+    "parts": {
+        "J1": ("Connector_Generic_MountingPin:Conn_02x30_Odd_Even_MountingPin", PLUG, "DF40C-60DP"),
+        "U1": ("Sensor:MAX30102", "OptoDevice:Maxim_OLGA-14_3.3x5.6mm_P0.8mm", "MAX30101EFD+"),
+        "U2": ("Regulator_Linear:TLV75518PDBV", "", "TLV75518"), "U3": EEPROM, "R1": r("4k7"),
+        "C1": c("1u"), "C2": c("4u7"), "C3": c("100n"), "C4": c("10u", C6), "C5": c("100n"), "C6": c("100n"),
+        "U4": ("pocketcraft:ADS1292", "", "ADS1292IPBS"), "U5": ("Regulator_Linear:TLV75530PDBV", "", "TLV75530"),
+        "D1": ("Diode:BAV199DW", "", "BAV199DW"), "D2": ("Diode:BAV199DW", "", "BAV199DW"),
+        "W1": wire("RA"), "W2": wire("LA"), "W3": wire("LL"),
+        "R2": r("100k", R6), "R3": r("100k", R6), "R4": r("100k", R6), "R5": r("10M"), "R6": r("10M"), "R7": r("10M"), "R8": r("1M"),
+        "R9": r("10k"), "R10": r("10k"), "R11": r("10k"),
+        "C7": c("47p"), "C8": c("47p"), "C9": c("47p"), "C10": c("1n5"), "C11": c("4n7"), "C12": c("4n7"), "C13": c("10u", C6), "C14": c("100n"),
+        "C15": c("1u"), "C16": c("1u"), "C17": c("100n"), "C18": c("1u"), "C19": c("1u"), "C20": c("100n"), "C21": c("1u"), "H1": SCREW,
+    },
+    "nets": nets("""
+        +3V3_TH   U2.IN U2.EN C1.1 U1.VLED+ C4.1 C5.1 U3.V_{CC} U3.A1 C6.1 R1.1
+        +3V3_TH   U5.IN U5.EN C19.1 U4.DVDD U4.CLKSEL C20.1 C21.1 R11.1
+        GND       U1.GND U1.PGND U2.GND U3.V_{SS} U3.A0 C1.2 C2.2 C3.2 C4.2 C5.2 C6.2 J1.MP
+        GND       U4.AVSS U4.DGND U4.VREFN U4.START U5.GND D1.1 D1.4 D2.1 D2.4 D2.3 R9.2 R10.2 C7.2 C8.2 C9.2 C13.2 C14.2 C15.2 C16.2 C17.2 C18.2 C19.2 C20.2 C21.2
+        +1V8      U2.OUT C2.1 C3.1 U1.VDD
+        +3V0A     U5.OUT C18.1 C17.1 U4.AVDD U4.IN3P U4.IN3N D1.2 D1.5 D2.2 D2.5
+        I2C2_SCL  U1.SCL U3.SCL
+        I2C2_SDA  U1.SDA U3.SDA
+        TH_INT1   U1.~{INT} R1.2
+        E_RA      W1.1 R2.1
+        E_LA      W2.1 R3.1
+        E_LL      W3.1 R4.1
+        RA        R2.2 C7.1 R5.1 U4.IN1N U4.IN2N D1.6
+        LA        R3.2 C8.1 R6.1 U4.IN1P D1.3
+        LL        R4.2 C9.1 R7.1 U4.IN2P D2.6
+        RLD       U4.RLDOUT U4.RLDIN R5.2 R6.2 R7.2 R8.1 C10.1
+        RLDINV    U4.RLDINV R8.2 C10.2
+        PGA1N     U4.PGA1N C11.1
+        PGA1P     U4.PGA1P C11.2
+        PGA2N     U4.PGA2N C12.1
+        PGA2P     U4.PGA2P C12.2
+        VREFP     U4.VREFP C13.1 C14.1
+        VCAP1     U4.VCAP1 C15.1
+        VCAP2     U4.VCAP2 C16.1
+        TH_INT2   U4.DRDY
+        TH_ADC    U4.PWDN/RESET R9.1
+        TH_SCK    U4.SCLK
+        TH_MISO   U4.DOUT
+        TH_MOSI   U4.DIN
+        TH_CS     U4.CS R11.2
+        STRAP     U4.CLK U4.GPIO1 U4.GPIO2 R10.1
+        """, ("J1", LINKS["theme"])),
+    "fed": ["GND", "+3V3_TH"],
+    "open": ["U1", "U2", "U5", "J1"],
+    "single": [],
+    "groups": {"sensor": "U1 C3 C4 C5 C2", "ldo": "U2 C1", "id": "U3 C6", "ecg": "U4 C11 C12 C13 C14 C15 C16 C17 C20 C21 R8 C10", "quiet": "U5 C18 C19",
+               "inputs": "D1 D2 R2 R3 R4 R5 R6 R7 C7 C8 C9"},
+    # A finger's well comes down on U1 through the cover. Everything of the ECG by hand: a placer does not know which of these nets are quiet.
+    "fixed": {"J1": (13.0, 121.5, "B", 0), "H1": (29.5, 122.5, "F", 0),
+              "U1": (12.5, 110.0, "F", 0), "C2": (16.42, 108.2, "F", 0), "C3": (16.48, 110.0, "F", 0), "C5": (16.0, 112.22, "F", -90), "C4": (13.7, 116.4, "F", -90), "U2": (3.9, 103.2, "F", 0), "U3": (5.0, 120.3, "F", 0),
+              "W1": (21.8, 124.62, "F", 0), "W2": (23.9, 124.62, "F", 0), "W3": (26.0, 124.62, "F", 0),
+              "R2": (21.8, 121.95, "F", 90), "R3": (23.9, 121.95, "F", 90), "R4": (26.0, 121.95, "F", 90), "D1": (22.5, 118.9, "F", 90), "D2": (25.95, 118.9, "F", 90),
+              "C7": (21.5, 115.9, "F", -90), "R5": (22.6, 115.9, "F", -90), "C8": (23.7, 115.9, "F", -90), "R6": (24.8, 115.9, "F", -90),
+              "C9": (25.9, 115.9, "F", -90), "R7": (27.0, 115.9, "F", -90), "C11": (22.9, 114.1, "F", 0), "C12": (27.7, 114.1, "F", 0),
+              "U4": (25.3, 108.6, "F", 90), "C16": (19.9, 106.7, "F", 180), "R8": (19.9, 108.1, "F", 180), "C10": (19.9, 109.3, "F", 180),
+              "C17": (30.9, 107.4, "F", 0), "C15": (30.9, 108.6, "F", 0), "C14": (30.9, 109.8, "F", 0), "C13": (30.95, 111.65, "F", 0),
+              "C20": (23.6, 102.7, "F", 0), "C21": (21.4, 102.7, "F", 0), "U5": (29.4, 102.75, "F", 0), "C18": (31.0, 105.5, "F", 0), "C19": (26.4, 102.4, "F", 90)},
+    "classes": {"Supply": (["+3V3_TH", "+1V8", "+3V0A", "GND"], 0.25), "Fast": (["TH_SCK", "TH_MISO", "TH_MOSI", "TH_CS", "TH_INT?", "I2C2_*"], 0.127),
+                "Quiet": (["RA", "LA", "LL", "E_??", "PGA*", "VREFP", "VCAP?"], "quiet")},
     "planes": ["GND", "+3V3_TH"],
 }
 

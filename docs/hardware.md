@@ -1,4 +1,4 @@
-# Hardware notes: processor, CAN, boards, power metering, light, UV, NFC, USB-C, radio, sound and keys
+# Hardware notes: processor, CAN, boards, power metering, light, UV, NFC, USB-C, radio, sound, keys, pulse and ECG
 
 Read from sellers' and makers' pages from 30 December 2026 to 1 January 2027. Nothing here has been built or measured for
 PocketCraft. The EFR32MG24, the ESP32-C5 and the division into boards are decided; the rest are proposals.
@@ -245,6 +245,35 @@ It works both ways at 13.56 MHz:
 
 **125 kHz** (old door tags, animal chips) needs a wire coil on a ferrite rod and a chip of its own, for example HTRC110 at 5 V, which reads and writes. It would be a theme board; not drawn.
 **UHF** (warehouse labels, metres away) is a radio transmitter with its own rules, and is left out.
+
+## Body board: pulse light and ECG
+
+Another option in the theme board's place, for experiments on oneself. What is developed with it is up to whoever builds it. **It gives raw curves.** There is no firmware
+for it yet, nothing has been measured, and it is not a medical device: it says nothing about anyone's health. Nothing changes on the main board.
+
+**Light reflected from a finger.** MAX30101 ([datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX30101.pdf)): red, infrared and green LEDs and a
+receiver in 5.6 × 3.3 mm, on I²C. It lies at the bottom of a well in the back, 3.55 mm deep, where a finger rests on it with no window between. The LEDs run from 3.3 V, which is
+enough for red and infrared; the green one wants 4.5 V or more.
+
+**Three electrodes.** ADS1292 ([datasheet](https://www.ti.com/lit/ds/symlink/ads1292.pdf)), two channels of 24 bits on SPI, 96 and 380 in stock at JLCPCB on 2 January 2027 (two ways of packing).
+
+| Electrode | Where | Touched by |
+|---|---|---|
+| LA, RA | one knob in each side wall, 9.5 mm from the lower end | a finger of each hand |
+| LL | a knob in the lower end, between the CAN and the right USB-C connector seen from the back | the left leg |
+
+- **A knob is an M3 × 6 button-head screw** of stainless steel through the wall, with a soldering tag and a nut inside. A wire goes from each to W1 (RA), W2 (LA) and W3 (LL) on the
+  board, through the gap under the port board. Which side is the left hand depends on how the device is held, so the two wires may be swapped.
+- **Two channels**: LA − RA and LL − RA. Their difference is LL − LA.
+- **100 kΩ in each line**, low-leakage diodes to the supply and ground behind it, 47 pF to ground. The chip has a quiet 3.0 V of its own.
+- **No electrode is left to drive the body with.** Two ways to set its level are on the board: the chip's drive amplifier through 10 MΩ to each line, with both channels in use; or, switched
+  inside the chip, straight to the LL electrode, which leaves LA − RA alone but should hear less of the mains. Which is better is to be measured.
+- **On the battery only**, with no cable in any connector, while someone touches the electrodes.
+- A dry fingertip on a small knob is a poor contact, perhaps megohms: how good the curve gets is the first thing to find out. A larger plate under the same screw is the easy next step.
+- Switch the NFC field and the 4G transmitter off while measuring.
+- **Left out on purpose: chest leads.** Putting the leg's electrode on the chest and calculating leads from it is claimed by AliveCor's US
+  [11,344,244](https://patents.google.com/patent/US11344244B2/en) and [12,263,003](https://patents.google.com/patent/US12263003B2/en), and a hand-held device with two chest electrodes on its back by
+  [EP 3 280 326](https://patents.google.com/patent/EP3280326B1/en). These three were read, no others: this is not a clearance. Look further before making a product of it.
 
 ## Thermal camera
 
