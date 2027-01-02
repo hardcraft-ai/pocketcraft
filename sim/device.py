@@ -3,6 +3,7 @@
 
 The rules of docs/ai-interface.md are enforced in this file, as they would be in the device's own firmware.
 """
+import json
 import secrets
 import threading
 import time
@@ -23,6 +24,7 @@ RIGHTS = {
 PERIODS = {"once": None, "hour": 3600, "always": None}
 EMERGENCY = {"112", "911", "999", "000", "110", "119", "118"}
 CONFIRMABLE = ("calls", "messages")
+REMEMBERED = 32      # replies kept for each AI, for a request sent again
 WAVELENGTHS = [415, 445, 480, 515, 555, 590, 630, 680]
 
 
@@ -138,6 +140,7 @@ class Client:
         self.grants = {}                 # right -> {"period", "until"}
         self.events, self.number = deque(maxlen=100), 0
         self.recent = deque(maxlen=20)   # times of the latest requests
+        self.done = {}                   # once -> (what was asked, its reply): the latest REMEMBERED
 
 
 class Device:
@@ -182,6 +185,13 @@ class Device:
                 right, _, schema = FUNCTIONS[name]
                 args = request.get("with", {})
                 check(schema, args)
+                once, asked = request.get("once"), (name, json.dumps(args, sort_keys=True))
+                if once is not None:
+                    check(text(64), once, "once")
+                    if once in client.done:       # sent again because the reply was lost: not done again
+                        if client.done[once][0] != asked:
+                            raise Refused("bad_arguments", "once: already used for another request.")
+                        return {"id": rid, "ok": True, "result": client.done[once][1], "repeated": True}
                 if right and not self.granted(client, right):
                     raise Refused("not_granted", f"The owner has not granted '{right}'. Use request to ask for it.")
                 if right and self.alarm:
@@ -192,6 +202,10 @@ class Device:
                     result = {"confirm": self.prompt(client, right, "use", name=name, args=args)}
                 else:
                     result = self.use(client, name, right, args)
+                if once is not None and name not in ("describe", "events"):
+                    client.done[once] = asked, result
+                    if len(client.done) > REMEMBERED:
+                        del client.done[next(iter(client.done))]
                 self.changed.notify_all()
                 return {"id": rid, "ok": True, "result": result}
             except Refused as e:

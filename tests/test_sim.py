@@ -273,21 +273,97 @@ class Http(unittest.TestCase):
         self.assertEqual(self.http("/owner", "owner-key", {"action": "handle"})[0], 400)
         self.assertEqual(self.http("/owner", "owner-key", {"action": "dial", "to": "x"})[0], 400)
 
-    def test_mcp(self):
-        lines = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
-                 {"jsonrpc": "2.0", "method": "notifications/initialized"},
-                 {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
-                 {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "speak", "arguments": {"text": "x"}}},
-                 {"jsonrpc": "2.0", "id": 4, "method": "nothing"}]
+    def mcp(self, *lines):
         env = {**os.environ, "POCKETCRAFT_URL": f"http://127.0.0.1:{self.port}/ai", "POCKETCRAFT_KEY": self.key}
-        out = subprocess.run([sys.executable, str(SIM / "mcp_server.py")], input="\n".join(map(json.dumps, lines)),
+        out = subprocess.run([sys.executable, str(SIM / "mcp_server.py")],
+                             input="\n".join(json.dumps({"jsonrpc": "2.0", **x}) for x in lines),
                              capture_output=True, text=True, env=env, timeout=20)
         r = [json.loads(x) for x in out.stdout.splitlines()]
-        self.assertEqual([x["id"] for x in r], [1, 2, 3, 4], out.stderr)
+        self.assertEqual([x["id"] for x in r], [x["id"] for x in lines if "id" in x], out.stderr)
+        return r
+
+    def test_mcp(self):
+        r = self.mcp({"id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
+                     {"method": "notifications/initialized"},
+                     {"id": 2, "method": "tools/list"},
+                     {"id": 3, "method": "tools/call", "params": {"name": "speak", "arguments": {"text": "x"}}},
+                     {"id": 4, "method": "nothing"}, {"id": 5, "method": "ping"},
+                     {"id": 6, "method": "tools/call", "params": {"name": "nothing"}})
+        self.assertEqual(r[0]["result"]["protocolVersion"], "2025-06-18")
         self.assertEqual({t["name"] for t in r[1]["result"]["tools"]}, set(FUNCTIONS))
+        self.assertNotIn("resultType", r[1]["result"])
         self.assertTrue(r[2]["result"]["isError"])
         self.assertIn("not_granted", r[2]["result"]["content"][0]["text"])
         self.assertEqual(r[3]["error"]["code"], -32601)
+        self.assertEqual(r[4]["result"], {})
+        self.assertEqual(r[5]["error"]["code"], -32602)
+
+    def test_mcp_2026(self):
+        def ask(n, method, version="2026-07-28", caps={}, **params):
+            meta = {"io.modelcontextprotocol/protocolVersion": version}
+            if caps is not None:
+                meta["io.modelcontextprotocol/clientCapabilities"] = caps
+            return {"id": n, "method": method, "params": {**params, "_meta": meta}}
+        r = self.mcp(ask(1, "server/discover"), ask(2, "tools/list"),
+                     ask(3, "tools/call", name="speak", arguments={"text": "x"}),
+                     ask(4, "tools/list", version="1900-01-01"), ask(5, "tools/list", caps=None), ask(6, "ping"))
+        for x in r[:3]:
+            self.assertEqual(x["result"]["resultType"], "complete")
+        self.assertEqual(r[0]["result"]["supportedVersions"], ["2026-07-28"])
+        for x in r[:2]:
+            self.assertEqual((x["result"]["ttlMs"] >= 0, x["result"]["cacheScope"]), (True, "private"))
+        self.assertEqual({t["name"] for t in r[1]["result"]["tools"]}, set(FUNCTIONS))
+        self.assertTrue(r[2]["result"]["isError"])
+        self.assertEqual(r[3]["error"]["code"], -32022)
+        self.assertEqual(r[3]["error"]["data"], {"supported": ["2026-07-28"], "requested": "1900-01-01"})
+        self.assertEqual([r[4]["error"]["code"], r[5]["error"]["code"]], [-32602, -32601])
+
+
+class Once(Base):
+    """A reply lost on the way: the same request again must not call or send twice."""
+
+    def send(self, once, name="message", **args):
+        return self.d.handle(self.key, {"id": 1, "do": name, "with": args or GOOD[name], "once": once})
+
+    def sent(self):
+        return sum(x["what"] == "message" and x["how"] == "done" for x in self.d.log)
+
+    def test_done_once(self):
+        self.grant("messages")
+        first, again = self.send("a"), self.send("a")
+        self.assertEqual((first["result"], again["repeated"], self.sent()), (again["result"], True, 1))
+        self.assertEqual(self.code(self.send("a", to="1", text="other")), "bad_arguments")
+        self.assertTrue(self.send("b")["ok"])
+        self.assertEqual(self.sent(), 2)
+
+    def test_right_for_one_use(self):
+        self.grant("messages", "once")
+        self.assertTrue(self.send("a")["ok"])
+        self.assertTrue(self.send("a")["repeated"])
+        self.assertEqual(self.code(self.send("b")), "not_granted")
+
+    def test_refusal_is_not_kept(self):
+        self.assertEqual(self.code(self.send("a")), "not_granted")
+        self.grant("messages")
+        self.assertNotIn("repeated", self.send("a"))
+
+    def test_waiting_for_the_person(self):
+        self.d.owner("set_confirm", right="messages", on=True)
+        self.grant("messages")
+        self.assertEqual(self.send("a")["result"], self.send("a")["result"])
+        self.assertEqual(len(self.d.prompts), 1)
+
+    def test_own_to_each_ai_and_bounded(self):
+        other = self.d.pair("other")
+        self.grant("messages")
+        self.send("a")
+        self.assertEqual(self.code(self.d.handle(other, {"id": 1, "do": "message", "with": GOOD["message"], "once": "a"})), "not_granted")
+        for bad in (7, "", "x" * 65, [], {}):
+            self.assertEqual(self.code(self.send(bad)), "bad_arguments")
+        for i in range(40):
+            self.now += 1
+            self.assertTrue(self.send(f"n{i}")["ok"])
+        self.assertLessEqual(len(next(iter(self.d.clients.values())).done), 32)
 
 
 if __name__ == "__main__":
