@@ -165,6 +165,9 @@ def plate():
     p += rod(light, 4.0, 0, Z["main0"] - 0.1)  # a wall round the light: the sensor beside it must not see it
     p -= rod(light, 2.4, 0.4, 9)               # and a skin it shines through
     p -= block(near[0] - 2.4, near[1] - 1, 4.8, 2, -1, 5)
+    for b in BOXES:
+        if b.get("window"):
+            p -= rod(mid(b), b["window"], -1, 5)
     for i in range(-3, 4):
         p -= block(ear[0] + 1.6 * i - 0.4, ear[1] - 1.25, 0.8, 2.5, -1, 5)
     return p

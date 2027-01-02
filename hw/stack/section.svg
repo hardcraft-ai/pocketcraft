@@ -44,6 +44,7 @@
 <rect x="154.97" y="46.35" width="9.20" height="2.30" fill="#54595d" stroke="#2f2a24" stroke-width=".18" />
 <rect x="166.85" y="46.23" width="11.93" height="6.79" fill="#54595d" stroke="#2f2a24" stroke-width=".18" />
 <text x="172.81" y="50.32" font-size="2.1" text-anchor="middle" fill="#fff">CAN</text>
+<rect x="155.20" y="53.94" width="10.12" height="2.41" fill="#54595d" stroke="#2f2a24" stroke-width=".18" />
 <rect x="28.58" y="49.57" width="19.20" height="2.30" fill="#54595d" stroke="#2f2a24" stroke-width=".18" />
 <rect x="27.09" y="46.00" width="6.90" height="2.64" fill="#54595d" stroke="#2f2a24" stroke-width=".18" />
 <text x="182.50" y="52.90" font-size="3" text-anchor="start" fill="#2f2a24">13.7 mm</text>

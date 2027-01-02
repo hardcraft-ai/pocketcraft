@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The two modules KiCad has no drawing of, and the ESP32-C5's symbol: pocketcraft.kicad_sym and two footprints, from the makers' documents.
+"""The two modules KiCad has no drawing of, and the symbols of the ESP32-C5 and the ST25R3916B: pocketcraft.kicad_sym and two footprints, from the makers' documents.
 
 EG25-G: Quectel, EG25-G Hardware Design V1.4, figure 2 (pins) and figure 46 (lands). MGM240P: Silicon Labs, data sheet rev. 1.0, table 6.1
 and figure 8.3. Lepton socket, Molex 1050281001: Molex's drawing could not be fetched; four open footprints of others (Digi-Key, Cacophony Project,
@@ -28,13 +28,16 @@ for n in (3, 18, 43, 55, 113, 114, 116, 117, 140, 141, 142, 143, 144):  # 73 to 
 MG24 = dict(enumerate("GND PB04 PB03 PB02 PB01 PB00 PA00 PA01 PA02 PA03 PA04 PA05 PA06 GND VDD PA07 PA08 PD03 PD02 PD01 PD00 PC00 GND PC01 PC02 PC03 "
                       "PC04 PC05 PC06 PC07 RESETn GND RFOUT GND GND GND".split(), 1))
 C5 = dict(enumerate("GND 3V3 EN IO2 IO3 IO0 IO1 IO6 IO7 IO8 IO9 IO10 IO13 IO14 IO28 IO5 IO4 IO27 NC NC IO23 NC IO24 RX0 TX0 IO25 IO26 GND GND".split(), 1))
-POWER = {"VBAT_RF", "VBAT_BB", "VDD", "3V3"}
+# ST DS13541 rev. 11, table 3, the QFN column. Pin 33 is the pad under it.
+NFC = dict(enumerate("VDD_IO TAD1 VDD_D XTO XTI GND_D VDD_A VDD VDD_RF VDD_TX VDD_AM GND_DR1 RFO1 VDD_DR RFO2 GND_DR2 EXT_LM AAT_A AAT_B I2C_EN VSS RFI1 RFI2 "
+                     "AGDC TAD2 GND_A IRQ MCU_CLK BSS SCL MOSI SDA GND_PAD".split(), 1))
+POWER = {"VBAT_RF", "VBAT_BB", "VDD", "3V3", "VDD_IO", "VDD_TX", "VSS"}
 
 
 def symbol(name, pins, footprint, sheet):
     """A box: supplies and ground on the left, the rest shared between the sides in the order of their numbers."""
     def kind(n):
-        return "power_in" if n in POWER or n == "GND" or n == "USIM_GND" else "no_connect" if n in ("NC", "RESERVED") else "bidirectional"
+        return "power_in" if n in POWER or n.startswith("GND") or n == "USIM_GND" else "no_connect" if n in ("NC", "RESERVED") else "bidirectional"
     left = [p for p in sorted(pins) if kind(pins[p]) == "power_in"]
     rest = [p for p in sorted(pins) if p not in left]
     half = max(0, (len(pins) + 1) // 2 - len(left))
@@ -45,7 +48,7 @@ def symbol(name, pins, footprint, sheet):
     font = "(effects (font (size 1.27 1.27)))"
     out = [f'\t(symbol "{name}" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)',
            f'\t\t(property "Reference" "U" (at 0 {h + 2.54:.2f} 0) {font})', f'\t\t(property "Value" "{name}" (at 0 {-h - 2.54:.2f} 0) {font})',
-           f'\t\t(property "Footprint" "pocketcraft:{footprint}" (at 0 0 0) (hide yes) {font})',
+           f'\t\t(property "Footprint" "{footprint if ":" in footprint else "pocketcraft:" + footprint}" (at 0 0 0) (hide yes) {font})',
            f'\t\t(property "Datasheet" "{sheet}" (at 0 0 0) (hide yes) {font})',
            f'\t\t(symbol "{name}_0_1" (rectangle (start {-w} {h:.2f}) (end {w} {-h:.2f}) (stroke (width 0.254) (type default)) (fill (type background))))',
            f'\t\t(symbol "{name}_1_1"']
@@ -126,13 +129,28 @@ def lepton():
     footprint("Molex_1050281001_Lepton", "Socket Molex 1050281001 with a FLIR Lepton 2.5, 3.1R or 3.5 in it: 11.8 x 12.7 x 7.14 mm together", 11.8, 12.7, P)
 
 
+def guvb():
+    """UV-B photodiode: lands from the maker's drawing, pad 1 the cathode."""
+    footprint("Genicom_GUVB-S11SD", "UV-B photodiode Genicom GUVB-S11SD, 2.8 x 3.5 x 1.9 mm", 2.8, 3.5, [(1, 0, -1.5, 2.3, 1.3), (2, 0, 1.5, 2.3, 1.3)])
+
+
+def coil():
+    """Two lands for the tails of the NFC coil that lies on the battery, soldered by hand: no paste."""
+    footprint("Coil_lands_2x_P4.0mm", "Lands for a flexible antenna coil's two tails", 5.6, 2.2, [(1, -2, 0, 1.6, 2.2), (2, 2, 0, 1.6, 2.2)])
+    f = PRETTY / "Coil_lands_2x_P4.0mm.kicad_mod"
+    f.write_text(f.read_text().replace(' "F.Paste")', ")"))
+
+
 if __name__ == "__main__":
+    coil()
     lepton()
+    guvb()
     eg25()
     mgm240()
     earpiece()
     body = [symbol("EG25-G", EG25, "Quectel_EG25-G", "https://www.quectel.com/product/lte-eg25-g"),
             symbol("MGM240P", MG24, "SiliconLabs_MGM240P", "https://www.silabs.com/wireless/zigbee/efr32mg24-series-2-modules"),
-            symbol("ESP32-C5-WROOM-1", C5, "ESP32-C5-WROOM-1", "https://documentation.espressif.com/esp32-c5-wroom-1_wroom-1u_datasheet_en.pdf")]
+            symbol("ESP32-C5-WROOM-1", C5, "ESP32-C5-WROOM-1", "https://documentation.espressif.com/esp32-c5-wroom-1_wroom-1u_datasheet_en.pdf"),
+            symbol("ST25R3916B", NFC, "Package_DFN_QFN:VQFN-32-1EP_5x5mm_P0.5mm_EP3.5x3.5mm_ThermalVias", "https://www.st.com/resource/en/datasheet/st25r3916b.pdf")]
     (HERE / "pocketcraft.kicad_sym").write_text('(kicad_symbol_lib\n\t(version 20251024)\n\t(generator "pocketcraft")\n' + "\n".join(body) + "\n)\n")
     print("written", len(EG25), len(MG24), len(C5))
