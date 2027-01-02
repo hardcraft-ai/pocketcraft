@@ -1,6 +1,6 @@
 # PocketCraft
 
-> Open hardware project, started 30 December 2026: a phone-like handheld on one 70 x 150 mm board, that others can build, change and make into their own terminal. Planning stage. Five practice boards are routed to try the size; nothing is built, no board is ready to order, and there is no firmware or measurement yet. The AI interface can be tried in a simulator.
+> Open hardware project, started 30 December 2026: a phone-like handheld on one 70 x 150 mm board, that others can build, change and make into their own terminal. Planning stage. Five practice boards are routed to try the size; nothing is built, no board is ready to order, there is no measurement yet, and the only firmware is a first one for an option board (raw pulse light and ECG), tried in simulation. The AI interface can be tried in a simulator.
 
 Direction: a thin, simple terminal with an STM32U5 microcontroller and no Linux, meant to be used by a cloud AI through a self-describing interface, with rights that the owner grants function by function. Screens and dialogues come as data; calls, the alarm key and the alarm clock work without the cloud. These are decisions, not features: the interface is a first draft and runs only in the simulator.
 

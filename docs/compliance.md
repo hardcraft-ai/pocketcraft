@@ -5,7 +5,7 @@ and what stays with whoever sells a finished device.
 
 This is an engineering status page, not legal advice and not a declaration of conformity. Last reviewed: 2026-12-30.
 
-**No hardware and no firmware exist yet.** Every security property below is therefore a requirement, not a claim.
+**No hardware exists yet, and no firmware of the device:** only a first one for an option board, for the bench and with none of what follows. Every security property below is therefore a requirement, not a claim.
 
 **Status words:** **Done** = in the repository now. **Required** = the design must do this from its first firmware or
 schematic; not built. **Planned** = committed work before the first release. **Product** = for whoever sells a finished

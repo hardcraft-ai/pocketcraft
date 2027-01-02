@@ -248,8 +248,8 @@ It works both ways at 13.56 MHz:
 
 ## Body board: pulse light and ECG
 
-Another option in the theme board's place, for experiments on oneself. What is developed with it is up to whoever builds it. **It gives raw curves.** There is no firmware
-for it yet, nothing has been measured, and it is not a medical device: it says nothing about anyone's health. Nothing changes on the main board.
+Another option in the theme board's place, for experiments on oneself. What is developed with it is up to whoever builds it. **It gives raw curves.** Its
+[firmware](../fw/body/README.md) has run against simulated chips only, nothing has been measured, and it is not a medical device: it says nothing about anyone's health. Nothing changes on the main board.
 
 **Light reflected from a finger.** MAX30101 ([datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX30101.pdf)): red, infrared and green LEDs and a
 receiver in 5.6 × 3.3 mm, on I²C. It lies at the bottom of a well in the back, 3.55 mm deep, where a finger rests on it with no window between. The LEDs run from 3.3 V, which is
@@ -269,7 +269,8 @@ enough for red and infrared; the green one wants 4.5 V or more.
 - **No electrode is left to drive the body with.** Two ways to set its level are on the board: the chip's drive amplifier through 10 MΩ to each line, with both channels in use; or, switched
   inside the chip, straight to the LL electrode, which leaves LA − RA alone but should hear less of the mains. Which is better is to be measured.
 - **On the battery only**, with no cable in any connector, while someone touches the electrodes.
-- A dry fingertip on a small knob is a poor contact, perhaps megohms: how good the curve gets is the first thing to find out. A larger plate under the same screw is the easy next step.
+- A dry fingertip on a small knob is a poor contact, perhaps megohms: how good the curve gets is the first thing to find out. The firmware measures the contact of each electrode (`++body contact`).
+  The chip's own lead-off comparators do not do here: their small currents give too little voltage over the 10 MΩ, and the larger ones drive a dry contact to the rails. A larger plate under the same screw is the easy next step.
 - Switch the NFC field and the 4G transmitter off while measuring.
 - **Left out on purpose: chest leads.** Putting the leg's electrode on the chest and calculating leads from it is claimed by AliveCor's US
   [11,344,244](https://patents.google.com/patent/US11344244B2/en) and [12,263,003](https://patents.google.com/patent/US12263003B2/en), and a hand-held device with two chest electrodes on its back by

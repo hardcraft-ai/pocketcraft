@@ -6,7 +6,7 @@ An experiment: a phone you can build yourself, and how much of one fits in 70 ×
 
 > **Status:** started 30 December 2026. There is a size, a [stack of boards](hw/stack/README.md) that fits it on
 > paper, five [practice boards](hw/practice/README.md) routed to try that size, and a list of open questions. **Nothing is built, no board is
-> ready to order and there is no firmware.** The AI interface can be tried in a [simulator](sim).
+> ready to order, and the only firmware is a first one for the body board, tried in simulation.** The AI interface can be tried in a [simulator](sim).
 
 The plan is a thin, simple terminal: an STM32 microcontroller, no Linux, and an interface through which an AI in the cloud can
 use the device with the rights its owner has granted.
@@ -33,6 +33,7 @@ is meant to be a base that can be renewed instead: open files, a modem that can 
 - [Hardware notes](docs/hardware.md): CAN port and its guard, power metering, boards on connectors, light and UV sensors, NFC, two USB-C connectors, the radio, and options: thermal camera, pulse light and ECG.
 - [Stack of boards](hw/stack/README.md): five boards, display and battery in 70 × 150 × 13.7 mm, with drawings and the check.
 - [Practice boards](hw/practice/README.md): the five boards placed and routed by PCBCraft to try the sizes. Not for ordering.
+- [Body board firmware](fw/body/README.md): raw curves of the pulse light and ECG option, as text. Builds for a Raspberry Pi Pico 2 until there is a main board; tried on simulated chips only.
 - [Mock-up to print](hw/case/README.md) and [dummy boards](hw/dummy/README.md) to try the size and the antennas. Neither is made yet.
 - [llms.txt](llms.txt): the same in short, for AI assistants.
 

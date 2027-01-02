@@ -32,7 +32,9 @@ class Stack(unittest.TestCase):
 
     def test_part_over_a_screw(self):
         d = stack.load()
-        next(p for p in d["part"] if p["name"] == "Display connector")["x"] = 25.0
+        part = next(p for p in d["part"] if p["name"] == "Display connector")
+        x, y = d["boards"][part["board"]]["screws"][0]
+        part["x"], part["y"] = x - part["w"] / 2, y - part["h"] / 2
         self.assertTrue(any("over the screw" in f for f in stack.check(d)[0]))
 
     def test_unknown_figure(self):
