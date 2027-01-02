@@ -1,12 +1,12 @@
 # The stack of boards
 
-Does a display, a main board, four small boards and a battery fit into 70 × 150 mm? On paper, yes: **13.7 mm thick**. Nothing has been
+Does a display, a main board, four small boards and a battery fit into 70 × 150 mm? On paper, yes: **16 mm thick** (15.95). Nothing has been
 built. [stack.toml](stack.toml) holds every size and place and says which are a maker's figures and which are
 estimates; [stack.py](stack.py) puts them together in three dimensions and checks them.
 
 ```sh
 python3 hw/stack/stack.py                          # check, and the figures
-python3 hw/stack/stack.py --set heights.gap=2.5    # what if
+python3 hw/stack/stack.py --set heights.display_gap=0.3    # what if
 python3 hw/stack/stack.py --svg                    # the drawings below
 ```
 
@@ -26,14 +26,15 @@ python3 hw/stack/stack.py --svg                    # the drawings below
 
 ## Where the thickness goes
 
-Display 3.74, tape 0.3, main board 0.8, connector 3.0, small board 0.8, the ESP32-C5 3.3, air 0.3, back wall 1.5.
+Display 4.25, its folded cables 2.0, main board 0.8, connector 3.0, small board 0.8, the ESP32-C5 3.3, air 0.3, back wall 1.5.
 
-- **The CAN connector is 5.9 mm high** and finds room only beside the end of the display and the main board, turned to
-  the front. 0.74 mm is left to the cover. A thinner display or a lower board connector does not make the device thinner as long as
-  the CAN connector is there: with a 2.5 mm connector it is 0.24 mm from the cover, with a 2.05 mm display it is through it.
+- **The display's cables fold behind it with parts on them**, up to 1.76 mm with one cable over the other. That is 2.2 mm more device than the first version had, which was
+  drawn from a display's outside sizes alone. [Why this display](../../docs/hardware.md#display-and-battery). The maker allows the display ± 0.35 mm; what it is thicker shows at the front.
+- **The CAN connector is 5.9 mm high** and stands beside the end of the display and the main board, turned to the front, 2.95 mm from the cover.
 - Parts on the main board under the small boards may be 2.7 mm high.
-- **Battery** 34 × 88 × 6 mm, about 2200 mAh, with 0.9 mm left to swell under the NFC coil on the cover. The capacity is an estimate from another cell's
-  size, and a cell of just this shape has not been found for sale. A usual size will be smaller.
+- Parts on the front of the main board, behind the display, may be about 1.5 mm high outside the places of the cables' parts.
+- **Battery** 30 × 90 × 6 mm, a usual size, about 1600 mAh, with 0.9 mm left to swell under the NFC coil on the cover. The capacity is an estimate from makers' lists.
+  The protection board may make it longer: 0.9 mm is free at its lower end and 0.9 mm at the upper.
 
 ## For the hand, the ear and the mouth
 
@@ -87,10 +88,12 @@ python3 stack.py --body
 - At the top the 4G antenna is beside the ear. The other end holds the ports. This has to be thought through before a radio test.
 - Whether the earpiece is loud and clear enough behind slots, and whether the microphones hear past the motor and the speaker: nothing has been heard yet.
 - The [camera module](../../docs/hardware.md#camera) to try first is 70.5 mm long end to end, where the straight way takes about 28 mm: its cable has to be folded over the connector, which nobody has tried.
+- The sensors at the top now lie 2.2 mm deeper behind their windows than when those were sized: they see a narrower piece of the world. The windows need to widen outwards.
+- Whether the two cables lie as drawn: where their ends come depends on how tight the folds are. The first display tells.
 - No headphone socket: USB-C or Bluetooth.
 - The SIM's lid opens only with the back cover off. A small board is held by its connector and one screw; the modem board needs a
   support at its other end.
-- Sizes marked `est` in stack.toml: battery, supplies, display connector, sensors, speaker, and the height of the STM32.
+- Sizes marked `est` in stack.toml: battery, supplies, the outlines of the display's two connectors, sensors, speaker, and the height of the STM32.
 
 ## The boards in KiCad
 
@@ -112,7 +115,7 @@ where they meet, and the room of the large parts. There is no schematic and no c
 
 | Part | Size | Source |
 |---|---|---|
-| Display, 4.0 inch, 480 × 800, MIPI DSI, touch | 61 × 102 × 3.74 mm | [Chenghao CH400WV22A-CT](https://www.chenghaolcd.com/sale-37855379-4-inch-tft-lcd-capacitive-touch-screen-480-800-25pin-2-lane-mipi-dsi.html), at least 100 pieces; [others](https://www.hongguangdisplay.com/product/4-0-inch-tft-lcd-ips-display-480x800-mipi-interface-capacitive-touchscreen/) of the kind are smaller |
+| Display, 4.0 inch, 480 × 800, MIPI DSI, touch | 58.26 × 98.1 × 4.25 mm, and its folded cables | [Focus LCDs E40RB-I-MW430-CB](https://focuslcds.com/wp-content/uploads/2025/09/E40RB-I-MW430-CB_Spec.pdf); the places of the parts on the cables are measured from its drawing |
 | EG25-G | 29 × 32 × 2.4 mm | [Quectel](https://www.quectel.com/product/lte-eg25-g) |
 | ESP32-C5-WROOM-1 | 18 × 27.5 × 3.3 mm | [Espressif](https://documentation.espressif.com/esp32-c5-wroom-1_wroom-1u_datasheet_en.pdf) |
 | MGM240P | 12.9 × 15 × 2.2 mm | [Silicon Labs](https://www.silabs.com/wireless/zigbee/efr32mg24-series-2-modules/device.mgm240pa22vna) |

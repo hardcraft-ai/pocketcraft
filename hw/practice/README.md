@@ -57,6 +57,8 @@ No part under a small board touches a part on the main board: [clash.py](clash.p
 - **The modem is turned a quarter** so that its main antenna pin faces the free corner.
 - **The main board is full.** The display leaves 0.3 mm behind the processor, so no capacitor fits under it, and the processor's
   inner balls have to find their way out past one another. It has eight layers for that reason.
+- **The boards here are of the first stack.** The [display chosen since](../../docs/hardware.md#display-and-battery) needs 2.0 mm behind it, which gives the main board
+  its front side back, and two connectors behind the display in place of J6. The next round of the main board starts from there.
 
 ## Not good enough for a real board
 

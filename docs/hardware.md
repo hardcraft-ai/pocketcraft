@@ -89,11 +89,48 @@ The connector, the thickness and the way a board is recognised are proposals.
   and gives the rest of the power when the board is one it knows and in its right place. So the device can tell an AI
   what it is made of, and a board in the wrong place harms nothing.
 - **Antenna signals do not go through it**: they have thin coaxial cables of their own.
-- **It fits on paper**: 70 × 150 × 13.7 mm with a 4.0 inch display and a battery of about 2200 mAh (estimate) beside the small boards. The model, the
+- **It fits on paper**: 70 × 150 × 16 mm with a 4.0 inch display and a battery of about 1600 mAh (estimate) beside the small boards. The model, the
   drawings and the open questions: [hw/stack](../hw/stack/README.md).
 - **The desk model comes first on the same connectors**: an adapter board carries them on the discovery kit, and the modem, radio and theme boards made for the desk
   go on into the pocket device.
 - Not every chip gets a board: each connector costs height, money and a possible fault. Five boards are the most.
+
+## Display and battery
+
+**Display: Focus LCDs [E40RB-I-MW430-CB](https://focuslcds.com/product/e40rb-i-mw430-cb/)**, chosen because one piece can be bought (77.20 $, nine in stock
+on 2 January 2027). The cheaper ones of the kind start at a hundred pieces. From its [data sheet](https://focuslcds.com/wp-content/uploads/2025/09/E40RB-I-MW430-CB_Spec.pdf):
+
+| | |
+|---|---|
+| Picture | 480 × 800, IPS, 430 cd/m², 51.84 × 86.4 mm |
+| Outside | 58.26 × 98.1 × 4.25 mm (± 0.35), 48 g |
+| Controller, touch | ST7701S over two MIPI DSI pairs; GT911 over I2C |
+| Supply | 3.3 V, 38 mA typical for the panel and 8 mA for touch |
+| Backlight | 12.8 V, 40 mA: about 0.5 W at full brightness |
+| Cables | Two: 20 contacts for the picture, 8 for touch, both 0.5 mm apart |
+
+- **Its cables decide the thickness of the device.** The picture's cable is made to fold behind the display, and it carries parts up to 1.5 mm
+  high, which then point at the main board. The touch cable crosses them and has its chip on it. So 2.0 mm is needed behind the display, where the first
+  stack had 0.3 mm. Others of the kind are built alike. The cable laid flat below the display would save the height, but takes the 16 mm where the motor, the lower
+  microphone and the CAN connector are.
+- **What the 2 mm gives back**: small parts can now stand on the front of the main board, also capacitors right behind the processor, where there was no room for any.
+  Only the two places under the cables' parts must stay empty.
+- **Connectors**: Hirose FH34SRJ-20S-0.5SH(50) and FH34SRJ-8S-0.5SH(50), 1.0 mm high, contacts on both sides, so the cable's side does not matter.
+  LCSC had 15 245 and 29 310 on 2 January 2027. The practice main board still has a stand-in of 25 contacts below the display.
+- **The picture has to be sent all the time.** The ST7701S is not known to have a picture memory of its own (to be checked in its data sheet), so the
+  processor and the link run as long as the display is lit. A picture that stays on for weeks is not for this display.
+- **A risk to try early**: somebody's [ST7701SN on an STM32U5G9](https://community.st.com/others-stm32-mcus-related-142/stm32u5g9-st7701sn-lp-dsi-works-hs-video-does-not-168507) took
+  commands and stayed black. In October 2026 they solved it by changing the DSI clock to its own PLL after the start; that it had been unsteady in between is not explained.
+  [Another with an ST7703](https://community.st.com/others-stm32-mcus-related-142/dsi-video-mode-rgb888-with-st7703-on-stm32u5g9nj-159001) got no answer. So the display is wired to a discovery kit before any board is made.
+
+**Battery: a lithium polymer cell of 6 × 30 × 90 mm, the size sold as 603090**, with a protection board and wires.
+
+- Count on **about 1600 mAh**. [Makers' own lists](https://lipolbattery.com/lipoly-battery.html) give 1600 to 2000 mAh for cells near this size, 95 to 115 mAh for a cubic centimetre;
+  sellers of 603090 write up to 2500. The first estimate here, 2200 mAh, came from one such promise. Weigh and measure the cell that comes.
+- The display alone would empty it in about eight hours at full brightness (estimate: 0.75 W from 5.9 Wh).
+- The room takes a cell up to 34 × 90 mm, 6 mm thick. 603480 and 603493 are made too, and harder to find.
+- No maker of large name has a cell of this shape in a distributor's stock. For one device that is a nuisance; for a product it means a cell made to order, with the test reports that transport and sale need.
+- Cells of this kind come without a thermistor: a 10 kΩ one is taped to the cell and goes to the third contact of the battery connector. The charger does not charge without it.
 
 ## Light and its spectrum
 

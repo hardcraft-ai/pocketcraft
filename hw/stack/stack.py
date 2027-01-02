@@ -71,6 +71,7 @@ def build(d):
     boxes = [box(s["name"], s["x"], s["y"], s["w"], s["h"], 0, s["t"], "display", kind=s["kind"]),
              box("Battery", bat["x"], bat["y"], bat["w"], bat["h"], z["main1"] + bat["tape"],
                  z["main1"] + bat["tape"] + bat["t"], "battery", kind=bat["kind"])]
+    boxes += [box(c["name"], c["x"], c["y"], c["w"], c["h"], s["t"], s["t"] + c["t"], "cable") for c in s.get("cable", [])]
     for name, b in d["boards"].items():
         a0, a1 = ("main0", "main1") if name == "main" else ("small0", "small1")
         boxes += [box(name + " board", *r, z[a0], z[a1], "board", board=name) for r in rects(b["points"])]
@@ -156,7 +157,11 @@ def check(d):
                 continue
             pair = {a["what"], b["what"]}
             need = rule["between_parts"]
-            if pair == {"display", "board"}:
+            if pair == {"display", "cable"}:
+                continue
+            if pair == {"cable", "board"}:
+                need = rule["under_cable"]
+            elif pair == {"display", "board"}:
                 need = d["heights"]["display_gap"]
             elif pair == {"board", "battery"}:
                 need = d["battery"]["tape"]
@@ -261,7 +266,7 @@ def figures(d, boxes, z):
 
 # ---- drawings -------------------------------------------------------------------------------------------------
 
-FILL = {"display": "#b9c7cf", "battery": "#e3c77f", "board": "#7fa38a", "part": "#54595d", "connector": "#b5653a",
+FILL = {"display": "#b9c7cf", "cable": "#8c7f9a", "battery": "#e3c77f", "board": "#7fa38a", "part": "#54595d", "connector": "#b5653a",
         "screw": "#9aa0a4"}
 INK, PAPER = "#2f2a24", "#f7f1e5"
 

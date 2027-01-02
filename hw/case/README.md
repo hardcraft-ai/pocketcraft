@@ -1,6 +1,6 @@
 # A mock-up to print
 
-The case and a block in the size of everything inside it: how does 70 × 150 × 13.7 mm feel in the hand, and do the parts go together?
+The case and a block in the size of everything inside it: how does 70 × 150 × 16 mm feel in the hand, and do the parts go together?
 **Drawn and sliced, not printed yet.**
 
 ![The parts pulled apart](view.png)
@@ -18,11 +18,11 @@ python hw/case/case.py --body         # also shell-body, with a well for the pul
 
 | Part | PETG | Time |
 |---|---|---|
-| shell | 30 g | 43 min |
-| plate, the front round the display | 8 g | 16 min |
+| shell | 32 g | 45 min |
+| plate, the front round the display | 9 g | 20 min |
 | keys, four caps | 0.1 g | 2 min |
-| display, battery: blocks | 17 g, 12 g | 26, 19 min |
-| main, modem, radio, theme, ports: boards with their large parts | 10, 3, 2, 1, 3 g | 19, 7, 5, 4, 9 min |
+| display, battery: blocks | 16 g, 9 g | 25, 15 min |
+| main, modem, radio, theme, ports: boards with their large parts | 11, 3, 2, 1, 3 g | 22, 7, 5, 4, 9 min |
 | spacers, two | 0.1 g | 1 min |
 
 PrusaSlicer's estimate for a Prusa CORE One with a 0.4 mm nozzle, 0.2 mm layers, no supports. Each part lies on its largest flat face: the shell on

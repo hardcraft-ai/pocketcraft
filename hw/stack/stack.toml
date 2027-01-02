@@ -10,7 +10,7 @@ corner = 6.0          # radius of the case corners, outside
 front_wall = 1.2      # the cover under the display
 
 [heights]
-display_gap = 0.3     # tape and tolerance between display and main board
+display_gap = 2.0     # the display's own cable folds behind it, with parts on it: see [[display.cable]]
 main = 0.8            # board thickness
 gap = 3.0             # DF40 stacking height
 small = 0.8
@@ -18,26 +18,45 @@ back_air = 0.3        # tallest part to back wall
 
 [rules]
 between_parts = 0.3   # least air between things that must not touch
+under_cable = 0.2     # parts on the display's folded cable to the main board
 under_small = 0.3     # tallest part on the main board to the small board above it
 
-[display]
-x = 4.5
+[display]              # Focus LCDs E40RB-I-MW430-CB, sizes from its drawing
+x = 5.87
 y = 23.5              # 7 mm free above it for the earpiece, under the 4G antenna
-w = 61
-h = 102
-t = 3.74
+w = 58.26
+h = 98.1
+t = 4.25              # +- 0.35
 name = "Display 4.0 in 480 x 800, MIPI DSI, touch"
 kind = "maker"
 
+# What stands on the display's two cables when they are folded behind it, towards the main board. Heights are the maker's greatest.
+# No part of the main board's front may stand under these.
+[[display.cable]]
+name = "Parts on the display's cable"
+x = 36.4
+y = 110.0
+w = 19.2
+h = 9.3
+t = 1.76              # 1.5 of parts, and both cables, one over the other
+
+[[display.cable]]
+name = "Touch chip on its cable"
+x = 44.1
+y = 82.5              # where it ends depends on how tight the fold is: 1 mm more at both ends
+w = 12.2
+h = 16.5
+t = 1.63
+
 [battery]
-x = 34.0
-y = 36.0            # above it the camera and its connector, in line with each other
-w = 34
-h = 88
+x = 35.8              # the room takes a cell up to 34 mm wide from x = 34
+y = 35.5              # above it the camera and its connector, in line with each other
+w = 30
+h = 90                # the size called 603090, which many makers have
 t = 6.0
 tape = 0.2
-kind = "est"
-mah_per_cm3 = 125     # from a 6 x 50 x 80 mm cell sold as 3000 mAh, size read from its name
+kind = "est"          # the protection board may make it longer: measure the one that is bought
+mah_per_cm3 = 100     # makers' own lists give 95 to 115 for cells of this size; sellers promise up to 155
 
 # The NFC coil: a flexible circuit taped to the inside of the back, over the battery, with the ferrite sheet on it towards the battery. It takes its
 # thickness from the room the cell has to swell.
@@ -47,7 +66,7 @@ y = 77.85
 w = 34.39
 h = 46.1
 t = 0.34              # 0.27 +- 0.07
-over = 0.4            # the sheet may reach this far past the battery: it is 0.4 mm wider
+over = 2.5            # the sheet may reach this far past the battery: it is 4.4 mm wider, and hangs on the back, not on the cell
 metal = 2.4           # least distance, seen from the back, to the port board and screws (the other small boards: 1.0)
 tail = [33.6, 123.95, 6.52, 4.94]       # the tongue with the two pads; no ferrite on it
 tail_t = 0.17
@@ -129,12 +148,23 @@ kind = "est"
 name = "Display connector"
 board = "main"
 side = "front"
-x = 34.0
-y = 127.8
-w = 20
-h = 8
-t = 2.0
-kind = "est"
+x = 27.0
+y = 69.5
+w = 13.6
+h = 5.0
+t = 1.0
+kind = "est"          # Hirose FH34SRJ-20S: the height is the maker's, the outline to be read from its drawing
+
+[[part]]
+name = "Touch connector"
+board = "main"
+side = "front"
+x = 44.7
+y = 60.5
+w = 7.6
+h = 5.0
+t = 1.0
+kind = "est"          # Hirose FH34SRJ-8S
 
 [[part]]
 name = "EG25-G (4G)"

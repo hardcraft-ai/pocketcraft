@@ -27,7 +27,7 @@ const box=(x,y,w,h,z0,z1,m,rad=.25)=>{const g=new RoundedBoxGeometry(w,h,z1-z0,3
 const cyl=(x,y,d,z0,z1,m)=>{const b=new T.Mesh(new T.CylinderGeometry(d/2,d/2,z1-z0,48),m);b.rotation.x=Math.PI/2;b.position.copy(P(x,y,(z0+z1)/2));return b};
 const face=(x,y,w,h,z,tex,front,rough=.5)=>{const b=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tex,transparent:true,roughness:rough}));b.position.copy(P(x+w/2,y+h/2,z));if(front)b.rotation.y=Math.PI;return b};
 const glb=new GLTFLoader(), stl=new STLLoader();
-const Z={main:4.04,small:7.84}, top={main:4.84,small:8.64};
+const Z={main:6.25,small:10.05}, top={main:7.05,small:10.85}; // as stack.py has them
 // the pulse sensor: its lights on one side, its receiver on the other
 const sensor=(o,t)=>{o.add(box(10.8,107.15,3.3,5.6,t,t+1.4,mat.pcb,.1),box(11.3,107.7,2.3,1.5,t+1.38,t+1.45,mat.gold,.03),box(11.3,110,2.3,2.2,t+1.38,t+1.45,mat.lens,.03))};
 async function board(n){const g=(await glb.loadAsync('/glb/'+n+'.glb')).scene;g.scale.setScalar(1000);g.rotation.x=Math.PI/2;
@@ -58,11 +58,11 @@ async function board(n){const g=(await glb.loadAsync('/glb/'+n+'.glb')).scene;g.
   if(n=='ports'){for(const x of[35.61,38.11]){A(x-.75,126.7,1.5,2.3,t,t+2.3,mat.gold,.1);A(x-.35,127.3,.7,.6,t+2.2,t+3.9,mat.gold,.2);A(x-.55,128.9,1.1,1.3,t+.4,t+1.6,mat.gold,.3)}plug(27.7,128.5);A(28.2,138.1,13.7,10.3,b-5.9,b,mat.dark,.3);o.add(cyl(55.5,140,0.1,t,t+.1,mat.dark));A(48,134.5,15,11,t,t+3,mat.dark,.5);A(50,136,11,8,t+2.9,t+3.05,mat.metal,.1);A(10,130.8,5,5,t,t+.9,mat.dark,.12)}
   return sh(o)}
 async function part(n,m,cr=.6){let g=await stl.loadAsync('/parts/'+n+'.stl');g=toCreasedNormals(g,cr);const o=new T.Group(),b=new T.Mesh(g,m);b.position.set(-35,-75,0);o.add(b);return sh(o)}
-function keys(out=.5){const o=new T.Group();for(const[x,y,a]of[[0,27],[0,35],[0,46],[70,19.4,1]]){const z=a?3.36:5.5;const b=box(x?69.2:-out,y-2.5,1.3,5,z-1.1,z+1.1,a?mat.key:mat.keyd,.35);o.add(b)}return sh(o)}
-function battery(){const o=new T.Group(),z=top.main+.2;o.add(box(34,36,34,88,z,z+6,mat.cell,1.6));o.add(box(34.3,36.2,33.4,3.6,z+.5,z+5.6,mat.tape,.5));
-  o.add(face(34,36,34,88,z+6.02,lbl(34,88,g=>{g.fillStyle='#3a3d40';g.textAlign='center';g.font='600 3.6px Helvetica';g.fillText('Li-ion cell',17,44);g.font='2.9px Helvetica';g.fillText('34 × 88 × 6 mm',17,49.5);g.fillText('about 2200 mAh',17,54)})));return sh(o)}
+function keys(out=.5){const o=new T.Group();for(const[x,y,a]of[[0,27],[0,35],[0,46],[70,19.4,1]]){const z=a?5.58:7.72;const b=box(x?69.2:-out,y-2.5,1.3,5,z-1.1,z+1.1,a?mat.key:mat.keyd,.35);o.add(b)}return sh(o)}
+function battery(){const o=new T.Group(),z=top.main+.2;o.add(box(35.8,35.5,30,90,z,z+6,mat.cell,1.6));o.add(box(36.1,35.7,29.4,3.6,z+.5,z+5.6,mat.tape,.5));
+  o.add(face(35.8,35.5,30,90,z+6.02,lbl(30,90,g=>{g.fillStyle='#3a3d40';g.textAlign='center';g.font='600 3.6px Helvetica';g.fillText('Li-ion cell',15,44);g.font='2.9px Helvetica';g.fillText('30 × 90 × 6 mm',15,49.5);g.fillText('about 1600 mAh',15,54)})));return sh(o)}
 // the NFC coil, taped to the inside of the back: seen here through its carrier
-function coil(){const o=new T.Group(),z=11.9;o.add(box(33.6,77.85,34.39,46.1,z,z+.27,mat.dark,.05),box(33.6,123.95,6.52,4.94,z+.1,z+.27,mat.flex,.04));
+function coil(){const o=new T.Group(),z=14.11;o.add(box(33.6,77.85,34.39,46.1,z,z+.27,mat.dark,.05),box(33.6,123.95,6.52,4.94,z+.1,z+.27,mat.flex,.04));
   o.add(face(33.6,77.85,34.39,46.1,z+.3,lbl(34.39,46.1,g=>{g.fillStyle='#26282b';g.fillRect(0,0,34.39,46.1);g.strokeStyle='#4a4038';g.lineWidth=.5;for(let i=0;i<4;i++){const d=1+i*.9;g.strokeRect(d,d,34.39-2*d,46.1-2*d)}g.fillStyle='#d8d2c4';g.textAlign='center';g.font='600 3.6px Helvetica';g.fillText('NFC coil',17.2,24)})));return sh(o)}
 function ui(g,w,h){g.fillStyle='#f4eddc';g.fillRect(0,0,w,h);const tx=(s,x,y,f,c='#2a241b',a='left')=>{g.font=f+' Helvetica';g.fillStyle=c;g.textAlign=a;g.fillText(s,x,y)};
   const rr=(x,y,a,b,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,a,b,r);g.fill()};
@@ -72,7 +72,7 @@ function ui(g,w,h){g.fillStyle='#f4eddc';g.fillRect(0,0,w,h);const tx=(s,x,y,f,c
   rr(3,28,w-6,24,2,'#fffaf0');tx('Take a picture of the',6,35,'3.7px');tx('filter before you',6,40.2,'3.7px');tx('change it.',6,45.4,'3.7px');
   rr(3,56,w-6,14,2.4,'#176f41');tx('Take a picture',w/2,64.5,'600 4.2px','#fff','center');
   rr(3,73,(w-8)/2,11,2.2,'#e0d5bb');tx('Say it',3+(w-8)/4,79.9,'600 3.4px','#2a241b','center');rr(5+(w-8)/2,73,(w-8)/2,11,2.2,'#e0d5bb');tx('Next step',5+(w-8)*.75,79.9,'600 3.4px','#2a241b','center')}
-function display(){const o=new T.Group();o.add(box(4.5,23.5,61,102,0,3.74,mat.glass,.6));const A=[6.1,27,57.8,92];
+function display(){const o=new T.Group();o.add(box(5.87,23.5,58.26,98.1,0,4.25,mat.glass,.6));const A=[9.08,26.65,51.84,86.4];
   const t=lbl(A[2],A[3],ui,{s:26});const m=new T.Mesh(new T.PlaneGeometry(A[2],A[3]),new T.MeshBasicMaterial({map:t,toneMapped:false,color:'#f2f2f2'}));m.position.copy(P(A[0]+A[2]/2,A[1]+A[3]/2,-.03));m.rotation.y=Math.PI;o.add(m);sh(o);m.castShadow=m.receiveShadow=false;return o}
 const scene=()=>{const s=new T.Scene();s.background=new T.Color(BG);s.environment=env;s.environmentIntensity=.62;return s};
 function sun(s,at,to,R=150){const l=new T.DirectionalLight('#fff4e2',2.3);l.position.set(...at);l.target.position.set(...to);l.castShadow=true;l.shadow.mapSize.set(4096,4096);Object.assign(l.shadow.camera,{left:-R,right:R,top:R,bottom:-R,near:1,far:900});l.shadow.bias=-.0004;l.shadow.normalBias=.15;l.shadow.radius=6;s.add(l,l.target)}
@@ -87,8 +87,8 @@ async function shot(s,cam,W,H,name,notes=[],extra){r.setPixelRatio(1);r.setSize(
 const persp=(f,p,t)=>{const c=new T.PerspectiveCamera(f,1,120,3000);c.position.set(...p);c.lookAt(...t);return c};
 const lie=(o)=>{const g=new T.Group();g.add(o);g.rotation.x=-Math.PI/2;return g}; // back side up
 if(what.includes('device')){const s=scene();const mk=async()=>{const g=new T.Group();g.add(await part('shell',mat.case),await part('plate',mat.plate),display(),keys());
-    const t=top.main;g.add(sh(box(57.9,21.9,8.7,8.7,9,12.6,mat.black,.2)),sh(cyl(62.25,26.25,10.3,13.05,13.45,mat.glass)),cyl(62.25,26.25,4.2,13.46,13.5,mat.dark),cyl(62.25,26.25,2.2,13.5,13.52,M('#26405c',{roughness:.1,metalness:.5})));
-    g.add(sh(await board('ports')));g.add(sh(box(44,16.5,12,7,1.35,2.2,mat.black,.1)),sh(box(26,16.5,17,6.6,1.4,2.2,mat.black,.1)),sh(new T.Mesh(new T.TorusGeometry(5.5,.3,16,64),M('#7d8288',{metalness:.9,roughness:.4}))).translateX(27.25).translateY(48.75).translateZ(13.7),cyl(8.6,19.6,2.95,.35,1,mat.milk),cyl(13.2,19.6,3.5,.55,1.1,mat.milk));return g};
+    const t=top.main;g.add(sh(box(57.9,21.9,8.7,8.7,11.2,14.8,mat.black,.2)),sh(cyl(62.25,26.25,10.3,15.26,15.66,mat.glass)),cyl(62.25,26.25,4.2,15.67,15.71,mat.dark),cyl(62.25,26.25,2.2,15.71,15.73,M('#26405c',{roughness:.1,metalness:.5})));
+    g.add(sh(await board('ports')));g.add(sh(box(44,16.5,12,7,1.35,2.2,mat.black,.1)),sh(box(26,16.5,17,6.6,1.4,2.2,mat.black,.1)),sh(new T.Mesh(new T.TorusGeometry(5.5,.3,16,64),M('#7d8288',{metalness:.9,roughness:.4}))).translateX(27.25).translateY(48.75).translateZ(15.9),cyl(8.6,19.6,2.95,.35,1,mat.milk),cyl(13.2,19.6,3.5,.55,1.1,mat.milk));return g};
   const a=await mk();a.rotation.y=Math.PI;const A=new T.Group();A.add(a);A.rotation.set(-.12,.42,0,'YXZ');A.position.set(-46,76,0);const b=await mk();const B=new T.Group();B.add(b);B.rotation.set(-.12,-.38,0,'YXZ');B.position.set(46,76,-8);s.add(A,B);
   sun(s,[-190,420,330],[0,60,0],190);floor(s,0);await shot(s,persp(19,[0,150,560],[6,73,0]),1600,1120,'device.png')}
 if(what.includes('boards')){const s=scene();
@@ -99,7 +99,7 @@ if(what.includes('boards')){const s=scene();
   sun(s,[-120,300,-80],[0,0,0],190);floor(s,0);await shot(s,persp(19,[6,480,95],[6,0,2]),1800,1260,'boards.png',nt)}
 if(what.includes('backs')){const s=scene();
   const mk=async(shell,b)=>{const g=new T.Group(),t=top.main;g.add(await part(shell,mat.case),await part('plate',mat.plate),keys());
-    g.add(sh(box(57.9,21.9,8.7,8.7,9,12.6,mat.black,.2)),sh(cyl(62.25,26.25,10.3,13.05,13.45,mat.glass)),cyl(62.25,26.25,4.2,13.46,13.5,mat.dark),cyl(62.25,26.25,2.2,13.5,13.52,M('#26405c',{roughness:.1,metalness:.5})));
+    g.add(sh(box(57.9,21.9,8.7,8.7,11.2,14.8,mat.black,.2)),sh(cyl(62.25,26.25,10.3,15.26,15.66,mat.glass)),cyl(62.25,26.25,4.2,15.67,15.71,mat.dark),cyl(62.25,26.25,2.2,15.71,15.73,M('#26405c',{roughness:.1,metalness:.5})));
     g.add(await board('ports'),await board(b));return g};
   const knob=(x,y,a)=>{const k=new T.Group(),h=new T.Mesh(new T.SphereGeometry(3.6,48,24,0,7,0,.92),mat.steel);h.scale.y=1.15;h.position.y=-2.5;const c=new T.Mesh(new T.CylinderGeometry(1,1,.3,6),mat.black);c.position.y=1.5;k.add(h,c);k.rotation.z=a;k.position.copy(P(x,y,4.5));return sh(k)};
   const a=await mk('shell-thermal','thermal'),b=await mk('shell-body','body');b.add(knob(0,140.5,Math.PI/2),knob(70,140.5,-Math.PI/2),knob(46,150,Math.PI));
@@ -107,25 +107,25 @@ if(what.includes('backs')){const s=scene();
     const e=await board(n),q=P(17,113.4,0);e.position.set(-q.x,-q.y,-Z.small+1.2);const l=new T.Group();l.add(lie(e));l.rotation.y=.5;l.position.set(x+66,0,70);s.add(l)}
   sun(s,[-170,420,120],[0,0,0],210);floor(s,0);await shot(s,persp(16.5,[0,400,500],[14,0,10]),1600,900,'backs.png')}
 if(what.includes('open')){const s=scene(); // opened: the back on its outside, the coil in it; beside it the rest with the two springs, and the two screws
-  const back=new T.Group(),c=new T.Group(),z=11.9;back.add(await part('shell',mat.case));
-  c.add(box(33.6,77.85,34.39,46.1,z,12.22,mat.dark,.05),box(33.6,123.7,6.52,5.19,11.87,12.05,mat.flex,.04));
-  for(const x of[35.61,38.11])c.add(box(x-1,125.75,2,3,11.8,11.9,M('#f0d58a',{metalness:.6,roughness:.4}),.02));
+  const back=new T.Group(),c=new T.Group(),z=14.11;back.add(await part('shell',mat.case));
+  c.add(box(33.6,77.85,34.39,46.1,z,14.43,mat.dark,.05),box(33.6,123.7,6.52,5.19,14.08,14.26,mat.flex,.04));
+  for(const x of[35.61,38.11])c.add(box(x-1,125.75,2,3,14.01,14.11,M('#f0d58a',{metalness:.6,roughness:.4}),.02));
   c.add(face(33.6,77.85,34.39,46.1,z-.03,lbl(34.39,46.1,g=>{g.fillStyle='#2b2d30';g.fillRect(0,0,34.39,46.1);g.fillStyle='#d8d2c4';g.textAlign='center';g.font='600 3.6px Helvetica';g.fillText('NFC coil',17.2,22.5);g.font='2.5px Helvetica';g.fillText('ferrite side',17.2,26.6)}),1));
-  back.add(sh(c));const A=new T.Group();A.add(lie(back));A.rotation.z=Math.PI;A.position.set(-42,13.74,0);s.add(A); // turned over like a page
+  back.add(sh(c));const A=new T.Group();A.add(lie(back));A.rotation.z=Math.PI;A.position.set(-42,15.95,0);s.add(A); // turned over like a page
   const d=new T.Group();d.add(await part('plate',mat.plate),display(),await board('main'),battery(),keys());for(const n of['modem','radio','theme','ports'])d.add(await board(n));
-  for(const x of[4.5,65.5])d.add(sh(cyl(x,129.5,1.9,9,19,mat.steel)),sh(cyl(x,129.5,3.8,19,20.55,mat.steel)),cyl(x,129.5,1.5,20.5,20.6,mat.black));
+  for(const x of[4.5,65.5])d.add(sh(cyl(x,129.5,1.9,11.2,21.2,mat.steel)),sh(cyl(x,129.5,3.8,21.2,22.75,mat.steel)),cyl(x,129.5,1.5,22.7,22.8,mat.black));
   const D=lie(d);D.position.set(42,0,0);s.add(D);s.updateMatrixWorld(true);
   const a=(x,y,z)=>back.localToWorld(P(x,y,z)),b=(x,y,z)=>d.localToWorld(P(x,y,z));
   sun(s,[-150,420,60],[0,0,0],190);floor(s,0);
   await shot(s,persp(19,[0,560,210],[0,0,2]),1900,1180,'open.png',Q.get('raw')?[]:[
-    {t:'NFC coil',u:'taped to the back',p:a(62,92,11.8),x:.19},{t:'Its two contacts',p:a(38.1,127.2,11.8),x:.19},
-    {t:'Two springs',u:'press on the contacts',p:b(38.1,127.9,12),x:.81,y:.9},{t:'Two screws',u:'into the front plate',p:b(65.5,129.5,20),x:.81}])}
+    {t:'NFC coil',u:'taped to the back',p:a(62,92,14.01),x:.19},{t:'Its two contacts',p:a(38.1,127.2,14.01),x:.19},
+    {t:'Two springs',u:'press on the contacts',p:b(38.1,127.9,14.2),x:.81,y:.9},{t:'Two screws',u:'into the front plate',p:b(65.5,129.5,22.2),x:.81}])}
 if(what.includes('stack')){const s=scene();const up=+Q.get('g')||36;const L={};const add=(o,k)=>{const g=new T.Group();g.add(o);g.position.z=k*up;s0.add(g);return g};const s0=new T.Group();
   add(display(),-.35);add(await part('plate',mat.plate),.65);add(await board('main'),1.6);add(battery(),3.05);add(coil(),3.85);for(const n of['modem','radio','theme','ports'])add(await board(n),2.75);add(await part('shell',mat.case),5.3);add(keys(7),1.6);
   s0.rotation.x=-Math.PI/2;const w=new T.Group();w.add(s0);w.rotation.y=+(Q.get('yaw')||1.05);s.add(w);s.updateMatrixWorld(true);
   const at=(x,y,z,k)=>s0.localToWorld(P(x,y,z+k*up));
   sun(s,[-120,520,120],[0,70,0],210);floor(s,-.5*up);
-  const n=[{t:'Back of the case',u:'hole for the camera',p:at(69,100,10,5.3),x:.815},{t:'NFC coil',u:'taped inside the back',p:at(67,120,12,3.85),x:.815},{t:'Battery',u:'34 × 88 × 6 mm',p:at(67.5,118,9,3.05),x:.815},{t:'Ports board',u:'two USB-C, CAN, NFC',p:at(68,128,8.3,2.75),x:.815},{t:'Main board',u:'processor, charging',p:at(68,134,4.5,1.6),x:.815},{t:'Front plate',p:at(68,138,1,.65),x:.815},{t:'Display',u:'4.0 inches, touch',p:at(5,125,2,-.35),x:.815},
+  const n=[{t:'Back of the case',u:'hole for the camera',p:at(69,100,10,5.3),x:.815},{t:'NFC coil',u:'taped inside the back',p:at(67,120,12,3.85),x:.815},{t:'Battery',u:'30 × 90 × 6 mm',p:at(67.5,118,9,3.05),x:.815},{t:'Ports board',u:'two USB-C, CAN, NFC',p:at(68,128,8.3,2.75),x:.815},{t:'Main board',u:'processor, charging',p:at(68,134,4.5,1.6),x:.815},{t:'Front plate',p:at(68,138,1,.65),x:.815},{t:'Display',u:'4.0 inches, touch',p:at(5,125,2,-.35),x:.815},
    {t:'Three small boards',u:'4G, radio, sensors',p:at(2,18,8.3,2.75),x:.2},{t:'Camera',p:at(35,24,6,1.6),x:.2}];
   const e=(+Q.get('el')||.5),d=900,cam=persp(18.5,[0,84+d*Math.sin(e),d*Math.cos(e)],[0,84,0]);await shot(s,cam,1600,1500,'stack.png',Q.get('raw')?[]:n)}
 post('done','');

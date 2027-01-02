@@ -17,9 +17,16 @@ class Stack(unittest.TestCase):
         self.assertEqual(faults(), [])
 
     def test_lower_connector_does_not(self):
-        got = " ".join(faults("heights.gap=2.5"))
-        self.assertIn("CAN", got)
-        self.assertIn("modem board and Charging", got)
+        self.assertIn("modem board and Charging", " ".join(faults("heights.gap=2.5")))
+
+    def test_display_cable(self):
+        """The display's own cable folds behind it with parts on it: a board taped to the display has no room for them."""
+        got = " ".join(faults("heights.display_gap=0.3"))
+        self.assertIn("Parts on the display's cable and main board", got)
+        d = stack.load()
+        part = next(p for p in d["part"] if p["name"] == "Display connector")
+        part["x"], part["y"] = 40.0, 112.0
+        self.assertIn("Parts on the display's cable and Display connector", " ".join(stack.check(d)[0]))
 
     def test_antenna_room_and_battery(self):
         self.assertTrue(any("4G antenna" in f for f in faults("display.y=10")))
