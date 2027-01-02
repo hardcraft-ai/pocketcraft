@@ -34,6 +34,8 @@ for name, (nets, width) in b["classes"].items():
     c = {"name": name, "nets": [m for n in nets for m in named(n)], "clearance": 0.1, "via_diameter": 0.45, "via_drill": 0.2}
     if width == "50":
         c |= {"z0": 50, "clearance": 0.2, "layers": ["F.Cu"]}
+    elif width == "quiet":  # small signals: on the front only, over the ground plane, and away from what switches
+        c |= {"track_width": 0.127, "layers": ["F.Cu"], "apart": {"from": ["Fast"], "by": 1.0}}
     elif width in ("90", "100"):
         c |= {"zdiff": int(width), "diff_pair_gap": 0.15, "layers": ["F.Cu", "B.Cu"]}   # the width is right on the outer layers only
         # the two nets of a pair alike in length: 1.5 mm is about 10 ps, half a per cent of a high-speed USB bit

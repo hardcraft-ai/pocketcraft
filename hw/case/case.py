@@ -3,6 +3,7 @@
 
   python case.py            writes parts/*.stl and parts/*.step, checks every part against every other
   python case.py --thermal  also shell-thermal: the case with a hump for the thermal camera; it is checked against that camera
+  python case.py --body     also shell-body: the case with a well down to the pulse sensor and holes for the three electrodes
   python case.py --view     also view.png, the parts pulled apart
 
 Needs build123d (and matplotlib for the picture). All places come from ../stack/stack.toml.
@@ -13,7 +14,7 @@ import sys
 from itertools import combinations
 from pathlib import Path
 
-from build123d import (Align, Axis, Box, Compound, Cone, Cylinder, Plane, Pos, RectangleRounded, chamfer, export_step, export_stl,
+from build123d import (Align, Axis, Box, Compound, Cone, Cylinder, Plane, Pos, RectangleRounded, Rot, chamfer, export_step, export_stl,
                        extrude)
 
 HERE = Path(__file__).resolve().parent
@@ -44,6 +45,8 @@ TUBE = (4.0, 1.5)    # from a hole in the front to a microphone: outside and ins
 SEAL = 0.3           # soft ring between that tube and the board
 HUMP = (0.4, 1.2, 0.3, 1.0)  # round the thermal camera: play, wall; over it: air, skin
 EYE = (6.0, 9.0)     # the thermal camera's opening, inside and outside. It stays open: no glass or plastic lets this heat through
+WELL = (0.8, 0.2)    # the pulse sensor's well: skin, play round the sensor; the finger rests on the sensor itself, no window
+SCREW3 = 3.2         # an electrode's M3 screw going through the wall
 SLIM = 0.1           # mock parts are this much smaller where they would touch
 # --------------------------------------------------------------------------------------------------------------------
 
@@ -136,6 +139,44 @@ def humped(s, b):
     s = s + hump - block(b["x"] - play, b["y"] - play, b["w"] + 2 * play, b["h"] + 2 * play, INSIDE - 1, b["z1"] + air)
     eye = Pos(b["lens"][0], L - b["lens"][1], top - skin / 2) * Cone(EYE[0] / 2, EYE[1] / 2, skin + 0.001)
     return s - eye
+
+
+def bodied(s, boxes):
+    """The shell with a well in the back down to the pulse sensor, and a hole in the wall for each electrode."""
+    b = next(b for b in boxes if b.get("well"))
+    x, y, wide, low = b["well"]
+    skin, play = WELL
+
+    def cone(d0, d1, z0, z1):
+        return Pos(x, L - y, (z0 + z1) / 2) * Cone(d0 / 2, d1 / 2, z1 - z0)
+
+    s += cone(low + 2 * skin, wide + 2 * skin, b["z1"] - skin, INSIDE + 0.3)
+    s -= cone(low, wide, b["z1"], BACK + 0.001)
+    s -= block(b["x"] - play, b["y"] - play, b["w"] + 2 * play, b["h"] + 2 * play, 0, b["z1"] + 0.01)
+    for b in boxes:
+        if b.get("electrode"):
+            (x, y), zc = b["electrode"], (b["z0"] + b["z1"]) / 2
+            turn = (90, 0, 0) if y == L else (0, 90, 0)
+            s -= Pos(x, L - y, zc) * Rot(*turn) * Cylinder(SCREW3 / 2, 2 * WALL + 1)
+    return s
+
+
+def option(name, s, boxes, faults):
+    """Checks a shell for an option against every part in it, and writes it."""
+    hits = []
+    for b in boxes:
+        # a board with rounded corners is not its box; check() has held it against the same walls
+        if b["what"] == "part" or b["what"] == "board" and not D["boards"][b["board"]].get("round"):
+            got = of(b) & s
+            v = 0 if got is None else sum(k.volume for k in got.solids())
+            if v > 0.01:
+                hits.append(f"{b['name']} {v:.2f} mm3")
+    if faults or hits or len(s.solids()) != 1 or not s.is_valid:
+        print(f"FAULT  {name}:", faults, hits, len(s.solids()), "solids")
+        return False
+    export_step(s, str(HERE / "parts" / f"shell-{name}.step"), timestamp="2027-01-02T00:00:00")
+    export_stl(s, str(HERE / "parts" / f"shell-{name}.stl"), tolerance=0.02)
+    return True
 
 
 def plate():
@@ -243,21 +284,36 @@ def check(made):
 
 
 def view(made):
+    lift = {"plate": -40, "display": -75, "main": 0, "spacers": 0, "keys": 0, "battery": 28, "modem": 52, "radio": 52, "theme": 52, "ports": 52,
+            "shell": 100}
+    picture([Pos(0, 0, lift[n]) * p for n, p in made.items()], "view.png", (9, 11))
+
+
+def view_body(s, boxes):
+    """The back with the well and the electrodes' heads (ISO 7380: 5.7 mm wide, 1.65 mm high)."""
+    heads = []
+    for b in boxes:
+        if b.get("electrode"):
+            (x, y), zc = b["electrode"], (b["z0"] + b["z1"]) / 2
+            out = (0, -0.82, 0) if y == L else (-0.82 if x == 0 else 0.82, 0, 0)
+            heads.append(Pos(x + out[0], L - y + out[1], zc) * Rot(*((90, 0, 0) if y == L else (0, 90, 0))) * Cylinder(2.85, 1.65))
+    picture([s, *heads], "body.png", (7, 9))
+
+
+def picture(solids, name, size):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from build123d import GeomType
-    lift = {"plate": -40, "display": -75, "main": 0, "spacers": 0, "keys": 0, "battery": 28, "modem": 52, "radio": 52, "theme": 52, "ports": 52,
-            "shell": 100}
-    scene = Compound(children=[Pos(0, 0, lift[n]) * p for n, p in made.items()])
+    scene = Compound(children=solids)
     seen, _ = scene.project_to_viewport((W / 2 + 420, L / 2 - 520, 430), look_at=(W / 2, L / 2, 15))
-    fig, ax = plt.subplots(figsize=(9, 11), dpi=130)
+    fig, ax = plt.subplots(figsize=size, dpi=130)
     for e in seen:
         ps = e.positions([0, 1] if e.geom_type == GeomType.LINE else [i / 16 for i in range(17)])
         ax.plot([p.X for p in ps], [p.Y for p in ps], color="#2f2a24", linewidth=0.6)
     ax.set_aspect("equal")
     ax.axis("off")
-    fig.savefig(HERE / "view.png", bbox_inches="tight", facecolor="#f7f1e5")
+    fig.savefig(HERE / name, bbox_inches="tight", facecolor="#f7f1e5")
 
 
 def main():
@@ -282,15 +338,19 @@ def main():
         faults, boxes, _ = stack.check(d)
         camera = next(b for b in boxes if b.get("hump"))
         s = humped(made["shell"], camera)
-        got = of(camera) & s
-        hit = 0 if got is None else sum(v.volume for v in got.solids())
         high = s.bounding_box().max.Z
-        print(f"thermal   {len(s.solids())} solid, {high:.2f} mm thick at the hump, {high - BACK:.2f} mm above the back")
-        if faults or hit > 0.01 or len(s.solids()) != 1 or not s.is_valid:
-            print("FAULT  thermal:", faults, f"{hit:.2f} mm3 in the camera")
+        print(f"thermal   {high:.2f} mm thick at the hump, {high - BACK:.2f} mm above the back")
+        if not option("thermal", s, boxes, faults):
             return 1
-        export_step(s, str(HERE / "parts" / "shell-thermal.step"), timestamp="2027-01-02T00:00:00")
-        export_stl(s, str(HERE / "parts" / "shell-thermal.stl"), tolerance=0.02)
+    if "--body" in sys.argv:
+        faults, boxes, _ = stack.check(stack.load(body=True))
+        sensor = next(b for b in boxes if b.get("well"))
+        print(f"body      a well {BACK - sensor['z1']:.2f} mm deep to the pulse sensor, {sum(bool(b.get('electrode')) for b in boxes)} electrodes")
+        s = bodied(made["shell"], boxes)
+        if not option("body", s, boxes, faults):
+            return 1
+        if "--view" in sys.argv:
+            view_body(s, boxes)
     if "--view" in sys.argv:
         view(made)
     print("fits")

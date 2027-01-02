@@ -12,6 +12,7 @@ no two parts take the same place, and that the outside is what the stack says. F
 pip install build123d matplotlib
 python hw/case/case.py --view
 python hw/case/case.py --thermal      # also shell-thermal, the shell with a hump for the thermal camera
+python hw/case/case.py --body         # also shell-body, with a well for the pulse sensor and holes for three electrodes
 ```
 
 | Part | PETG | Time |
@@ -34,6 +35,14 @@ its back, the plate on its front.
    battery beside.
 4. The plate's two tongues into the slots at the top of the shell, then the lower end down.
 5. Two M2 × 10 screws from the back, at the lower corners. There is no metal at the top: the 4G antenna is there.
+
+## With the body board
+
+![The back with the well for a finger, and two of the three electrodes](body.png)
+
+`shell-body` is for the [body board](../../docs/hardware.md#body-board-pulse-light-and-ecg). Three M3 × 6 button-head screws of stainless steel, three M3 nuts and three soldering tags go into the
+walls before the port board. Turn each nut so that two of its flats face front and back, there is 5.5 mm of height for it, and keep it from turning with a drop of glue. The heads stand
+1.65 mm out. This shell has not been sliced or printed.
 
 ## What to look at
 
