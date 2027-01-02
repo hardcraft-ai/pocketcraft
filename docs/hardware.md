@@ -206,19 +206,41 @@ Where they stand: [hw/stack](../hw/stack/README.md). Stock is DigiKey's on 1 Jan
 ## Camera
 
 - **One, to the back, for documenting work.** No front camera.
-- The proposal is a 5 megapixel module of the OV5640 kind on the processor's own parallel camera input (DCMI). No module is chosen yet.
-- **Checked on 2 January 2027: Seeed 114993115**, with autofocus ([drawing](https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/new-res/OV5640_Camera_Module_Specification.pdf)). Contacts 2 to 22 carry what the board gives them. The head is
-  8.5 × 8.5 × 5.5 mm and fits. What does not:
-  - **The connector J8 is numbered the wrong way round for it.** The contacts are on the face away from the lens. With the lens outwards and the cable straight,
-    contact 1 of the cable meets contact 24 of J8. Do not plug one in: a supply meets a data line, and the 1.5 V contact is grounded. The fix is to number J8 from the other end.
-  - **The autofocus has no supply.** It wants ground on contact 23 and 2.8 V on 24; both are open on the board.
-  - **The module is 70.5 mm long, end to end; the straight way takes about 28.** The other 42 mm would have to lie in a Z-fold over the connector. That is reckoned, not tried.
-  - Its drawing gives a focusing range from 100 cm up. How near the autofocus reaches, which a label needs, is not said.
-- **On the practice main board** it has a 24-contact connector in the contact order that [Adafruit's open breakout](https://github.com/adafruit/Adafruit-OV5640-Camera-Breakout-PCB)
-  uses. Modules differ: compare before buying one.
+- A 5 megapixel module of the OV5640 kind on the processor's own parallel camera input (DCMI). **First one to try: Seeed 114993115**, with autofocus
+  ([drawing](https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/new-res/OV5640_Camera_Module_Specification.pdf)). The head is 8.5 × 8.5 × 5.5 mm and fits.
+- **The connector J8 on the practice main board is drawn for it, by its drawing and not yet tried.** The contacts are on the face away from the lens, so with the
+  lens outwards and the cable straight, contact 1 of the cable meets contact 24 of J8. The first version had this the wrong way round. The autofocus gets its 2.8 V and ground on the
+  cable's contacts 24 and 23. Other modules with 24 contacts differ there: compare before buying one. Before the first one is plugged in, measure the supplies at J8 with the cable out.
+- **The module is 70.5 mm long, end to end; the straight way takes about 28.** The other 42 mm have to lie in a Z-fold over the connector. That is reckoned, not tried.
+- Its drawing gives a focusing range from 100 cm up. How near the autofocus reaches, which a label needs, is not said.
 - Eight data lines, two syncs and a pixel clock. Seven pins had to be freed for them; they carried enables, interrupts and one analog input, which moved to other pins.
   The main board grew from six layers to eight for it, at the same thickness.
 - Signals at 2.8 V. The sensor's maker asks for 1.5 V from outside in that case, and for all supplies to be cut when no picture is taken
   ([datasheet](https://cdn.sparkfun.com/datasheets/Sensors/LightImaging/OV5640_datasheet.pdf), 2.7). So there are two small regulators, 2.8 V and after it 1.5 V, and the
   processor switches both with one line. The 2.8 V reaches the processor's 3.3 V inputs, which want 2.31 V.
 - The sensor's clock is 20 MHz from a timer, brought down to 2.8 V by two resistors. Reset and power-down are open drain with a pull-up to 2.8 V.
+
+## Thermal camera
+
+An option on a board of its own: the **thermal board** takes the theme board's place and connector, and the light and UV sensors make room for it.
+Nothing changes on the main board: the SPI, I²C, two interrupts and a supply the processor can cut are there already.
+
+Chosen: **FLIR Lepton 3.5** (500-0771-01), from its [datasheet](https://groupgets-files.s3.amazonaws.com/purethermal/Lepton%20Engineering%20Datasheet%20Rev%20400%20(500-0659-00-09).pdf).
+Stock and prices are DigiKey's on 2 January 2027.
+
+| Part | Picture | Measures temperature | Stock | Price | |
+|---|---|---|---|---|---|
+| **Lepton 3.5** | 160 × 120, 57° wide | yes, ±5 °C or 5 % | 12 309 | 158 € | Chosen |
+| Lepton 3.1R | 160 × 120, 95° | yes | 0 | 137 € | Wider, for a whole cabinet at arm's length |
+| Lepton UW | 160 × 120, 160° | no | 187 | 132 € | |
+| Lepton 2.5 | 80 × 60 | yes | 0 | | On its way out |
+
+- 8.6 pictures a second. It takes 84 to 110 mA at 1.2 V and about 16 mA at 2.8 V while it runs, and up to 310 mA for a moment when its shutter closes.
+- **It stands out of the back.** In its socket it is 7.1 mm high and there are 5.1 mm behind the board, so the cover gets a hump of 3.3 mm
+  ([case.py](../hw/case/case.py) `--thermal`). Without it the back stays flat.
+- **Its opening has to stay open.** Glass and ordinary plastic do not let this heat through. A window would be germanium or coated silicon.
+- **It sees the device too.** The processor lies under the same board. The regulators stand at the far side of it; how much the picture drifts when the device is warm is to be measured.
+- Its lens is about 90 mm from the ordinary camera's: two pictures laid on each other match at one distance only. Drawing the edges of the ordinary picture into the thermal one
+  is patented by FLIR (MSX) and is not done here.
+- **Open: the socket.** Molex 1050281001 has 8640 in stock for 2 €, but its maker no longer recommends it for new designs, rates it for 20 insertions and wants a 1.0 mm board, where ours is 0.8 mm.
+  Its footprint here follows four open designs that agree with one another, not the maker's drawing: compare before ordering.

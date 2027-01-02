@@ -2,6 +2,7 @@
 """A printable mock-up of the device: case, front plate and blocks in the size of everything inside.
 
   python case.py            writes parts/*.stl and parts/*.step, checks every part against every other
+  python case.py --thermal  also shell-thermal: the case with a hump for the thermal camera; it is checked against that camera
   python case.py --view     also view.png, the parts pulled apart
 
 Needs build123d (and matplotlib for the picture). All places come from ../stack/stack.toml.
@@ -12,7 +13,7 @@ import sys
 from itertools import combinations
 from pathlib import Path
 
-from build123d import (Align, Axis, Box, Compound, Cylinder, Plane, Pos, RectangleRounded, chamfer, export_step, export_stl,
+from build123d import (Align, Axis, Box, Compound, Cone, Cylinder, Plane, Pos, RectangleRounded, chamfer, export_step, export_stl,
                        extrude)
 
 HERE = Path(__file__).resolve().parent
@@ -41,6 +42,8 @@ TRAVEL = 0.25        # between the ears and the switch's body
 LENS = (6.5, 10.4, 0.7)  # the hole for the camera, and outside it a seat for a round window: diameter, depth
 TUBE = (4.0, 1.5)    # from a hole in the front to a microphone: outside and inside
 SEAL = 0.3           # soft ring between that tube and the board
+HUMP = (0.4, 1.2, 0.3, 1.0)  # round the thermal camera: play, wall; over it: air, skin
+EYE = (6.0, 9.0)     # the thermal camera's opening, inside and outside. It stays open: no glass or plastic lets this heat through
 SLIM = 0.1           # mock parts are this much smaller where they would touch
 # --------------------------------------------------------------------------------------------------------------------
 
@@ -122,6 +125,17 @@ def shell():
     for b in KEYS:
         s -= key(b, 0.15)
     return s
+
+
+def humped(s, b):
+    """The shell with a hump over the thermal camera."""
+    play, wall, air, skin = HUMP
+    top = b["z1"] + air + skin
+    g = play + wall
+    hump = chamfer(block(b["x"] - g, b["y"] - g, b["w"] + 2 * g, b["h"] + 2 * g, INSIDE, top).faces().sort_by(Axis.Z)[-1].edges(), 0.8)
+    s = s + hump - block(b["x"] - play, b["y"] - play, b["w"] + 2 * play, b["h"] + 2 * play, INSIDE - 1, b["z1"] + air)
+    eye = Pos(b["lens"][0], L - b["lens"][1], top - skin / 2) * Cone(EYE[0] / 2, EYE[1] / 2, skin + 0.001)
+    return s - eye
 
 
 def plate():
@@ -260,6 +274,20 @@ def main():
         if n == "keys":  # side by side on the bed, not at their places: those are at two heights
             p = Compound([Pos(8 * i - k.bounding_box().min.X, -k.bounding_box().min.Y, -k.bounding_box().min.Z) * k for i, k in enumerate(p.solids())])
         export_stl(p, str(HERE / "parts" / f"{n}.stl"), tolerance=0.02)
+    if "--thermal" in sys.argv:
+        d = stack.load(thermal=True)
+        faults, boxes, _ = stack.check(d)
+        camera = next(b for b in boxes if b.get("hump"))
+        s = humped(made["shell"], camera)
+        got = of(camera) & s
+        hit = 0 if got is None else sum(v.volume for v in got.solids())
+        high = s.bounding_box().max.Z
+        print(f"thermal   {len(s.solids())} solid, {high:.2f} mm thick at the hump, {high - BACK:.2f} mm above the back")
+        if faults or hit > 0.01 or len(s.solids()) != 1 or not s.is_valid:
+            print("FAULT  thermal:", faults, f"{hit:.2f} mm3 in the camera")
+            return 1
+        export_step(s, str(HERE / "parts" / "shell-thermal.step"), timestamp="2027-01-02T00:00:00")
+        export_stl(s, str(HERE / "parts" / "shell-thermal.stl"), tolerance=0.02)
     if "--view" in sys.argv:
         view(made)
     print("fits")

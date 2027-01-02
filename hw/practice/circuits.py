@@ -233,6 +233,60 @@ BOARDS["theme"] = {
     "planes": ["GND", "+3V3_TH"],
 }
 
+BOARDS["thermal"] = {
+    # The theme board's place and connector, another board: a FLIR Lepton 3.5 in its socket. Its supplies: 1.2 V for its logic, 2.8 V for the sensor,
+    # 3.0 V for its pins and the shutter (310 mA at most), each from a regulator of its own, as its maker advises for the last two.
+    # The processor's 3.3 V signals come down to 3.0 V through dividers and transistors. Reset and power-down are open drain: TH_INT1 and TH_MOSI,
+    # which the camera's video port does not use.
+    "title": "PocketCraft thermal board: FLIR Lepton (practice)",
+    "layers": 4,
+    "parts": {
+        "J1": ("Connector_Generic_MountingPin:Conn_02x30_Odd_Even_MountingPin", PLUG, "DF40C-60DP"),
+        "U1": ("Sensor_Optical:Flir_LEPTON", "pocketcraft:Molex_1050281001_Lepton", "Lepton 3.5 in 1050281001"),
+        "U2": ("Regulator_Linear:TLV75530PDBV", "", "TLV75530"), "U3": EEPROM, "U4": ("Regulator_Linear:TLV75512PDBV", "", "TLV75512"),
+        "U5": ("Regulator_Linear:AP2127K-2.8", "", "AP2127K-2.8"),
+        "Y1": ("Oscillator:ECS-2520MV-xxx-xx", "", "25 MHz"),
+        "Q1": NMOS, "Q2": NMOS,
+        "R1": r("4k7"), "R2": r("4k7"), "R3": r("10k"), "R4": r("100k"), "R5": r("100"), "R6": r("1k"), "R7": r("100"), "R8": r("1k"), "R9": r("22"),
+        "R10": r("22"), "R11": r("22"),
+        "C1": c("10u", C6), "C2": c("10u", C6), "C3": c("10u", C6), "C4": c("100n"), "C5": c("1u"), "C6": c("1u"), "C7": c("100n"), "C8": c("1u"), "C9": c("1u"),
+        "C10": c("100n"), "C11": c("100n"), "C12": c("100n"), "C13": c("100n"), "H1": SCREW,
+    },
+    "nets": nets("""
+        +3V3_TH   U2.IN U2.EN U4.IN U4.EN U5.VIN U5.EN C1.1 C5.1 C8.1 U3.V_{CC} U3.A1 C12.1
+        GND       U1.GND U1.SPI_MOSI U2.GND U4.GND U5.GND U3.V_{SS} U3.A0 Y1.GND J1.MP R6.2 R8.2
+        GND       C1.2 C2.2 C3.2 C4.2 C5.2 C6.2 C7.2 C8.2 C9.2 C10.2 C11.2 C12.2 C13.2
+        +3V0      U2.OUT C2.1 C3.1 C4.1 U1.VDDIO R1.1 R2.1 R3.1 R4.1 Q1.G Q2.G Y1.VDD Y1.Tri-State C11.1
+        +1V2      U4.OUT C6.1 C7.1 U1.VDDC
+        +2V8      U5.VOUT C9.1 C10.1 U1.VDD
+        L_SCL     U1.SCL R1.2 Q1.S
+        L_SDA     U1.SDA R2.2 Q2.S
+        I2C2_SCL  Q1.D U3.SCL
+        I2C2_SDA  Q2.D U3.SDA
+        TH_INT1   U1.RESET_L R3.2 C13.1
+        TH_MOSI   U1.PWR_DWN_L R4.2
+        TH_SCK    R5.1
+        L_SCK     R5.2 R6.1 U1.SPI_CLK
+        TH_CS     R7.1
+        L_CS      R7.2 R8.1 U1.SPI_CS_L
+        L_MISO    U1.SPI_MISO R9.1
+        TH_MISO   R9.2
+        L_VSYNC   U1.GPIO3 R10.1
+        TH_INT2   R10.2
+        L_CLK_R   Y1.OUT R11.1
+        L_CLK     R11.2 U1.MASTER_CLK
+        """, ("J1", LINKS["theme"])),
+    "fed": ["GND", "+3V3_TH"],
+    "open": ["U1", "U2", "U4", "U5", "J1"],
+    "single": ["TH_ADC"],
+    "groups": {"io": "U2 C1 C2", "core": "U4 C5 C6", "sensor": "U5 C8 C9", "lepton": "U1 C3 C4 C7 C10 C13 R3 R4 R9 R10", "clock": "Y1 C11 R11",
+               "shift": "Q1 Q2 R1 R2", "spi": "R5 R6 R7 R8", "id": "U3 C12"},
+    # The regulators' heat stands as far from the camera as the board allows.
+    "fixed": {"J1": (13.0, 121.5, "B", 0), "H1": (29.5, 122.5, "F", 0), "U1": (25.4, 108.6, "F", 0)},
+    "classes": {"Supply": (["+3V3_TH", "+3V0", "+1V2", "+2V8", "GND"], 0.3)},
+    "planes": ["GND", "+3V3_TH"],
+}
+
 BOARDS["ports"] = {
     "title": "PocketCraft port board: USB-C twice, CAN, speaker (practice)",
     "layers": 4,
@@ -671,33 +725,34 @@ main_nets = nets(f"""
     SWDIO   J7.SWDIO
     SWCLK   J7.SWCLK
     SWO     J7.SWO
-    # camera: an OV5640 module with the usual 24-contact cable. All its supplies are off when no picture is taken, as its maker asks
+    # camera: an OV5640 module with the usual 24-contact cable (Seeed 114993115). Its contacts are on the face away from the lens, so contact n
+    # of the cable lies on contact 25 - n of J8. J8.1 and J8.2, the cable's 24 and 23, feed the motor of the autofocus. All its supplies are off when no picture is taken, as its maker asks
     # for 2.8 V signals. 1.5 V comes after 2.8 V: its regulator lives on it. R53 and C80 keep the sensor's analog supply quiet.
     +3V3    U21.VIN C77.1
     EN_CAM  U21.EN R52.1
     GND     U21.GND R52.2
-    CAM_2V8 U21.VOUT C78.1 R53.1 U22.VIN U22.EN J8.11 C79.1 R46.2 R47.2 R48.2 R49.2
-    CAM_AVDD R53.2 C80.1 J8.4
-    CAM_1V5 U22.VOUT C81.1 C82.1 C83.1 J8.10
-    GND     U22.GND J8.2 J8.15 J8.MP
-    CAM_SDA J8.3 R46.1
-    CAM_SCL J8.5 R47.1
-    CAM_RST J8.6 R48.1     # open drain, pulled to 2.8 V; so is PWDN
-    CAM_PWDN J8.8 R49.1
-    CAM_VSYNC J8.7
-    CAM_HREF J8.9
-    CAM_D9  J8.12
+    CAM_2V8 J8.1 U21.VOUT C78.1 R53.1 U22.VIN U22.EN J8.14 C79.1 R46.2 R47.2 R48.2 R49.2
+    CAM_AVDD R53.2 C80.1 J8.21
+    CAM_1V5 U22.VOUT C81.1 C82.1 C83.1 J8.15
+    GND     U22.GND J8.2 J8.23 J8.10 J8.MP
+    CAM_SDA J8.22 R46.1
+    CAM_SCL J8.20 R47.1
+    CAM_RST J8.19 R48.1     # open drain, pulled to 2.8 V; so is PWDN
+    CAM_PWDN J8.17 R49.1
+    CAM_VSYNC J8.18
+    CAM_HREF J8.16
+    CAM_D9  J8.13
     CAM_XCLK_M R50.1       # 3.3 V down to 2.8 V, and a slower edge
-    CAM_XCLK R50.2 R51.1 J8.13
+    CAM_XCLK R50.2 R51.1 J8.12
     GND     R51.2
-    CAM_D8  J8.14
-    CAM_D7  J8.16
-    CAM_PCLK J8.17
-    CAM_D6  J8.18
-    CAM_D2  J8.19
-    CAM_D5  J8.20
-    CAM_D3  J8.21
-    CAM_D4  J8.22
+    CAM_D8  J8.11
+    CAM_D7  J8.9
+    CAM_PCLK J8.8
+    CAM_D6  J8.7
+    CAM_D2  J8.6
+    CAM_D5  J8.5
+    CAM_D3  J8.4
+    CAM_D4  J8.3
     """, ("J1", LINKS["modem"]), ("J2", LINKS["radio"]), ("J3", LINKS["theme"]), ("J4", LINKS["ports"]))
 for _n, _p in MCU.items():
     main_nets.setdefault(_n, []).extend(f"U1.{p}" for p in _p)
@@ -736,8 +791,8 @@ BOARDS["main"] = {
               "U8": (24.0, 68.5, "F", 0), "U7": (23.6, 38.5, "F", 0), "L3": (30.5, 90.9, "F", 180), "L2": (18.3, 91.7, "F", 0),
               "J8": (38.0, 26.25, "F", 90), "U21": (59.7, 33.2, "F", 0), "U22": (65.9, 33.2, "F", 180),
               # The camera's capacitors at the contacts and pins they serve, and the clock's resistor at the processor.
-              "C77": (56.9, 33.7, "F", 90), "C78": (62.28, 33.2, "F", 90), "C81": (63.25, 33.2, "F", 90), "C80": (33.7, 30.5, "F", 180), "R53": (31.6, 30.5, "F", 0),
-              "C83": (33.7, 29.0, "F", 180), "C82": (33.7, 27.9, "F", 180), "C79": (33.7, 26.8, "F", 180), "R50": (14.5, 98.5, "F", 0),
+              "C77": (56.9, 33.7, "F", 90), "C78": (62.28, 33.2, "F", 90), "C81": (63.25, 33.2, "F", 90), "C80": (33.7, 22.0, "F", 180), "R53": (31.6, 22.0, "F", 0),
+              "C83": (33.7, 23.5, "F", 180), "C82": (33.7, 24.6, "F", 180), "C79": (33.7, 25.7, "F", 180), "R50": (14.5, 98.5, "F", 0),
               "H1": (29.5, 62.0, "F", 0), "H2": (29.5, 96.0, "F", 0), "H3": (29.5, 122.5, "F", 0), "H4": (4.5, 129.5, "F", 0), "H5": (65.5, 129.5, "F", 0)},
     "classes": {"Supply 3A": (["VBUS_IN", "VSYS", "BAT", "BAT_CHG", "PMID", "BQ_SW"], 1.0),
                 "Supply 2A": (["VBAT_4G", "V4G_S", "+5V", "SW_5V", "SW_3V3"], 0.6),

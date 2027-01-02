@@ -60,6 +60,14 @@ such a module is 12 mm wide, goes straight across and has no room to fold. The b
 says fits that sensor. The connector is a 24-contact one of 0.5 mm pitch; how long the cable
 must be follows from the module that is chosen.
 
+## The thermal camera
+
+A [FLIR Lepton](../../docs/hardware.md#thermal-camera) fits in the theme board's place, on a board of the same outline. It is 2.0 mm higher than the back of the case, so that version of the case has a hump:
+
+```sh
+python3 stack.py --thermal
+```
+
 ## What this does not say
 
 - **The radio antennas have less room than they want.** The board under them is cut away, but the display's edge is in front
@@ -68,7 +76,7 @@ must be follows from the module that is chosen.
   There is no place yet for a second 4G antenna (reception) or one for positioning.
 - At the top the 4G antenna is beside the ear. The other end holds the ports. This has to be thought through before a radio test.
 - Whether the earpiece is loud and clear enough behind slots, and whether the microphones hear past the motor and the speaker: nothing has been heard yet.
-- No camera module is chosen. The one that was [checked](../../docs/hardware.md#camera) is 70.5 mm long end to end, where the straight way takes about 28 mm.
+- The [camera module](../../docs/hardware.md#camera) to try first is 70.5 mm long end to end, where the straight way takes about 28 mm: its cable has to be folded over the connector, which nobody has tried.
 - No headphone socket: USB-C or Bluetooth.
 - The SIM's lid opens only with the back cover off. A small board is held by its connector and one screw; the modem board needs a
   support at its other end.

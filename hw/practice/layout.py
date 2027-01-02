@@ -45,7 +45,7 @@ def closed(board, side, points, name):
 
 def main(name, file):
     stack = json.loads(subprocess.run(["python3", str(HERE.parent / "stack" / "stack.py"), "--json"], capture_output=True, text=True, check=True).stdout)
-    b, s = BOARDS[name], stack["boards"][name]
+    b, s = BOARDS[name], stack["boards"]["theme" if name == "thermal" else name]  # thermal takes the theme board's place
     board = pcbnew.LoadBoard(file)
     for d in [d for d in board.GetDrawings() if d.GetLayer() == pcbnew.Edge_Cuts]:
         board.Delete(d)

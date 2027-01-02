@@ -207,6 +207,21 @@ h = 11
 t = 3.0
 kind = "est"
 
+# With the thermal board in the theme board's place (stack.py --thermal) this stands there instead of the light and UV sensors:
+# a FLIR Lepton 3.5 in its socket. It is higher than the room behind the board, so the cover gets a hump over it.
+[thermal]
+name = "Thermal camera (Lepton 3.5)"
+board = "theme"
+side = "back"
+x = 19.5
+y = 102.25
+w = 11.8
+h = 12.7
+t = 7.14
+kind = "maker"
+hump = true
+lens = [25.4, 108.6]  # taken as the middle of the body
+
 # One camera, to the back, for documenting work. A module of the OV5640 kind: its maker says 8.5 x 8.5 x less than 6 mm.
 [[part]]
 name = "Camera"

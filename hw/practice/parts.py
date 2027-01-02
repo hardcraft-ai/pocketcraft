@@ -2,7 +2,8 @@
 """The two modules KiCad has no drawing of, and the ESP32-C5's symbol: pocketcraft.kicad_sym and two footprints, from the makers' documents.
 
 EG25-G: Quectel, EG25-G Hardware Design V1.4, figure 2 (pins) and figure 46 (lands). MGM240P: Silicon Labs, data sheet rev. 1.0, table 6.1
-and figure 8.3. ESP32-C5-WROOM-1: Espressif, datasheet v1.3, figure 3-1.
+and figure 8.3. Lepton socket, Molex 1050281001: Molex's drawing could not be fetched; four open footprints of others (Digi-Key, Cacophony Project,
+Berkeley HCI, G. Davill) agree on these lands within 0.01 mm. Hold them against the drawing before an order. ESP32-C5-WROOM-1: Espressif, datasheet v1.3, figure 3-1.
 """
 from pathlib import Path
 
@@ -114,7 +115,19 @@ def earpiece():
     f.write_text(f.read_text().replace(' "F.Paste")', ")"))
 
 
+def lepton():
+    """Socket of a FLIR Lepton: 32 contacts inside, 36 lands of the metal shell outside, which are ground and carry the number of ground pin 1."""
+    row = [-3.15 + .9 * i for i in range(8)]
+    P = [(1 + i, -4.31, v, .84, .5) for i, v in enumerate(row)] + [(9 + i, v, 4.31, .5, .84) for i, v in enumerate(row)]
+    P += [(24 - i, 4.31, v, .84, .5) for i, v in enumerate(row)] + [(32 - i, v, -4.31, .5, .84) for i, v in enumerate(row)]
+    for s in (-5.305, 5.305):
+        for v, long in [(-3.825, 1.1), (3.825, 1.1)] + [(-2.7 + .9 * i, .65) for i in range(7)]:
+            P += [(1, s, v, .65, long), (1, v, s, long, .65)]
+    footprint("Molex_1050281001_Lepton", "Socket Molex 1050281001 with a FLIR Lepton 2.5, 3.1R or 3.5 in it: 11.8 x 12.7 x 7.14 mm together", 11.8, 12.7, P)
+
+
 if __name__ == "__main__":
+    lepton()
     eg25()
     mgm240()
     earpiece()

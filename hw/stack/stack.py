@@ -3,6 +3,7 @@
 
   python3 stack.py                      check and print the figures
   python3 stack.py --set heights.gap=2.5   the same with one figure changed
+  python3 stack.py --thermal            with the thermal board in the theme board's place
   python3 stack.py --json               the figures as JSON, for boards.py
   python3 stack.py --svg                write back.svg, section.svg and exploded.svg
 """
@@ -17,8 +18,11 @@ SCREW = 4.4  # head or spacer round an M2 hole
 EPS = 1e-6
 
 
-def load(changes=()):
+def load(changes=(), thermal=False):
     d = tomllib.loads((HERE / "stack.toml").read_text())
+    lepton = d.pop("thermal")
+    if thermal:
+        d["part"] = [p for p in d["part"] if p["board"] != "theme"] + [lepton]
     for c in changes:
         key, val = c.split("=")
         *path, last = key.split(".")
@@ -55,7 +59,7 @@ def build(d):
     z["main1"] = z["main0"] + H["main"]
     z["small0"] = z["main1"] + H["gap"]
     z["small1"] = z["small0"] + H["small"]
-    tallest = max(p["t"] for p in d["part"] if p["board"] != "main" and p["side"] == "back")
+    tallest = max(p["t"] for p in d["part"] if p["board"] != "main" and p["side"] == "back" and not p.get("hump"))
     bat = d["battery"]
     z["inside"] = max(z["small1"] + tallest, z["main1"] + bat["tape"] + bat["t"]) + H["back_air"]
     z["back"] = z["inside"] + dev["wall"]
@@ -77,7 +81,7 @@ def build(d):
         lo, hi = ("main0", "main1") if p["board"] == "main" else ("small0", "small1")
         z0, z1 = (z[hi], z[hi] + p["t"]) if p["side"] == "back" else (z[lo] - p["t"], z[lo])
         boxes.append(box(p["name"], p["x"], p["y"], p["w"], p["h"], z0, z1, "part", board=p["board"],
-                         kind=p["kind"], overhang=p.get("overhang", False), key=p.get("key"), port=p.get("port"), lens=p.get("lens")))
+                         kind=p["kind"], overhang=p.get("overhang", False), key=p.get("key"), port=p.get("port"), lens=p.get("lens"), hump=p.get("hump", False)))
     return boxes, z
 
 
@@ -132,7 +136,7 @@ def check(d):
                         faults.append(f"{b['name']}: in a rounded corner of the case")
         if b["what"] != "display" and b["z0"] < dev["front_wall"] + rule["between_parts"] - EPS:
             faults.append(f"{b['name']}: {b['z0'] - dev['front_wall']:.2f} mm from the front cover")
-        if b["z1"] > z["inside"] + EPS:
+        if b["z1"] > z["inside"] + EPS and not b.get("hump"):
             faults.append(f"{b['name']}: into the back wall")
         for k in d["keepout"]:
             if gap(b, k, "x", "w") < -EPS and gap(b, k, "y", "h") < -EPS:
@@ -354,7 +358,7 @@ def draw_exploded(d, boxes, z):
 
 def main(argv):
     changes = [argv[i + 1] for i, a in enumerate(argv) if a == "--set"]
-    d = load(changes)
+    d = load(changes, "--thermal" in argv)
     faults, boxes, z = check(d)
     if "--json" in argv:
         print(json.dumps(d))
@@ -365,6 +369,9 @@ def main(argv):
           f"{f['battery_room']:.2f} mm to swell")
     print(f"CAN to cover     {f['can_to_cover']:.2f} mm")
     print(f"parts on main    at most {f['main_part_height']:.1f} mm high under the small boards")
+    for b in boxes:
+        if b.get("hump"):
+            print(f"hump             {b['name']}: {b['z1'] - z['back']:.2f} mm above the back of the case")
     for n, (w, h) in f["boards"].items():
         print(f"board {n:10} {w:.1f} x {h:.1f} mm")
     for x in faults:

@@ -11,6 +11,7 @@ no two parts take the same place, and that the outside is what the stack says. F
 ```sh
 pip install build123d matplotlib
 python hw/case/case.py --view
+python hw/case/case.py --thermal      # also shell-thermal, the shell with a hump for the thermal camera
 ```
 
 | Part | PETG | Time |
@@ -41,6 +42,8 @@ its back, the plate on its front.
 - The joint between plate and shell: 0.15 mm on each side is a first guess (`PLAY`).
 - The keys: 0.15 mm of play round each and 0.25 mm of travel are first guesses. The mock-up's boards are blocks, so nothing clicks yet.
 - The tubes from the front to the microphones end 0.3 mm from the board; a soft ring goes there. At the earpiece the edge round the display is only 0.6 mm.
-- The hole for the camera at the back, 6.5 mm, with a seat of 10.4 × 0.7 mm for a round window: no module is chosen yet, so both are first guesses.
+- The hole for the camera at the back, 6.5 mm, with a seat of 10.4 × 0.7 mm for a round window: both are first guesses.
+- With the thermal camera (`shell-thermal`) the hump stands 3.3 mm out and the back no longer lies flat. Its opening, 6 mm inside and 9 mm outside, takes no window. This shell has
+  not been sliced; its back cannot lie on the bed as it is.
 - The walls are 1.5 mm. That is enough for one's own printer, but printing services ask for 2 mm or more on a part this long: for them the case would
   have to grow by about a millimetre.

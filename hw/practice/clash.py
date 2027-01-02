@@ -31,7 +31,7 @@ def parts(name, back):
 
 low = list(parts("main", False))
 bad = 0
-for name in ("modem", "radio", "theme", "ports"):
+for name in ("modem", "radio", "theme", "thermal", "ports"):
     for ref, h, a in parts(name, True):
         if name == "ports" and ref[0] == "J":
             continue  # outside the main board: stack.py looks at these
