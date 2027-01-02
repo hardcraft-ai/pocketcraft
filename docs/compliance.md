@@ -3,9 +3,10 @@
 For anyone, person or AI, who evaluates PocketCraft as the base of a product: what is required of the design, what exists,
 and what stays with whoever sells a finished device.
 
-This is an engineering status page, not legal advice and not a declaration of conformity. Last reviewed: 2026-12-30.
+This is an engineering status page, not legal advice and not a declaration of conformity. Last reviewed: 2027-01-02.
 
 **No hardware and no firmware exist yet.** Every security property below is therefore a requirement, not a claim.
+How they are to be met: [security.md](security.md) for starting, updating and keys, [connection.md](connection.md) for the network.
 
 **Status words:** **Done** = in the repository now. **Required** = the design must do this from its first firmware or
 schematic; not built. **Planned** = committed work before the first release. **Product** = for whoever sells a finished
@@ -17,7 +18,7 @@ device.
 |---|---|---|
 | Only signed firmware starts | A processor that can check a signature before it runs code. One that cannot is not chosen, or gets a secure element beside it | Required |
 | Updates are signed and cannot be rolled back to a version with a known hole | Two firmware slots, a security version that only goes up, recovery when an update fails | Required |
-| The signature scheme can be changed | Ed25519 first; the image format has room for more than one signature, so that a post-quantum one (LMS) can stand beside it | Required |
+| The signature scheme can be changed | Ed25519 at every start; a post-quantum one (LMS) beside it when an update is accepted, because the chosen starter has no place for it yet | Required |
 | Every device has its own key | Made on the device and never leaves it; kept in a secure element or in the processor's protected area. No shared keys, no default passwords | Required |
 | Keys and personal data are encrypted at rest | Messages, contacts, call log and network credentials; a reset erases the key and with it the data | Required |
 | All network traffic is encrypted and authenticated | TLS 1.3 or an equivalent, certificates checked; Bluetooth with LE Secure Connections | Required |
@@ -37,6 +38,7 @@ that, and end-to-end encryption needs an application at both ends.
 |---|---|
 | Coordinated disclosure policy, private reporting on GitHub ([SECURITY.md](../SECURITY.md)) | Done |
 | Advisories with CVE identifiers for confirmed vulnerabilities | Done (process) |
+| Tests on every push | Done |
 | Dependency checks against public vulnerability databases, on every push and nightly, findings opened as issues | Planned, with the first code |
 | Software bill of materials (CycloneDX) and a list of the cryptography used, with every release | Planned |
 | Modem, radio and other closed firmware listed with version, and followed for vulnerabilities | Planned |

@@ -3,6 +3,9 @@
 Read from sellers' and makers' pages from 30 December 2026 to 1 January 2027. Nothing here has been built or measured for
 PocketCraft. The EFR32MG24, the ESP32-C5 and the division into boards are decided; the rest are proposals.
 
+**To change in the next round of the boards:** the modem's DTR and RI to the processor, without which it cannot wake it, and USB_FAULT_N to another
+interrupt line ([connection.md](connection.md)).
+
 ## Processor and CAN FD
 
 The device has a CAN FD port. The STM32U5G9 has one FDCAN controller, **but not in every package**

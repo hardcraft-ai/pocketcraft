@@ -20,6 +20,9 @@ What the person does comes later as numbered events, read with `events`:
 
 Every AI has a key of its own and sees only the events of its own requests.
 
+A request may also carry `"once": "a text of your own"`. Sent again with the same text, because the reply was lost, it is not done again: the
+device gives the first reply once more, with `"repeated": true`. It remembers the latest 32 for each AI. Use it with `message` and `call`.
+
 ## What it can do
 
 | Function | Right it needs |
@@ -55,15 +58,14 @@ Error codes: `not_paired`, `offline`, `unknown_function`, `bad_arguments`, `not_
 ## The road from an AI to the device
 
 [`sim/mcp_server.py`](../sim/mcp_server.py) turns the device's description into tools of the Model Context Protocol, so an
-assistant that speaks it can use the terminal without code written for it.
+assistant that speaks it can use the terminal without code written for it. It serves the protocol's version of 2026-07-28 and those up to 2025-06-18.
+
+In the real device the message travels over one MQTT connection that the phone opens to its owner's gateway, and pairing is made over the USB cable:
+[connection.md](connection.md).
 
 ## Open
 
-1. How the message travels in the real device: MQTT or HTTP over TLS, kept open or woken by a push. It decides the standby current.
-2. Pairing and keys. The simulator uses a plain key on one computer; the device needs a key pair of its own
-   ([compliance.md](compliance.md)).
-3. Text form: JSON, or CBOR to save data on 4G.
-4. What several AIs may do at once. Now the latest view wins and one question waits at a time.
-5. Whether a finished device starts with asking before every call and message. Proposal: yes.
-6. CAN FD: rights `can.read` and `can.write` apart, and which identifiers an AI may write to. Not in the simulator yet.
-7. Pictures, lists to scroll, languages, and speech: where it is made and understood.
+1. What several AIs may do at once. Now the latest view wins and one question waits at a time.
+2. Whether a finished device starts with asking before every call and message. Proposal: yes.
+3. CAN FD: rights `can.read` and `can.write` apart, and which identifiers an AI may write to. Not in the simulator yet.
+4. Pictures, lists to scroll, languages, and speech: where it is made and understood.
