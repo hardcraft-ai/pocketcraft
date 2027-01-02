@@ -207,6 +207,13 @@ Where they stand: [hw/stack](../hw/stack/README.md). Stock is DigiKey's on 1 Jan
 
 - **One, to the back, for documenting work.** No front camera.
 - The proposal is a 5 megapixel module of the OV5640 kind on the processor's own parallel camera input (DCMI). No module is chosen yet.
+- **Checked on 2 January 2027: Seeed 114993115**, with autofocus ([drawing](https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/new-res/OV5640_Camera_Module_Specification.pdf)). Contacts 2 to 22 carry what the board gives them. The head is
+  8.5 × 8.5 × 5.5 mm and fits. What does not:
+  - **The connector J8 is numbered the wrong way round for it.** The contacts are on the face away from the lens. With the lens outwards and the cable straight,
+    contact 1 of the cable meets contact 24 of J8. Do not plug one in: a supply meets a data line, and the 1.5 V contact is grounded. The fix is to number J8 from the other end.
+  - **The autofocus has no supply.** It wants ground on contact 23 and 2.8 V on 24; both are open on the board.
+  - **The module is 70.5 mm long, end to end; the straight way takes about 28.** The other 42 mm would have to lie in a Z-fold over the connector. That is reckoned, not tried.
+  - Its drawing gives a focusing range from 100 cm up. How near the autofocus reaches, which a label needs, is not said.
 - **On the practice main board** it has a 24-contact connector in the contact order that [Adafruit's open breakout](https://github.com/adafruit/Adafruit-OV5640-Camera-Breakout-PCB)
   uses. Modules differ: compare before buying one.
 - Eight data lines, two syncs and a pixel clock. Seven pins had to be freed for them; they carried enables, interrupts and one analog input, which moved to other pins.

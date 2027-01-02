@@ -68,7 +68,7 @@ must be follows from the module that is chosen.
   There is no place yet for a second 4G antenna (reception) or one for positioning.
 - At the top the 4G antenna is beside the ear. The other end holds the ports. This has to be thought through before a radio test.
 - Whether the earpiece is loud and clear enough behind slots, and whether the microphones hear past the motor and the speaker: nothing has been heard yet.
-- No camera module is chosen. Its cable has to be about 20 mm long, and which face of it carries the contacts decides the connector.
+- No camera module is chosen. The one that was [checked](../../docs/hardware.md#camera) is 70.5 mm long end to end, where the straight way takes about 28 mm.
 - No headphone socket: USB-C or Bluetooth.
 - The SIM's lid opens only with the back cover off. A small board is held by its connector and one screw; the modem board needs a
   support at its other end.

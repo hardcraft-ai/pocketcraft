@@ -53,7 +53,7 @@ No part under a small board touches a part on the main board: [clash.py](clash.p
   the other mostly on the back, so they are not a pair side by side. Good enough for a trial.
 - Supply capacitors: the check still names 42 places where one is farther from its pin than it should be. The nearest to the processor's inner balls
   are 5 mm away, because the display leaves no room behind it.
-- The [camera](../../docs/hardware.md#camera) is wired for a module that is not chosen yet: compare the contacts before buying one. Its lines are 85 to 109 mm long,
+- The [camera](../../docs/hardware.md#camera) has a **known fault: its connector J8 is numbered the wrong way round** for the module that was checked, and the autofocus has no supply. Do not plug one in. Its lines are 85 to 109 mm long,
   which a 20 MHz clock does not mind; what they radiate has not been looked at.
 - Antenna lines are calculated for 50 Ω and not simulated or measured; the diversity line has 14 mm without a ground via beside it.
 - Necks: about 100 mm of track on the main board is narrower than its class asks.
