@@ -58,10 +58,10 @@
 <text x="32.00" y="46.40" font-size="2.1" text-anchor="middle" fill="#fff">EG25-G</text>
 <text x="70.50" y="152.80" font-size="2.1" text-anchor="middle" fill="#fff">Speaker</text>
 <text x="30.75" y="89.15" font-size="2.1" text-anchor="middle" fill="#fff">ESP32-C5-WROOM-1</text>
-<rect x="50.40" y="73.40" width="31.20" height="57.20" fill="none" stroke="#b5653a" stroke-width=".3"/>
-<rect x="51.70" y="74.70" width="28.60" height="54.60" fill="none" stroke="#b5653a" stroke-width=".3"/>
-<rect x="53.00" y="76.00" width="26.00" height="52.00" fill="none" stroke="#b5653a" stroke-width=".3"/>
-<text x="66.00" y="83.00" font-size="2.1" text-anchor="middle" fill="#8a4524">NFC coil, on the cover</text>
+<path d="M33.6,77.85 h34.39 v46.1 h-27.870 v4.94 h-6.52 Z" transform="translate(15,12)" fill="none" stroke="#b5653a" stroke-width=".4"/>
+<rect x="49.61" y="137.75" width="2.0" height="3.0" fill="#b5653a"/>
+<rect x="52.11" y="137.75" width="2.0" height="3.0" fill="#b5653a"/>
+<text x="65.80" y="99.85" font-size="2.1" text-anchor="middle" fill="#8a4524">NFC coil, on the cover</text>
 <circle cx="77.25" cy="38.25" r="3.4" fill="none" stroke="#fff" stroke-width=".3"/>
 <rect x="14.40" y="36.50" width="1.20" height="5.00" fill="#b5653a" stroke="#2f2a24" stroke-width=".18" />
 <text x="13.60" y="39.80" font-size="2.3" text-anchor="end" fill="#2f2a24">louder</text>

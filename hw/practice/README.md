@@ -14,7 +14,7 @@ where the table says so, but a clean check says that the copper matches the draw
 | Theme, an example with a light sensor | 31 × 25 mm | 4 | 21 | 11 | 0 | 0 | 171 mm | 63 |
 | Thermal, in the theme board's place | 31 × 25 mm | 4 | 34 | 21 | 0 | 0 | 466 mm | 141 |
 | Body (pulse light and ECG), in the theme board's place | 31 × 25 mm | 4 | 44 | 29 | 0 | 0 | 488 mm | 108 |
-| Ports | 67 × 22.1 mm | 4 | 62 | 42 | 0 | 0 | 1016 mm | 158 |
+| Ports | 67 × 22.1 mm | 4 | 63 | 42 | 0 | 0 | 1094 mm | 166 |
 | Radio | 24 × 33.8 mm | 4 | 19 | 24 | 0 | 0 | 421 mm | 116 |
 | Modem | 31 × 49 mm | 4 | 45 | 48 | 0 | 0 | 1100 mm | 251 |
 | Main | 67 × 120.5 mm | 8 | 213 | 199 | 0 | 0 | 10071 mm | 899 |
@@ -38,7 +38,9 @@ data line, which take turns (one is left, the other right).
 
 **The light and UV sensors and the NFC chip** came on 2 January 2027. On the main board the first try ended in a ring: each net laid closed the way of another. Three
 signals moved to free balls at the rim, and the whole board was routed again. On the port board the placer spread the antenna's circuit over 20 mm and put supply capacitors a centimetre from their
-pins, with every check clean. So that part is placed by hand in [circuits.py](circuits.py): drivers, filter, matching and the coil's lands in two mirrored rows.
+pins, with every check clean. So that part is placed by hand in [circuits.py](circuits.py): drivers, filter and matching in two mirrored rows.
+The coil's spring contacts came after that. The router joined them with four vias and 32 mm of track, again with every check clean, so the two wires are drawn by hand first
+([hand-ports.sh](hand-ports.sh)): 6 and 11 mm, no via.
 
 **The ECG half of the body board is placed by hand too**, for the same reason. Its input lines are held to the front, over the ground plane, and wished a millimetre away from SPI and I²C. First
 they had gone to the back, beside the supply plane and the SPI lines, with every check clean. The wish is missed in three places by 0.04 to 0.4 mm, at the wire holes.
@@ -81,7 +83,7 @@ sh run.sh theme                  # place, route, fill, check
 SEED=3 sh run.sh modem           # another placement; 3 is the one in the table
 sh run.sh main place && sh hand-main.sh
 ROUTE='--learn 2 --via-cost 1' sh run.sh main route
-ROUTE='--learn 2 --via-cost 1' sh run.sh ports route
+sh hand-ports.sh && ROUTE='--via-cost 1' sh run.sh ports route
 ```
 
 `theme`, `thermal`, `body`, `ports` and `radio` take under a minute, `main` about ten. The placer starts from a seed, and the result depends on it: the modem
@@ -92,6 +94,6 @@ board left its satellite antenna line open with seeds 1 and 2.
 | [circuits.py](circuits.py) | The circuits as data: parts, nets, groups, fixed places, classes, and the pins of the connectors between boards |
 | [draw.py](draw.py) | Draws the schematic with `pcbcraft schematic` |
 | [layout.py](layout.py), [classes.py](classes.py) | Outline, fixed parts and keep-outs; net classes and rules |
-| [hand-main.sh](hand-main.sh) | The main board's copper drawn by hand |
+| [hand-main.sh](hand-main.sh), [hand-ports.sh](hand-ports.sh) | The copper drawn by hand on the main and port boards |
 | [inner.py](inner.py) | The inner planes of the eight-layer main board |
 | [clash.py](clash.py) | Heights between the boards; run with KiCad's own Python |

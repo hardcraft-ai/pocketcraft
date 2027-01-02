@@ -38,12 +38,23 @@ class Stack(unittest.TestCase):
         self.assertTrue(any("over the screw" in f for f in stack.check(d)[0]))
 
     def test_nfc_coil(self):
-        self.assertTrue(any("NFC coil and ports board" in f for f in faults("coil.y=64")))
-        self.assertTrue(any("past the battery" in f for f in faults("coil.w=34")))
+        self.assertTrue(any("NFC coil and ports board" in f for f in faults("coil.y=79")))
+        self.assertTrue(any("past the battery" in f for f in faults("coil.w=36")))
         self.assertTrue(any("NFC coil and Battery" in f for f in faults("coil.t=1.0")))
+        self.assertTrue(any("springs pressed to" in f for f in faults("coil.tail_t=0.5")))
         d = stack.load()
-        d["coil"]["ends"][0][1] = 140
-        self.assertTrue(any("outside its tail" in f for f in stack.check(d)[0]))
+        d["coil"]["springs"][0][0] += 0.4
+        self.assertTrue(any("spring's tip" in f for f in stack.check(d)[0]))
+
+    def test_nfc_springs_on_the_port_board(self):
+        """The tips named in the stack are where circuits.py puts the contacts: the tip is 0.15 mm from the middle of the pad, towards the edge."""
+        sys.path.insert(0, str(pathlib.Path(stack.__file__).parents[1] / "practice"))
+        from circuits import BOARDS
+        for ref, (x, y) in zip(("J6", "J7"), stack.load()["coil"]["springs"]):
+            fx, fy, side, turn = BOARDS["ports"]["fixed"][ref]
+            self.assertEqual((side, turn), ("F", 90))
+            self.assertAlmostEqual(fx, x)
+            self.assertAlmostEqual(fy - 0.15, y)
 
     def test_unknown_figure(self):
         with self.assertRaises(SystemExit):

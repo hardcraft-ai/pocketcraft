@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """First values for the 13.56 MHz antenna's matching: a calculation to start from, to be replaced by the values that a measured coil asks for.
 
-  python3 match.py [--turns 3] [--size 32x58] [--ferrite 1.6] [--q 22] [--ohms 20]
+  python3 match.py [--uh 3.8 --coil-ohms 6.2 | --turns 3 --size 32x58] [--ferrite 1.6] [--q 22] [--ohms 20]
 
 One half of the differential circuit, from a driver output to the middle of the coil: L0 in series, C0 to ground (the EMC filter), CS in series,
 CP to ground across the coil's half, RQ in series with the coil to set its Q. CA and CB divide the coil's voltage for a receiver input.
@@ -44,7 +44,9 @@ def half(f, L, R, L0, C0, CS, CP):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("--turns", type=int, default=3)
+    a.add_argument("--uh", type=float, default=3.8, help="the coil's inductance: measured, or its maker's (Molex 146236-0121: 3.8)")
+    a.add_argument("--coil-ohms", type=float, default=6.2, help="the coil's own series resistance at 13.56 MHz")
+    a.add_argument("--turns", type=int, help="reckon a coil of one's own instead: this many turns")
     a.add_argument("--size", default="32x58")
     a.add_argument("--ferrite", type=float, default=1.6, help="how much the ferrite over metal raises the coil's inductance")
     a.add_argument("--q", type=float, default=22, help="Q wanted with the drivers off")
@@ -53,12 +55,16 @@ def main():
     a.add_argument("--c0", type=float, default=270e-12)
     a.add_argument("--volts", type=float, default=3.0)
     o = a.parse_args()
-    x, y = (float(v) / 1000 for v in o.size.split("x"))
-    L, R = coil(o.turns, x, y)
-    L *= o.ferrite
+    if o.turns:
+        x, y = (float(v) / 1000 for v in o.size.split("x"))
+        L, R = coil(o.turns, x, y)
+        L *= o.ferrite
+        name = f"{o.turns} turns, {o.size} mm"
+    else:
+        L, R, name = o.uh * 1e-6, o.coil_ohms, "as given"
     w = 2 * math.pi * F
     Rt = w * L / o.q
-    print(f"coil       {o.turns} turns, {o.size} mm: {L * 1e6:.2f} uH with the ferrite, copper {R:.2f} ohm; {max(0, Rt - R) / 2:.1f} ohm in each half for a Q of {o.q:g}")
+    print(f"coil       {name}: {L * 1e6:.2f} uH, {R:.2f} ohm; {max(0, Rt - R) / 2:.1f} ohm in each half for a Q of {o.q:g}")
     # CS and CP so that a half shows ohms / 2, real: a search, then a finer one round the best.
     best, span, c1, c2 = None, 4.0, 100e-12, 100e-12
     for _ in range(9):
@@ -78,7 +84,7 @@ def main():
     cb, pp = 150e-12, 2 * top * abs(g)
     ca = cb / (pp / 2.2 - 1)
     print(f"receiver   {pp:.0f} Vpp at the coil's end; CA {ca * 1e12:.1f} pF over CB 150 pF leaves 2.2 Vpp (3 at most)")
-    print(f"to order   L0 {o.l0 * 1e9:.0f} nH, C0 {o.c0 * 1e12:.0f} pF, CS {near(c1) * 1e12:.0f} pF, CP {near(c2) * 1e12:.0f} pF with room for a second beside it, CA {near(ca) * 1e12:.0f} pF, CB 150 pF")
+    print(f"to order   L0 {o.l0 * 1e9:.0f} nH, C0 {o.c0 * 1e12:.0f} pF, CS {near(c1) * 1e12:.2g} pF, CP {near(c2) * 1e12:.2g} pF with room for a second beside it, CA {near(ca) * 1e12:.2g} pF, CB 150 pF")
 
 
 if __name__ == "__main__":

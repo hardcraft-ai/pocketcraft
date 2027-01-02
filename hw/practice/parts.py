@@ -5,6 +5,7 @@ EG25-G: Quectel, EG25-G Hardware Design V1.4, figure 2 (pins) and figure 46 (lan
 and figure 8.3. Lepton socket, Molex 1050281001: Molex's drawing could not be fetched; four open footprints of others (Digi-Key, Cacophony Project,
 Berkeley HCI, G. Davill) agree on these lands within 0.01 mm. Hold them against the drawing before an order. ESP32-C5-WROOM-1: Espressif, datasheet v1.3, figure 3-1.
 """
+import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -137,15 +138,19 @@ def guvb():
     footprint("Genicom_GUVB-S11SD", "UV-B photodiode Genicom GUVB-S11SD, 2.8 x 3.5 x 1.9 mm", 2.8, 3.5, [(1, 0, -1.5, 2.3, 1.3), (2, 0, 1.5, 2.3, 1.3)])
 
 
-def coil():
-    """Two lands for the tails of the NFC coil that lies on the battery, soldered by hand: no paste."""
-    footprint("Coil_lands_2x_P4.0mm", "Lands for a flexible antenna coil's two tails", 5.6, 2.2, [(1, -2, 0, 1.6, 2.2), (2, 2, 0, 1.6, 2.2)])
-    f = PRETTY / "Coil_lands_2x_P4.0mm.kicad_mod"
-    f.write_text(f.read_text().replace(' "F.Paste")', ")"))
+def spring():
+    """Antenna spring contact, from its maker's drawing: the land 2.1 x 1.5, its middle the origin; the base ends at x = 1.05, the spring reaches to
+    x = -2.45, and the tip stands at x = 0.15."""
+    name = "Spring_contact_BW0019_3.5x1.5_H4.3"
+    footprint(name, "Antenna spring contact BAT WIRELESS BW0019CG-L3.5W1.5H4.3, free 4.3 mm, working height 3.5 mm, 3.0 mm at least", 2.1, 1.5, [(1, 0, 0, 2.1, 1.5)])
+    f = PRETTY / f"{name}.kicad_mod"
+    s = f.read_text().replace("(fp_rect (start -1.050 -0.750)", "(fp_rect (start -2.450 -0.750)").replace("(fp_rect (start -1.300 -1.000)", "(fp_rect (start -2.700 -1.000)")
+    s = re.sub(r"\t\(fp_circle [^\n]*\n", '\t(fp_circle (center 0.15 0) (end 0.50 0) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab"))\n', s)
+    f.write_text(s)
 
 
 if __name__ == "__main__":
-    coil()
+    spring()
     lepton()
     guvb()
     eg25()

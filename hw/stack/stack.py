@@ -180,31 +180,36 @@ def check(d):
     return faults, boxes, z
 
 
-def ferrite(c):
-    f = c["ferrite"]
-    return {"x": c["x"] - f, "y": c["y"] - f, "w": c["w"] + 2 * f, "h": c["h"] + 2 * f}
+def spring_height(d, z):
+    """From the port board to the coil's pads: what a spring contact is pressed to."""
+    return z["inside"] - d["coil"]["tail_t"] - z["small1"]
 
 
 def check_coil(d, boxes, z):
-    """The NFC coil on the inside of the back: over the battery only, clear of what stands under it, away from other metal."""
+    """The NFC coil on the inside of the back: over the battery, clear of what stands under it, away from other metal, its pads on the springs."""
     c, air, faults = d["coil"], d["rules"]["between_parts"], []
-    sheet, tail = ferrite(c), dict(zip("xywh", c["tail"]))
-    bat = d["battery"]
-    if gap_inside(sheet, bat) < -EPS:
-        faults.append("NFC coil: its ferrite reaches past the battery")
-    if d["device"]["width"] - d["device"]["wall"] - sheet["x"] - sheet["w"] < air - EPS:
+    tail = dict(zip("xywh", c["tail"]))
+    if gap_inside(c, d["battery"]) < -c["over"] - EPS:
+        faults.append("NFC coil: reaches past the battery")
+    if d["device"]["width"] - d["device"]["wall"] - c["x"] - c["w"] < air - EPS:
         faults.append("NFC coil: too near the side wall")
     for b in boxes:
-        for name, r in (("NFC coil", sheet), ("NFC coil's tail", tail)):
-            if gap(b, r, "x", "w") < -EPS and gap(b, r, "y", "h") < -EPS and z["inside"] - c["t"] - b["z1"] < air - EPS:
-                faults.append(f"{name} and {b['name']}: {z['inside'] - c['t'] - b['z1']:.2f} mm, {air:.2f} wanted")
+        for name, r, t in (("NFC coil", c, c["t"]), ("NFC coil's tail", tail, c["tail_t"])):
+            if gap(b, r, "x", "w") < -EPS and gap(b, r, "y", "h") < -EPS and z["inside"] - t - b["z1"] < air - EPS:
+                faults.append(f"{name} and {b['name']}: {z['inside'] - t - b['z1']:.2f} mm, {air:.2f} wanted")
         if b["what"] == "screw" or b["what"] == "board" and b["board"] != "main":
             got = max(gap(b, c, "x", "w"), gap(b, c, "y", "h"))
-            if got < (c["metal"] if b.get("board") == "ports" else 1.5) - EPS:
+            if got < (c["metal"] if b.get("board") == "ports" else 1.0) - EPS:
                 faults.append(f"NFC coil and {b['name']}: {got:.1f} mm seen from the back")
-    for x, y in c["ends"]:
-        if not (tail["x"] <= x <= tail["x"] + tail["w"] and tail["y"] <= y <= tail["y"] + tail["h"]):
-            faults.append("NFC coil: an end outside its tail")
+    for (x, y), (sx, sy) in zip(c["ends"], c["springs"]):
+        pad = {"x": x - c["pad"][0] / 2, "y": y - c["pad"][1] / 2, "w": c["pad"][0], "h": c["pad"][1]}
+        if gap_inside(pad, tail) < -EPS:
+            faults.append("NFC coil: a pad outside its tail")
+        if gap_inside({"x": sx - c["tip"] / 2, "y": sy - c["tip"] / 2, "w": c["tip"], "h": c["tip"]}, pad) < 0.5:
+            faults.append("NFC coil: a spring's tip less than 0.5 mm inside its pad")
+    least, _, free = c["spring"]
+    if not least + 0.2 <= spring_height(d, z) <= free - 0.5:
+        faults.append(f"NFC coil: springs pressed to {spring_height(d, z):.2f} mm, {least + 0.2:.2f} to {free - 0.5:.2f} wanted")
     return faults
 
 
@@ -308,9 +313,10 @@ def draw_back(d, boxes, z):
                                  line, 2.1, "middle", INK if b["what"] == "battery" else "#fff"))
         if not front:
             c = d["coil"]
-            for i in range(c["turns"]):
-                e = c["track"] / 2 + i * (c["track"] + c["space"])
-                body.append(f'<rect x="{ox + c["x"] + e:.2f}" y="{oy + c["y"] + e:.2f}" width="{c["w"] - 2 * e:.2f}" height="{c["h"] - 2 * e:.2f}" fill="none" stroke="#b5653a" stroke-width=".3"/>')
+            path = f'M{c["x"]},{c["y"]} h{c["w"]} v{c["h"]} h{c["tail"][2] - c["w"]:.3f} v{c["tail"][3]} h{-c["tail"][2]} Z'
+            body.append(f'<path d="{path}" transform="translate({ox},{oy})" fill="none" stroke="#b5653a" stroke-width=".4"/>')
+            for x, y in c["ends"]:
+                body.append(f'<rect x="{ox + x - c["pad"][0] / 2:.2f}" y="{oy + y - c["pad"][1] / 2:.2f}" width="{c["pad"][0]}" height="{c["pad"][1]}" fill="#b5653a"/>')
             body.append(text(ox + c["x"] + c["w"] / 2, oy + c["y"] + 10, "NFC coil, on the cover", 2.1, "middle", "#8a4524"))
         for b in boxes:
             if b.get("lens") and not front:
@@ -417,10 +423,9 @@ def main(argv):
     for b in boxes:
         if b.get("hump"):
             print(f"hump             {b['name']}: {b['z1'] - z['back']:.2f} mm above the back of the case")
-    c, s = d["coil"], ferrite(d["coil"])
-    wall = d["device"]["wall"]
-    print(f"NFC coil         {c['w']:.0f} x {c['h']:.0f} mm copper, ferrite {s['w']:.0f} x {s['h']:.0f} mm on the inside of the back: {d['device']['width'] - wall - s['x'] - s['w']:.1f} mm from "
-          f"the side wall, {d['device']['height'] - wall - s['y'] - s['h']:.1f} mm from the lower wall (the ferrite)")
+    c, wall = d["coil"], d["device"]["wall"]
+    print(f"NFC coil         {c['w']} x {c['h']} mm on the inside of the back: {d['device']['width'] - wall - c['x'] - c['w']:.1f} mm from the side wall, "
+          f"{d['device']['height'] - wall - c['y'] - c['h']:.1f} mm from the lower wall; its springs are pressed to {spring_height(d, z):.2f} mm")
     for n, (w, h) in f["boards"].items():
         print(f"board {n:10} {w:.1f} x {h:.1f} mm")
     for x in faults:

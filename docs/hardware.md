@@ -235,17 +235,18 @@ It works both ways at 13.56 MHz:
 | Answers as a card | NFC-A and NFC-F |
 | Does not | pay (a bank wants a certified secure element), open what is encrypted, hear 125 kHz or UHF tags |
 
-- **The coil is taped to the inside of the back**, over the battery: three turns of flexible circuit, 32 × 58 mm, and on it, towards the battery, a ferrite sheet of 34 × 60 mm, 0.3 mm
-  together. Without the ferrite the cell's metal takes the field. On the cover rather than on the cell, it is up to 0.9 mm farther from that metal and the cell can be changed
-  without it; the cell still has 0.9 mm to swell before it reaches the ferrite.
-- **Its place**: the ferrite 0.5 mm from the side wall and 28.5 mm from the lower wall. That keeps the copper 7.4 mm from the port board's, seen from the back, and leaves the cell's
-  two ends free for its tabs and wires. [coil.svg](../hw/nfc/coil.svg) is the template, 1:1, looking into the cover ([coil.py](../hw/nfc/coil.py) draws it from the stack's figures).
-- **Its two ends lie right over their lands on the port board**, 3.5 mm above them. For the first trial: two thin wires about 50 mm long, twisted together, so that the cover can be lifted
-  aside; measure the coil with them on. Two spring contacts on the board would let the cover come off freely, also when the back is changed for another. None has been chosen.
-- **The values round it are a first calculation** ([match.py](../hw/nfc/match.py)): about 1.5 µH with the ferrite (two ways of reckoning give 1.49 and 1.55, both with a guessed factor of 1.6 for the ferrite), 20 Ω between the two drivers, 0.12 A from 3.3 V while the field is on.
-  The real coil is measured first and the capacitors follow it. Places for two more capacitors are there, empty.
+- **The coil is a part one can buy**, Molex 146236-0121: a flexible circuit of 34.4 × 46.1 mm with its ferrite and glue, 0.27 mm thick, 3.8 µH and 6.2 Ω at 13.56 MHz by its maker. It is taped to
+  the inside of the back, over the battery, ferrite towards the cell. Without the ferrite the cell's metal takes the field. On the cover rather than on the cell, the cell can be changed without it, and has 0.9 mm
+  to swell.
+- **Its place**: the sheet 0.5 mm from the side wall and 24.6 mm from the lower wall. [coil.svg](../hw/nfc/coil.svg) is the template, 1:1, looking into the cover ([coil.py](../hw/nfc/coil.py) draws it from the
+  stack's figures). It may be off by 0.6 mm sideways and 0.8 mm along before a contact misses its pad. It is 2.4 mm from the port board seen from the back.
+- **Two spring contacts on the port board**, J6 and J7, press on its two pads, so the cover comes off with no wire to it: BAT WIRELESS BW0019CG-L3.5W1.5H4.3, gold on steel, soldered with the other parts. Free they are
+  4.3 mm high and meant to work at 3.5, never below 3.0; here they are pressed to about 3.4 mm, with 60 to 80 g each by their maker. [stack.py](../hw/stack/stack.py) checks the height and the pads.
+- **The values round it are a first calculation** ([match.py](../hw/nfc/match.py)) from the maker's 3.8 µH, measured in free air; the cell behind it will lower that. 20 Ω between the two drivers, about 0.12 A from 3.3 V while
+  the field is on. The coil is measured in the closed case first, and the capacitors follow it: for 3.0 µH CP goes from 39 to 56 pF. Places for two more capacitors are there, empty. `match.py --uh 3.2` takes a measured coil,
+  `--turns 3 --size 32x58` one of your own.
 - **It has an I²C bus of its own.** Its address, 0x50, cannot be changed, and the modem board's memory has the same one.
-- The two halves of the antenna's circuit are mirror images on one layer with ground under them, no via.
+- The two halves of the antenna's circuit are mirror images on one layer with ground under them, no via. Only the last wires differ, 6 and 11 mm, to contacts that stand side by side.
 - Range is not promised: some centimetres is usual for a coil of this size, and metal behind it costs part of that.
 
 **125 kHz** (old door tags, animal chips) needs a wire coil on a ferrite rod and a chip of its own, for example HTRC110 at 5 V, which reads and writes. It would be a theme board; not drawn.

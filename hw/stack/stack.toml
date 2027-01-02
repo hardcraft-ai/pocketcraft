@@ -41,19 +41,21 @@ mah_per_cm3 = 125     # from a 6 x 50 x 80 mm cell sold as 3000 mAh, size read f
 
 # The NFC coil: a flexible circuit taped to the inside of the back, over the battery, with the ferrite sheet on it towards the battery. It takes its
 # thickness from the room the cell has to swell.
-[coil]
-x = 35.0              # outer edge of the copper
-y = 61.0
-w = 32.0
-h = 58.0
-t = 0.3               # flexible circuit, ferrite and tapes together
-turns = 3
-track = 0.8
-space = 0.5
-ferrite = 1.0         # the sheet reaches this far past the copper on every side
-metal = 5.0           # least distance, seen from the back, to the port board's copper and screws (the other small boards: 1.5)
-tail = [32.1, 120.0, 4.1, 15.5]           # the tongue with the two ends; no ferrite on it
-ends = [[33.3, 134.4], [33.3, 130.4]]     # right over the port board's lands J6.1 and J6.2
+[coil]                # Molex 146236-0121: flexible circuit, ferrite and glue in one, 3.8 uH; sizes from its drawing
+x = 33.6              # the sheet, over the battery
+y = 77.85
+w = 34.39
+h = 46.1
+t = 0.34              # 0.27 +- 0.07
+over = 0.4            # the sheet may reach this far past the battery: it is 0.4 mm wider
+metal = 2.4           # least distance, seen from the back, to the port board and screws (the other small boards: 1.0)
+tail = [33.6, 123.95, 6.52, 4.94]       # the tongue with the two pads; no ferrite on it
+tail_t = 0.17
+pad = [2.0, 3.0]
+ends = [[35.61, 127.25], [38.11, 127.25]]       # middles of the pads, facing the boards
+springs = [[35.61, 127.6], [38.11, 127.6]]      # tips of the port board's spring contacts J6 and J7
+spring = [3.0, 3.5, 4.25] # BW0019CG-L3.5W1.5H4.3: least height, working height, least free height
+tip = 0.7             # width of the tip
 kind = "est"
 
 # No metal here, at any depth.

@@ -11,5 +11,6 @@ if [ "$2" != route ]; then
 fi
 [ "$2" = place ] && exit
 pcbcraft route $n $ROUTE | grep -vE '^ *(round|stage|negotiate|optimize)' | tail -25
+if [ $1 = ports ]; then pcbcraft tune $n | tail -3; fi   # its two USB pairs: equal lengths
 pcbcraft fill $n | tail -2
 pcbcraft check $n --kicad | grep -vE 'probe|fiducial|marks'
