@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The pictures of the boards, the loose stack and the sketch of the device.
 
-  THREE=path/to/node_modules/three BOARDS=folder/with/pocketcraft-main/... python3 render.py [boards] [stack] [device] [backs]
+  THREE=path/to/node_modules/three BOARDS=folder/with/pocketcraft-main/... python3 render.py [boards] [stack] [device] [backs] [open]
 
 Exports each board with kicad-cli, lays them out in scene.html with the case of ../case/parts, and has a headless Chrome draw it.
 Needs KiCad 10, three.js (npm) and chrome-headless-shell (CHROME). Writes out/*.png. Everything stays on this machine.
@@ -22,7 +22,7 @@ CHROME = os.path.expanduser(os.environ.get("CHROME", "chrome-headless-shell"))
 NAMES = ("main", "modem", "radio", "theme", "thermal", "body", "ports")
 OUT, GLB = HERE / "out", HERE / "out" / "glb"
 GLB.mkdir(parents=True, exist_ok=True)
-what = sys.argv[1:] or ["boards", "stack", "device", "backs"]
+what = sys.argv[1:] or ["boards", "stack", "device", "backs", "open"]
 
 
 def export(name):

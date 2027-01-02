@@ -106,6 +106,20 @@ if(what.includes('backs')){const s=scene();
   for(const[o,x,n]of[[a,-64,'thermal'],[b,58,'body']]){const d=new T.Group();d.add(lie(o));d.rotation.y=.5;d.position.set(x,0,-8);s.add(d);
     const e=await board(n),q=P(17,113.4,0);e.position.set(-q.x,-q.y,-Z.small+1.2);const l=new T.Group();l.add(lie(e));l.rotation.y=.5;l.position.set(x+66,0,70);s.add(l)}
   sun(s,[-170,420,120],[0,0,0],210);floor(s,0);await shot(s,persp(16.5,[0,400,500],[14,0,10]),1600,900,'backs.png')}
+if(what.includes('open')){const s=scene(); // opened: the back on its outside, the coil in it; beside it the rest with the two springs, and the two screws
+  const back=new T.Group(),c=new T.Group(),z=11.9;back.add(await part('shell',mat.case));
+  c.add(box(33.6,77.85,34.39,46.1,z,12.22,mat.dark,.05),box(33.6,123.7,6.52,5.19,11.87,12.05,mat.flex,.04));
+  for(const x of[35.61,38.11])c.add(box(x-1,125.75,2,3,11.8,11.9,M('#f0d58a',{metalness:.6,roughness:.4}),.02));
+  c.add(face(33.6,77.85,34.39,46.1,z-.03,lbl(34.39,46.1,g=>{g.fillStyle='#2b2d30';g.fillRect(0,0,34.39,46.1);g.fillStyle='#d8d2c4';g.textAlign='center';g.font='600 3.6px Helvetica';g.fillText('NFC coil',17.2,22.5);g.font='2.5px Helvetica';g.fillText('ferrite side',17.2,26.6)}),1));
+  back.add(sh(c));const A=new T.Group();A.add(lie(back));A.rotation.z=Math.PI;A.position.set(-42,13.74,0);s.add(A); // turned over like a page
+  const d=new T.Group();d.add(await part('plate',mat.plate),display(),await board('main'),battery(),keys());for(const n of['modem','radio','theme','ports'])d.add(await board(n));
+  for(const x of[4.5,65.5])d.add(sh(cyl(x,129.5,1.9,9,19,mat.steel)),sh(cyl(x,129.5,3.8,19,20.55,mat.steel)),cyl(x,129.5,1.5,20.5,20.6,mat.black));
+  const D=lie(d);D.position.set(42,0,0);s.add(D);s.updateMatrixWorld(true);
+  const a=(x,y,z)=>back.localToWorld(P(x,y,z)),b=(x,y,z)=>d.localToWorld(P(x,y,z));
+  sun(s,[-150,420,60],[0,0,0],190);floor(s,0);
+  await shot(s,persp(19,[0,560,210],[0,0,2]),1900,1180,'open.png',Q.get('raw')?[]:[
+    {t:'NFC coil',u:'taped to the back',p:a(62,92,11.8),x:.19},{t:'Its two contacts',p:a(38.1,127.2,11.8),x:.19},
+    {t:'Two springs',u:'press on the contacts',p:b(38.1,127.9,12),x:.81,y:.9},{t:'Two screws',u:'into the front plate',p:b(65.5,129.5,20),x:.81}])}
 if(what.includes('stack')){const s=scene();const up=+Q.get('g')||36;const L={};const add=(o,k)=>{const g=new T.Group();g.add(o);g.position.z=k*up;s0.add(g);return g};const s0=new T.Group();
   add(display(),-.35);add(await part('plate',mat.plate),.65);add(await board('main'),1.6);add(battery(),3.05);add(coil(),3.85);for(const n of['modem','radio','theme','ports'])add(await board(n),2.75);add(await part('shell',mat.case),5.3);add(keys(7),1.6);
   s0.rotation.x=-Math.PI/2;const w=new T.Group();w.add(s0);w.rotation.y=+(Q.get('yaw')||1.05);s.add(w);s.updateMatrixWorld(true);

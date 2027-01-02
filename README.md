@@ -24,6 +24,10 @@ use the device with the rights its owner has granted.
 
 *The practice boards. Sensors, thermal camera, and pulse light with ECG take turns in one place and one connector.*
 
+![The handheld opened: the inside of its back with the NFC coil and its two contacts, beside the boards, the battery, the two springs and the two screws](docs/images/open.jpg)
+
+*Opened. [Two screws and two tongues](hw/case/README.md#what-holds-the-back) hold the back, and two springs join the [NFC coil](docs/hardware.md#nfc-and-rfid) in it without a wire. Nothing of it is built yet.*
+
 ![Two cases from the back: one with a low hump round the thermal camera's lens, one with a well for a fingertip and steel knobs in the walls](docs/images/backs.jpg)
 
 *The two options, each with a back of its own. The pulse light and the three ECG electrodes are for raw curves and experiments, not a medical device.*
